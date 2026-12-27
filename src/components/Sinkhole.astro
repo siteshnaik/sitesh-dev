@@ -1,4 +1,5 @@
 ---
+import Parcel from './Parcel.astro';
 import { sinkhole } from '../data/site';
 ---
 <section class="band on-ink" id="sinkhole">
@@ -15,18 +16,18 @@ import { sinkhole } from '../data/site';
       <p class="keys">Keyboard: Tab to a packet, Enter to block it.</p>
     </div>
     <div class="txt">
-      <p class="note">Case study</p>
-      <h2 class="head">{sinkhole.name}</h2>
+      <div class="open"><div><p class="note">Case study</p><h2 class="head">{sinkhole.name}</h2></div><Parcel stop="cleaned" text="One tracker removed." /></div>
       <p class="lead">{sinkhole.line}</p>
       <p>{sinkhole.text}</p>
       <ul class="tags" aria-label="Built with">{sinkhole.tech.map((t) => <li>{t}</li>)}</ul>
-      <p class="note">The game is a toy. My Pi does the real thing all day without getting tired.</p>
+      <p class="note">The game is a toy. Pi-hole does the real thing.</p>
     </div>
   </div>
 </section>
 
 <style>
   .pair { display: grid; gap: 40px; align-items: center; }
+  .open { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; } .open .note:first-child { margin-bottom: 12px; }
   .txt { display: grid; gap: 16px; order: -1; } .note { color: #b9afa4; }
   .game { border-color: #5d5249; background: #241f1a; padding: 16px; }
   .hud { display: flex; justify-content: space-between; padding: 0 4px 12px; font-weight: 650; font-variant-numeric: tabular-nums; }
@@ -51,5 +52,4 @@ import { sinkhole } from '../data/site';
   @keyframes pass { from { transform: translateX(-40px); opacity: 1; } to { transform: translateX(900px); opacity: 1; } }
   @keyframes sink { from { transform: translateX(-40px); opacity: 1; } 24% { transform: translateX(150px); opacity: 1; } 30%, to { transform: translate(176px, 70px) scale(.1) rotate(90deg); opacity: 0; } }
   @media (min-width: 1024px) { .pair { grid-template-columns: 7fr 5fr; gap: 64px; } .txt { order: 0; } }
-  @media (min-width: 768px) and (max-width: 1023px) { .txt { grid-template-columns: 5fr 7fr; column-gap: 40px; } .txt > .note:first-child { grid-column: 1 / -1; margin-bottom: -12px; } .txt > :nth-child(n + 4) { grid-column: 2; } }
 </style>

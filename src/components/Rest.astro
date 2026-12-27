@@ -43,6 +43,10 @@ const line = (id: string) => crew.find((c) => c.id === id)!.says;
     </div>
   </div>
   <div class="press">
+    <div class="gift" id="gift">
+      <button class="crate" type="button" id="unbox" aria-expanded="false" aria-controls="letter"><span class="lid" aria-hidden="true"></span><span class="tub">Open your parcel</span></button>
+      <p class="letter" id="letter" hidden>You came a long way, and so did this. <a href={url('resume/')}>One resume, one page</a>, no trackers.</p>
+    </div>
     <button class="hire" type="button" id="hire"><em aria-hidden="true"></em><span>Hold to hire me</span></button>
     <p class="note" id="hire-note" role="status">A quick press works too. It opens an email.</p>
   </div>
@@ -50,7 +54,7 @@ const line = (id: string) => crew.find((c) => c.id === id)!.says;
 
 <footer class="on-ink">
   <span>© {new Date().getFullYear()} {person.name}</span>
-  <span>Built with Astro and Three.js. No trackers. My Pi would have blocked them.</span>
+  <span>Built with Astro and Three.js. No trackers. The Pi would have blocked them.</span>
   <a href="#main">Back to top</a>
   <div class="bug" aria-hidden="true"><svg viewBox="0 0 60 60"><g stroke="var(--zing)" stroke-width="4" stroke-linecap="round" fill="none"><path d="M20 22 10 13M18 31H6M20 40 10 49M40 22l10-9M42 31h12M40 40l10 9" /></g><ellipse cx="30" cy="33" rx="14" ry="17" fill="var(--zing)" /><path d="M17 27a13 13 0 0 1 26 0z" fill="var(--hot)" /><path d="M30 28v21" stroke="#17130f" stroke-width="3" /></svg></div>
 </footer>
@@ -94,6 +98,16 @@ const line = (id: string) => crew.find((c) => c.id === id)!.says;
   .contact .lead { margin-top: 24px; font-weight: 500; }
   .mail { display: inline-block; margin: 16px 0 24px; padding: 8px 0; font-size: clamp(1.125rem, 1rem + 1.6vw, 2.25rem); font-weight: 650; overflow-wrap: anywhere; }
   .press { display: grid; gap: 16px; } .press .note { color: var(--k); font-size: 1rem; min-height: 1.5em; }
+  .gift { position: relative; display: grid; justify-items: center; padding-top: 30px; margin-bottom: 12px; }
+  .crate { position: relative; width: 210px; height: 124px; padding: 0; border: 0; background: none; perspective: 700px; font: 800 1.125rem/1.15 var(--display); }
+  .tub { position: absolute; inset: 14px 8px 0; display: grid; place-items: center; padding: 16px 40px 0; border: 3px solid var(--k); border-radius: 0 0 16px 16px; background: var(--zing); box-shadow: 0 7px 0 rgb(0 0 0 / .32); }
+  .lid { position: absolute; z-index: 1; inset: 0 0 auto; height: 34px; border: 3px solid var(--k); border-radius: 10px; background: linear-gradient(90deg, transparent 43%, var(--pop) 43% 57%, transparent 57%) var(--zing); transform-origin: 0 100%; transition: transform var(--t-pop); }
+  :global(html:not(.calm)) .crate:not([aria-expanded=true]) .lid { animation: rattle 4s infinite; }
+  @keyframes rattle { 0%, 80%, 100% { transform: none; } 84% { transform: translateY(-9px) rotate(-4deg); } 88% { transform: none; } 92% { transform: translateY(-6px) rotate(3deg); } }
+  .crate[aria-expanded=true] .lid { transform: translate(9px, -9px) rotate(7deg); }
+  .letter { max-width: 330px; margin-top: 22px; padding: 16px 20px; border: 3px solid var(--k); border-radius: 16px; background: #fff; font-weight: 550; }
+  :global(html:not(.calm)) .letter { animation: pop var(--t-pop); } @keyframes pop { from { transform: translateY(-60px) scale(.4); } }
+  :global(html:not(.js)) .gift { display: none; }
   .hire { position: relative; overflow: hidden; min-height: 108px; border: 3px solid var(--k); border-radius: 24px; background: var(--k); color: #fff; box-shadow: 0 8px 0 rgb(0 0 0 / .32); font: 850 clamp(1.5rem, 1.2rem + 1.6vw, 2.5rem)/1.1 var(--display); touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; transition: transform var(--t-pop), box-shadow var(--t-pop); }
   .hire:active, .hire.go { transform: translateY(8px); box-shadow: 0 0 0 rgb(0 0 0 / .32); transition: transform var(--t-press), box-shadow var(--t-press); }
   .hire span { position: relative; }

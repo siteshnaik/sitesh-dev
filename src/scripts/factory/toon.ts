@@ -1,5 +1,8 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+
+THREE.ColorManagement.enabled = false;
 
 /** Colours are looked up by index, so a palette change is one uniform update. */
 export const TONE = { white: 0, zing: 1, pop: 2, ink: 3, hot: 4, belt: 5, soft: 6, cream: 7 } as const;
@@ -65,6 +68,12 @@ export const puck = (r: number, h: number, tone: number, x = 0, y = 0, z = 0, b 
 };
 export const rim = (r: number, t: number, tone: number, x: number, y: number, z: number) =>
   withTone(new THREE.TorusGeometry(r, t, 8, r > 1 ? 28 : 12).rotateX(Math.PI / 2).translate(x, y, z).toNonIndexed(), tone);
+
+/** Merges parts into one outlined mesh */
+export const solid = (parts: THREE.BufferGeometry[], to: THREE.Object3D) => {
+  const g = mergeGeometries(parts.map((p) => { p.deleteAttribute('uv'); return p; }))!;
+  to.add(new THREE.Mesh(g, toon), new THREE.Mesh(g, outline));
+};
 
 /** Instanced mesh whose tone is set per instance */
 export class Batch {

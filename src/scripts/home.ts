@@ -6,7 +6,7 @@ import { openDialog, setPalette, setTheme, toggleCalm, toggleSound } from './she
 const arrive = new IntersectionObserver((es) => es.forEach((e) => {
   if (e.isIntersecting || e.boundingClientRect.top < 0) { e.target.classList.add('in'); arrive.unobserve(e.target); }
 }), { rootMargin: '0px 0px -12% 0px' });
-document.querySelectorAll('.head, .rise').forEach((n) => arrive.observe(n));
+document.querySelectorAll('.head, .rise, .parcel').forEach((n) => arrive.observe(n));
 
 /* ---------- CSS loops rest while their section is off screen ---------- */
 const seen = new IntersectionObserver((es) => es.forEach((e) => e.target.getAnimations({ subtree: true }).forEach((a) => {
@@ -17,7 +17,7 @@ document.querySelectorAll('main > section, footer').forEach((s) => seen.observe(
 /* ---------- Nav highlight, clock ---------- */
 const links = [...document.querySelectorAll<HTMLAnchorElement>('.links a[href^="#"]')];
 const spy = new IntersectionObserver((es) => es.forEach((e) => {
-  const id = e.target.id === 'sinkhole' ? 'digipet' : e.target.id;
+  const id = ['sinkhole', 'query'].includes(e.target.id) ? 'digipet' : e.target.id;
   const l = links.find((a) => a.hash === `#${id}`);
   if (e.isIntersecting) { links.forEach((a) => a.removeAttribute('aria-current')); l?.setAttribute('aria-current', 'true'); }
 }), { rootMargin: '-45% 0px -54% 0px' });
@@ -40,7 +40,7 @@ tick(); setInterval(tick, 5000);
   };
   const say = () => { $('res').textContent = role !== 'O' && at >= 2 ? '403. Wrong key, wrong door.' : at === items.length - 1 ? '201. Appointment booked.' : ''; };
   const setRole = (r: string) => {
-    role = r; at = 0; $('as').textContent = names[r];
+    role = r; at = 0; dispatchEvent(new CustomEvent('sm:role', { detail: 'OCA'.indexOf(r) })); $('as').textContent = names[r];
     roles.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.role === r)));
     document.querySelectorAll<HTMLElement>('.perms li').forEach((li) => {
       const ok = li.dataset.who!.includes(r), tag = li.querySelector('b')!;
@@ -111,7 +111,24 @@ tick(); setInterval(tick, 5000);
   setInterval(() => { if (!vis || calm() || document.hidden) return; const c = pick(chips); c.classList.add('hop'); setTimeout(() => c.classList.remove('hop'), 420); }, 2500);
 }
 
+/* ---------- Break my query ---------- */
+{
+  const q = { index: true, eager: true }, a = $('q-index'), b = $('q-loop'), code = $('q-sql').firstElementChild!, ids = [3, 18, 40, 71];
+  const sql = () => {
+    code.textContent = `SELECT id, pet_id, starts_at\nFROM appointments\nWHERE clinic_id = 7;\n\n${q.eager ? `SELECT * FROM pets\nWHERE id IN (${ids.join(', ')});` : ids.map((i) => `SELECT * FROM pets WHERE id = ${i};`).join('\n')}`;
+    const rows = q.index ? 4 : 96, n = q.eager ? 2 : 5;
+    const verdict = q.index && q.eager ? 'The index knows where to look, and the pets arrive together.' : q.index ? 'Right rows, but one extra trip for every pet. Imagine 4,000 appointments.' : q.eager ? 'No index, so it opened every row to find four.' : 'Every row opened, then a separate trip for each pet. Magnificent.';
+    $('q-rows').textContent = String(rows); $('q-count').textContent = String(n); $('q-say').textContent = verdict;
+    return `${rows} of 96 appointments read, ${n} queries. ${verdict}`;
+  };
+  const go = () => { const line = sql(); $('q-live').textContent = line; dispatchEvent(new CustomEvent('sm:query', { detail: { ...q } })); };
+  a.onclick = () => { q.index = !q.index; a.setAttribute('aria-pressed', String(!q.index)); go(); };
+  b.onclick = () => { q.eager = !q.eager; b.setAttribute('aria-pressed', String(!q.eager)); go(); };
+  $('q-run').onclick = go;
+}
+
 /* ---------- Contact ---------- */
+$('unbox').onclick = () => { const b = $('unbox'), open = $('letter').hidden; $('letter').hidden = !open; b.setAttribute('aria-expanded', String(open)); b.querySelector('.tub')!.textContent = open ? 'Delivered' : 'Open your parcel'; if (open) { burst(b, 26, 220); tune(392, 523, 659); } };
 $('copy').onclick = async () => {
   const b = $('copy');
   try { await navigator.clipboard.writeText(person.email); b.textContent = 'Copied'; burst(b, 16, 130); blip(520, 0.16); } catch { b.textContent = 'Copy blocked. Select it above'; }
@@ -172,6 +189,35 @@ $('copy').onclick = async () => {
   $('t-quick').append(...['help', 'about', 'skills', 'make chai', 'shake', 'pause'].map((c) => { const b = el('button', '', c) as HTMLButtonElement; b.type = 'button'; b.onclick = () => run(c); return b; }));
   $('b-term').onclick = open;
   addEventListener('keydown', (e) => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); if (term.open) term.close(); else open(); } });
+}
+
+/* ---------- 3D scenes further down: each one loads as it comes near ---------- */
+{
+  const hasGl = () => { try { const g = document.createElement('canvas').getContext('webgl2'); g?.getExtension('WEBGL_lose_context')?.loseContext(); return !!g; } catch { return false; } };
+  let ok: boolean | undefined, role = 0, q = { index: true, eager: true };
+  addEventListener('sm:role', (e) => (role = (e as CustomEvent).detail)); addEventListener('sm:query', (e) => (q = (e as CustomEvent).detail));
+  const load: Record<string, (c: HTMLCanvasElement) => Promise<void>> = {
+    'm-shelf': async (c) => {
+      const [{ show }, { shelf, play }] = await Promise.all([import('./stage/stage'), import('./stage/shelf')]); await document.fonts.load('850 40px Anybody'); show(c, shelf);
+      document.querySelectorAll<HTMLElement>('[data-toy]').forEach((n) => n.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse' && !calm()) play(+n.dataset.toy!); }));
+    },
+    'm-doors': async (c) => {
+      const [{ show }, { doors, setRole }] = await Promise.all([import('./stage/stage'), import('./stage/doors')]); await document.fonts.load('850 40px Anybody'); setRole(role);
+      const { repaint } = show(c, (n) => doors(n, (t) => { $('d-say').textContent = t; }));
+      addEventListener('sm:role', () => { setRole(role); if (calm()) repaint(); });
+    },
+    'm-query': async (c) => {
+      const [{ show }, { query, runQuery }] = await Promise.all([import('./stage/stage'), import('./stage/query')]); await document.fonts.load('850 40px Anybody');
+      const { repaint } = show(c, (n) => query(n, q, (rows, count) => { $('q-rows').textContent = String(rows); $('q-count').textContent = String(count); }));
+      addEventListener('sm:query', () => { runQuery(q); if (calm()) repaint(); });
+    },
+  };
+  const near = new IntersectionObserver((es) => es.forEach((e) => {
+    if (!e.isIntersecting) return; near.unobserve(e.target); ok ??= hasGl();
+    if (!ok) { root.dataset.mini = 'off'; return; }
+    load[e.target.id](e.target as HTMLCanvasElement).catch((x) => { root.dataset.mini = 'off'; console.error(x); });
+  }), { rootMargin: '700px 0px' });
+  document.querySelectorAll('canvas.mini').forEach((c) => near.observe(c));
 }
 
 /* ---------- The factory: loaded after the page is readable ---------- */

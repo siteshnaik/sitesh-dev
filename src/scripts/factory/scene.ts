@@ -1,13 +1,10 @@
 import * as THREE from 'three';
-import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { crew as people } from '../../data/site';
 import { $, blip, calm, pick, rand, root } from '../lib';
 import { LOOK, planFor, type Plan, type Spot } from './plan';
-import { Batch, box, flat, Labels, outline, puck, readPalette, rim, shade, TONE, toon } from './toon';
+import { Batch, box, flat, Labels, puck, readPalette, rim, shade, solid, TONE, toon } from './toon';
 
-THREE.ColorManagement.enabled = false;
-
-const GOODS = ['site', 'mail', 'photo', 'chai'], PARCELS = 18, GROUND = -1.15, G = 26;
+const GOODS = ['you', 'site', 'mail', 'photo', 'chai'], PARCELS = 18, GROUND = -1.15, G = 26;
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const M = new THREE.Matrix4(), P = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(), ZERO = new THREE.Matrix4().makeScale(0, 0, 0), UP = V(0, 1, 0);
 const mix = (a: number, b: number, t: number) => a + (b - a) * t;
@@ -39,10 +36,6 @@ export async function start(canvas: HTMLCanvasElement, host: HTMLElement) {
   let crate = [0, 1, 2].map(() => ({ p: V(), a: 0, t: 0 }));
   let toppled = 0;
 
-  const solid = (parts: THREE.BufferGeometry[], to: THREE.Object3D) => {
-    const g = mergeGeometries(parts.map((p) => { p.deleteAttribute('uv'); return p; }))!;
-    to.add(new THREE.Mesh(g, toon), new THREE.Mesh(g, outline));
-  };
   const onBelt = (s: number, out: THREE.Vector3) => {
     let i = 0; while (i < lens.length - 1 && s > lens[i]) s -= lens[i++];
     const [a, b] = [plan.belt[i], plan.belt[i + 1]], t = s / lens[i];
@@ -298,7 +291,7 @@ export async function start(canvas: HTMLCanvasElement, host: HTMLElement) {
       const n = workers.length + i; if (q.mode === 'off') { goods.set(i, ZERO); words.set(n, ZERO, 'site'); return; }
       const spin = q.mode === 'hop' ? q.t * 4 : q.mode === 'loose' ? Math.sin(q.t * 7) * 0.2 : 0, sc = q.mode === 'hop' ? 1 - Math.max(0, q.t - 0.75) * 2 : 1;
       Q.setFromEuler(E.set(0, 0, spin)); M.compose(q.p, Q, d3.set(sc * (1 + q.squash * 0.4), sc * (1 - q.squash * 0.6), sc));
-      goods.set(i, M, q.bad ? TONE.ink : q.stamped ? TONE.white : TONE.cream); P.makeScale(1.08, 1.08, 1).setPosition(0, 0, 0.56); words.set(n, P.premultiply(M), q.text);
+      goods.set(i, M, q.bad ? TONE.ink : q.text === 'you' ? TONE.zing : q.stamped ? TONE.white : TONE.cream); P.makeScale(1.08, 1.08, 1).setPosition(0, 0, 0.56); words.set(n, P.premultiply(M), q.text);
     });
     arm.position.y = 0.62 - (press > 0 ? Math.sin(press * Math.PI) * 0.5 : 0);
     const b = Math.sin(holeKick * Math.PI) * 0.22; holeRim.scale.set(1 + b, 1 + b * 5, 1 + b);

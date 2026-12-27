@@ -1,0 +1,33 @@
+---
+/** One parcel travels down the page. Each stop shows what just happened to it. */
+interface Props { stop: 'sent' | 'stamped' | 'cleaned'; text: string }
+const { stop, text } = Astro.props;
+---
+<div class:list={['parcel', stop]}>
+  <div class="cube" aria-hidden="true"><i class="f">you</i><i class="r"></i><i class="t"></i>{stop === 'stamped' && <b class="mark">OK</b>}{stop === 'cleaned' && <b class="bugged">tracker</b>}</div>
+  <p class="note">{text}</p>
+</div>
+
+<style>
+  .parcel { --s: clamp(46px, 4.6vw, 68px); flex: none; display: grid; justify-items: center; gap: calc(var(--s) * .34); width: 112px; perspective: 700px; }
+  .note { font-weight: 600; text-align: center; text-wrap: balance; line-height: 1.25; }
+  .cube { position: relative; width: var(--s); height: var(--s); margin-top: calc(var(--s) * .3); transform-style: preserve-3d; transform: rotateX(-24deg) rotateY(-32deg); }
+  .cube i { position: absolute; inset: 0; display: grid; place-items: center; border: 3px solid var(--k); border-radius: 7px; background: var(--zing); color: var(--k); font: 850 calc(var(--s) * .3)/1 var(--display); }
+  .f { transform: translateZ(calc(var(--s) / 2)); }
+  .cube .r { transform: rotateY(90deg) translateZ(calc(var(--s) / 2)); background: color-mix(in srgb, var(--zing) 78%, #17130f); }
+  .cube .t { transform: rotateX(90deg) translateZ(calc(var(--s) / 2)); background: linear-gradient(90deg, transparent 38%, var(--hot) 38% 62%, transparent 62%) var(--zing); }
+  :global(.on-ink) .note { color: #d8cfc5; }
+  :global(.on-ink) .cube i { border-color: #5d5249; }
+  .cube b { position: absolute; font: 800 .8125rem/1 var(--display); padding: 5px 7px; border-radius: 7px; border: 2px solid var(--k); color: var(--k); }
+  .mark { left: -14px; bottom: -8px; background: #fff; transform: translateZ(calc(var(--s) * .62)) rotate(-14deg); }
+  .bugged { right: -18px; top: -18px; background: #fff; transform: translateZ(calc(var(--s) * .6)) rotate(14deg); }
+  /* Once, when it scrolls into view: drop, land, then the stop's own event */
+  :global(html.js:not(.calm)) .parcel:not(.in) .cube { visibility: hidden; }
+  :global(html:not(.calm)) .parcel.in .cube { animation: land .9s both, idle 5s 1s ease-in-out infinite; }
+  :global(html:not(.calm)) .parcel.in .mark { animation: stamp .34s 1s both; }
+  :global(html:not(.calm)) .parcel.in .bugged { animation: shed .7s 1s both; }
+  @keyframes land { 0% { transform: translateY(-190px) rotateX(-24deg) rotateY(-150deg); animation-timing-function: cubic-bezier(.5, 0, .9, .6); } 45% { transform: translateY(0) rotateX(-24deg) rotateY(-32deg) scale(1.16, .8); animation-timing-function: ease-out; } 66% { transform: translateY(-22px) rotateX(-24deg) rotateY(-32deg) scale(.96, 1.05); animation-timing-function: ease-in; } 86% { transform: rotateX(-24deg) rotateY(-32deg) scale(1.06, .95); } 100% { transform: rotateX(-24deg) rotateY(-32deg); } }
+  @keyframes idle { 0%, 70%, 100% { transform: rotateX(-24deg) rotateY(-32deg); } 78% { transform: translateY(-9px) rotateX(-24deg) rotateY(-20deg); } 88% { transform: rotateX(-24deg) rotateY(-40deg); } }
+  @keyframes stamp { from { opacity: 0; transform: translateZ(calc(var(--s) * 2.4)) rotate(10deg) scale(1.7); } }
+  @keyframes shed { from { opacity: 0; transform: translate(-34px, 40px) translateZ(calc(var(--s) * .6)) rotate(-20deg); } 30% { opacity: 1; transform: translate(-20px, -18px) translateZ(calc(var(--s) * .6)) rotate(40deg); } }
+</style>

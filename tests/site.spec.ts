@@ -13,9 +13,9 @@ test('build holds no LinkedIn, photo or placeholder', () => {
 });
 
 test('size limits', () => {
-  const gz = (f: string) => gzipSync(readFileSync(`dist/${f}`)).length / 1024, js = dist.filter((f) => f.endsWith('.js'));
-  const scene = js.filter((f) => /scene/.test(f)).reduce((a, f) => a + gz(f), 0);
-  const first = [...js.filter((f) => !/scene/.test(f)), ...dist.filter((f) => f.endsWith('.css')), 'index.html'].reduce((a, f) => a + gz(f), 0) + dist.filter((f) => f.endsWith('.woff2')).reduce((a, f) => a + statSync(`dist/${f}`).size / 1024, 0);
+  const gz = (f: string) => gzipSync(readFileSync(`dist/${f}`)).length / 1024, sum = (l: string[], f: (x: string) => number) => l.reduce((a, x) => a + f(x), 0);
+  const js = dist.filter((f) => f.endsWith('.js')), later = js.filter((f) => /\/(scene|toon|stage|shelf|doors|query)\./.test(f));
+  const scene = sum(later, gz), first = sum([...js.filter((f) => !later.includes(f)), ...dist.filter((f) => f.endsWith('.css')), 'index.html'], gz) + sum(dist.filter((f) => f.endsWith('.woff2')), (f) => statSync(`dist/${f}`).size / 1024);
   console.log(`first load ${first.toFixed(0)} KB, 3D ${scene.toFixed(0)} KB`);
   expect(first).toBeLessThan(150); expect(scene).toBeGreaterThan(50); expect(scene).toBeLessThan(250);
 });
@@ -63,6 +63,32 @@ test('3D stays inside its limits', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 }); await page.goto('./'); await page.waitForFunction(() => '__factory' in window);
   const s = await page.evaluate(() => (window as unknown as { __factory: (q: number, skip: number) => { calls: number; triangles: number } }).__factory(1, 4));
   expect(s.calls).toBeLessThanOrEqual(80); expect(s.triangles).toBeLessThanOrEqual(60000);
+});
+
+test('every smaller scene loads, stays light and rests off screen', async ({ page }) => {
+  const err = errors(page); await page.goto('./');
+  for (const id of ['m-shelf', 'm-doors', 'm-query']) { await page.locator(`#${id}`).evaluate((n) => n.scrollIntoView({ block: 'center', behavior: 'instant' })); await page.waitForFunction((x) => document.documentElement.dataset.stage === x, id); }
+  const list = await page.evaluate(() => (window as unknown as { __stage: (n: number) => { calls: number; triangles: number }[] }).__stage(20));
+  expect(list).toHaveLength(3); for (const s of list) { expect(s.calls).toBeLessThanOrEqual(80); expect(s.triangles).toBeLessThanOrEqual(60000); }
+  await page.locator('footer').scrollIntoViewIfNeeded(); await page.waitForFunction(() => document.documentElement.dataset.stage === ''); expect(err).toEqual([]);
+});
+
+test('break my query counts what the SQL would read', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' }); await page.goto('./'); await page.locator('#m-query').scrollIntoViewIfNeeded(); await page.waitForFunction(() => '__stage' in window);
+  const is = async (rows: string, n: string) => { await expect(page.locator('#q-rows')).toHaveText(rows); await expect(page.locator('#q-count')).toHaveText(n); await expect(page.locator('#q-live')).toContainText(`${rows} of 96 appointments read, ${n} queries`); };
+  await page.locator('#q-index').click(); await is('96', '2'); await page.locator('#q-loop').click(); await is('96', '5'); await expect(page.locator('#q-sql')).toContainText('WHERE id = 71');
+  await page.locator('#q-index').click(); await is('4', '5'); await page.locator('#q-loop').click(); await is('4', '2');
+});
+
+test('the scene reaches the same totals by itself', async ({ page }) => {
+  await page.goto('./'); await page.locator('#m-query').scrollIntoViewIfNeeded(); await page.waitForFunction(() => document.documentElement.dataset.stage === 'm-query');
+  await page.locator('#q-index').click(); await page.locator('#q-loop').click(); await page.evaluate(() => (window as unknown as { __stage: (n: number) => void }).__stage(11));
+  await expect(page.locator('#q-rows')).toHaveText('96'); await expect(page.locator('#q-count')).toHaveText('5');
+});
+
+test('the parcel opens at the end', async ({ page }) => {
+  await page.goto('./'); await page.locator('#unbox').click(); await expect(page.locator('#letter a')).toBeVisible(); await expect(page.locator('#unbox')).toHaveAttribute('aria-expanded', 'true');
+  const lid = (await page.locator('.lid').boundingBox())!; for (const b of await boxes(page, '#contact .row .btn')) expect(lid.x < b.right && b.left < lid.x + lid.width && lid.y < b.bottom && b.top < lid.y + lid.height).toBe(false);
 });
 
 test('3D stops when it is off screen', async ({ page }) => {

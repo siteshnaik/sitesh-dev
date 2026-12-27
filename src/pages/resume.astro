@@ -11,8 +11,8 @@ import { digipet, education, experience, person, projects, sinkhole, skills, sun
       <header><h1>{person.name}</h1><p><strong>{person.role}</strong>, {person.place}. {person.status}.</p><p><a href={`mailto:${person.email}`}>{person.email}</a> <span aria-hidden="true">|</span> <a href={person.github}>github.com/siteshnaik</a> <span aria-hidden="true">|</span> <a href="https://siteshnaik.github.io/sitesh-dev/">siteshnaik.github.io/sitesh-dev</a></p></header>
       <section><h2>Experience</h2><h3>{experience.title}, {experience.org}</h3><p>{experience.text}</p></section>
       <section><h2>Projects</h2>
-        <h3>{digipet.name} <span>{digipet.tech.join(', ')}</span></h3><p>{digipet.line} A Laravel and SQLite monolith with a custom Python AI module, an indexed relational schema and separate access for owners, clinics and admins.</p>
-        <h3>{sinkhole.name} <span>{sinkhole.tech.join(', ')}</span></h3><p>A self-hosted Raspberry Pi that filters DNS for the devices on my network, set up from the Linux command line.</p>
+        <h3>{digipet.name} <span>{digipet.tech.join(', ')}</span></h3><p>{digipet.line} Final-year project: a Laravel and SQLite app with an indexed relational schema, separate access for owners, clinics and admins, and a rule-based symptom checker in Python.</p>
+        <h3>{sinkhole.name} <span>{sinkhole.tech.join(', ')}</span></h3><p>College project: set up Pi-hole, the open-source DNS ad blocker, on a Raspberry Pi running Linux to filter a whole network.</p>
         {projects.map((p) => <><h3>{p.name} <span>{p.tech.join(', ')}</span></h3><p>{p.line} <a href={p.live}>{p.live.replace('https://', '')}</a></p></>)}
         <h3>{sun.name} <span>{sun.tech.join(', ')}</span></h3><p>A browser civilisation that treats your cursor as its sun. <a href={sun.live}>{sun.live.replace('https://', '')}</a></p>
       </section>

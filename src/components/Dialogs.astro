@@ -10,7 +10,7 @@ import { url } from '../lib/url';
     <div><dt>Core stack</dt><dd>PHP, Laravel, MySQL, JavaScript, Linux</dd></div>
     <div><dt>Worked at</dt><dd>{experience.org}, {experience.title.toLowerCase()}</dd></div>
     <div><dt>Degree</dt><dd>{education.title}, {education.org}</dd></div>
-    <div><dt>Backend work</dt><dd>{digipet.name}: {digipet.line.toLowerCase()} {sinkhole.name}: self-hosted DNS filtering.</dd></div>
+    <div><dt>Backend work</dt><dd>{digipet.name}: {digipet.line.toLowerCase()} {sinkhole.name}: network-wide ad blocking with Pi-hole.</dd></div>
     <div><dt>See it run</dt><dd>{projects.map((p, i) => <>{i > 0 && ', '}<a href={p.live} target="_blank" rel="noopener">{p.name}</a></>)}</dd></div>
   </dl>
   <div class="row end"><a class="btn zing" href={`mailto:${person.email}`}>Email me</a><a class="btn" href={url('resume/')}>Resume</a><a class="btn" href={person.github} target="_blank" rel="noopener">GitHub</a></div>

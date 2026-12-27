@@ -61,15 +61,15 @@ export const sun = {
 export const digipet = {
   name: 'DigiPet',
   line: 'Connects pet owners with nearby vets.',
-  text: 'A Laravel and SQLite monolith with a custom Python AI module, an indexed relational schema and separate access for owners, clinics and admins. Everyone gets a door. Not everyone gets every key.',
+  text: 'My final-year project: a Laravel and SQLite app with an indexed relational schema and separate access for owners, clinics and admins. A rule-based symptom checker in Python suggests what might be wrong with a pet. The code isn’t online yet.',
   tech: ['Laravel', 'SQLite', 'Python', 'Role-based access'],
 };
 
 export const sinkhole = {
   name: 'Pi sinkhole',
   line: 'A Raspberry Pi that says no to trackers.',
-  text: 'It filters DNS for the devices on my network, so tracker lookups go nowhere. Self-hosted and set up from the Linux command line. The factory at the top of this page is a cartoon of it.',
-  tech: ['Raspberry Pi', 'Linux', 'DNS', 'Bash'],
+  text: 'A college project. I set up Pi-hole, the open-source ad blocker, on a Raspberry Pi running Linux. It answers DNS for the whole network, so lookups for ads and trackers go nowhere. The factory at the top of this page is a cartoon of it.',
+  tech: ['Pi-hole', 'Raspberry Pi', 'Linux', 'DNS'],
 };
 
 export const experience = {
@@ -86,7 +86,7 @@ export const education = {
 };
 
 export const about =
-  'I like software you can take apart. By day that means Laravel, SQL and tidy schemas. After hours it means a Raspberry Pi, a Linux install I have probably just broken, and engines that only exist in a browser.';
+  'I like software you can take apart. By day that means Laravel, SQL and tidy schemas. After hours it means a Linux install I have probably just broken, and engines that only exist in a browser.';
 
 export const skills = [
   { group: 'Backend', items: ['PHP', 'Laravel', 'MySQL', 'SQLite'] },

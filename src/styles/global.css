@@ -98,6 +98,8 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 @media (hover: hover) and (pointer: fine) { .btn:hover { transform: translateY(-2px); box-shadow: 0 calc(var(--d) + 2px) 0 var(--sh, var(--k)); transition: transform var(--t-snap), box-shadow var(--t-snap); } }
 .btn:active { transform: translateY(var(--d)); box-shadow: 0 0 0 var(--sh, var(--k)); transition: transform var(--t-press), box-shadow var(--t-press); }
 
+.mini { display: block; width: 100%; touch-action: manipulation; }
+html:not(.js) :is(.mini, .shelf), [data-mini=off] :is(.mini, .shelf) { display: none; }
 .stage { border: 3px solid var(--edge); border-radius: 32px; overflow: hidden; }
 
 dialog { width: min(640px, 100vw - 32px); max-height: min(84dvh, 760px); margin: auto; padding: 0; overflow: auto; overscroll-behavior: contain; border: 3px solid var(--edge); border-radius: 24px; background: var(--page); color: var(--text); }

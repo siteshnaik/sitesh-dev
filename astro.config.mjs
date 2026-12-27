@@ -5,6 +5,6 @@ export default defineConfig({
   site: 'https://siteshnaik.github.io',
   base: '/sitesh-dev',
   trailingSlash: 'always',
-  integrations: [sitemap()],
+  integrations: [sitemap({ filter: (page) => !page.includes('/factory/') })],
   devToolbar: { enabled: false },
 });

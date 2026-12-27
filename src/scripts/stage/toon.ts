@@ -2,8 +2,6 @@ import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
-THREE.ColorManagement.enabled = false;
-
 /** Colours are looked up by index, so a palette change is one uniform update. */
 export const TONE = { white: 0, zing: 1, pop: 2, ink: 3, hot: 4, belt: 5, soft: 6, cream: 7 } as const;
 const tones = { value: Array.from({ length: 8 }, () => new THREE.Color()) };
@@ -11,7 +9,7 @@ const tones = { value: Array.from({ length: 8 }, () => new THREE.Color()) };
 export function readPalette() {
   const css = getComputedStyle(document.documentElement);
   const v = (n: string) => css.getPropertyValue(n).trim();
-  ['#ffffff', v('--zing'), v('--pop'), '#16324a', v('--hot'), v('--cob'), '#24476a', '#f1e3c8'].forEach((c, i) => tones.value[i].set(c));
+  ['#ffffff', v('--zing'), v('--pop'), '#16324a', v('--hot'), v('--cob'), '#24476a', '#f1e3c8'].forEach((c, i) => tones.value[i].set(c).convertLinearToSRGB());
 }
 
 const head = /* glsl */ `

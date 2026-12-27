@@ -1,0 +1,69 @@
+---
+import '../styles/global.css';
+import anybody from '@fontsource-variable/anybody/files/anybody-latin-wght-normal.woff2?url';
+import instrument from '@fontsource-variable/instrument-sans/files/instrument-sans-latin-wght-normal.woff2?url';
+import { person, description as fallback } from '../data/site';
+import { url } from '../../../lib/url';
+import { gate } from '../../shared/gate';
+import OldBar from '../../shared/OldBar.astro';
+
+interface Props { title: string; description?: string }
+const { title, description = fallback } = Astro.props;
+const abs = (path: string) => new URL(path, Astro.site).href;
+const canonical = abs(url()); // old versions are never the address to share
+const share = abs(url('share.png'));
+const ld = {
+  '@context': 'https://schema.org', '@type': 'Person', name: person.name, jobTitle: person.role,
+  url: abs(url()), email: `mailto:${person.email}`, sameAs: [person.github],
+  address: { '@type': 'PostalAddress', addressRegion: 'Goa', addressCountry: 'IN' },
+  alumniOf: { '@type': 'CollegeOrUniversity', name: 'Goa College of Engineering' },
+  knowsAbout: ['Laravel', 'PHP', 'MySQL', 'SQLite', 'Linux', 'Raspberry Pi', 'DNS', 'WebGL'],
+};
+---
+<!doctype html>
+<html lang="en" data-pal="0">
+  <head>
+    <meta charset="utf-8" />
+    <script is:inline set:html={gate(url())} />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#17130f" />
+    <meta name="robots" content="noindex" />
+    <link rel="canonical" href={canonical} />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={share} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="A street by the sea in Goa with the name Sitesh Madkaikar painted on a wall" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href={url('favicon.svg')} type="image/svg+xml" />
+    <link rel="sitemap" href={url('sitemap-index.xml')} />
+    <link rel="preload" href={anybody} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={instrument} as="font" type="font/woff2" crossorigin />
+    <script is:inline>
+      // Before first paint, so saved settings never flash
+      (function () {
+        var r = document.documentElement, calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+        r.classList.add('js');
+        try {
+          var t = localStorage.getItem('sm-theme'), p = localStorage.getItem('sm-pal'), c = localStorage.getItem('sm-calm');
+          if (t === 'light' || t === 'dark') r.dataset.theme = t;
+          if (/^[0-3]$/.test(p)) r.dataset.pal = p;
+          if (c === '1') calm = true;
+          if (c === '0') calm = false;
+        } catch (e) {}
+        if (calm) r.classList.add('calm');
+      })();
+    </script>
+    <script is:inline type="application/ld+json" set:html={JSON.stringify(ld)} />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <OldBar name="the factory" />
+    <slot />
+  </body>
+</html>

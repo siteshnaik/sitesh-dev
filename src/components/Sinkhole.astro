@@ -1,5 +1,4 @@
 ---
-import Parcel from './Parcel.astro';
 import { sinkhole } from '../data/site';
 ---
 <section class="band" id="sinkhole">
@@ -16,7 +15,7 @@ import { sinkhole } from '../data/site';
       <p class="keys">Keyboard: Tab to a packet, Enter to block it.</p>
     </div>
     <div class="txt">
-      <div class="open"><div><p class="note">Case study</p><h2 class="head">{sinkhole.name}</h2></div><Parcel stop="cleaned" text="One tracker removed." /></div>
+      <h2>{sinkhole.name}</h2>
       <p class="lead">{sinkhole.line}</p>
       <p>{sinkhole.text}</p>
       <ul class="tags" aria-label="Built with">{sinkhole.tech.map((t) => <li>{t}</li>)}</ul>
@@ -27,24 +26,23 @@ import { sinkhole } from '../data/site';
 
 <style>
   .pair { display: grid; gap: 40px; align-items: center; }
-  .open { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; } .open .note:first-child { margin-bottom: 12px; }
   .txt { display: grid; gap: 16px; order: -1; }
-  .game { background: #0e2436; padding: 16px; }
+  .game { background: #16264f; padding: 16px; }
   .hud { display: flex; justify-content: space-between; padding: 0 4px 12px; font-weight: 650; font-variant-numeric: tabular-nums; }
-  .board { position: relative; height: 330px; overflow: hidden; border-radius: 16px; background: radial-gradient(circle at 100% 50%, #1d4a74, #081827 70%); }
-  .board::after { content: ''; position: absolute; inset: 0 0 0 auto; width: 10px; background: var(--hot); }
+  .board { position: relative; height: 330px; overflow: hidden; border-radius: 16px; background: radial-gradient(circle at 100% 50%, #2f4d8c, #0f1a38 70%); }
+  .board::after { content: ''; position: absolute; inset: 0 0 0 auto; width: 10px; background: var(--zing); }
   .keys { padding: 12px 4px 0; font-size: .875rem; color: #a5b9c8; }
   .cover { position: absolute; inset: 0; z-index: 2; display: grid; place-content: center; justify-items: center; gap: 18px; padding: 20px; text-align: center; }
   .cover p { max-width: 26em; padding: 6px 14px; border-radius: 14px; }
-  .cover :global(b) { display: block; font: 400 3.5rem/1 var(--display); color: var(--zing); margin-bottom: 8px; }
+  .cover :global(b) { display: block; font: 400 3.5rem/1 var(--display); color: #8fd8cc; margin-bottom: 8px; }
   .board :global(.pk) { position: absolute; left: 0; min-height: 46px; padding: 4px 14px; border: 0; border-radius: 12px; font: 700 .875rem/1 var(--mono); white-space: nowrap; touch-action: manipulation; }
-  .board :global(.bad) { background: var(--zing); color: var(--k); }
-  .board :global(.ok) { background: #2b4a68; color: #fff; }
-  .board :global(.gold) { background: #fff; color: var(--k); box-shadow: 0 0 0 4px var(--hot); }
+  .board :global(.bad) { background: #f4f2ea; color: var(--k); }
+  .board :global(.ok) { background: #3a5088; color: #fff; }
+  .board :global(.gold) { background: #fff; color: var(--k); box-shadow: 0 0 0 4px var(--zing); }
   /* Idle preview: packets run along the top and bottom lanes, clear of the message */
-  .wire i { position: absolute; left: 0; width: 34px; height: 22px; border-radius: 7px; background: #2b4a68; opacity: 0; }
+  .wire i { position: absolute; left: 0; width: 34px; height: 22px; border-radius: 7px; background: #3a5088; opacity: 0; }
   .wire i:nth-child(1), .wire i:nth-child(3) { top: 22px; } .wire i:nth-child(2), .wire i:nth-child(4), .wire i:nth-child(5) { bottom: 22px; }
-  .wire i:nth-child(even) { background: var(--zing); }
+  .wire i:nth-child(even) { background: #f4f2ea; }
   :global(html:not(.calm)) .wire i { animation: pass 7s linear infinite; }
   :global(html:not(.calm)) .wire i:nth-child(even) { animation-name: sink; }
   .wire i:nth-child(2) { animation-delay: -1.4s !important; } .wire i:nth-child(3) { animation-delay: -3.5s !important; } .wire i:nth-child(4) { animation-delay: -4.9s !important; } .wire i:nth-child(5) { animation-delay: -3s !important; }

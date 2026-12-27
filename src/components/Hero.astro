@@ -1,55 +1,81 @@
 ---
-import { person } from '../data/site';
-import { url } from '../lib/url';
+import { Image } from 'astro:assets';
+import { person, projects } from '../data/site';
+import shot from '../assets/combustion-lab.jpg';
+/** The walk: one tall section with the street held behind it. Scrolling moves the camera, the words stay real HTML. */
+const lab = projects[0];
 ---
-<section class="hero" id="hero" aria-label="Introduction">
-  <canvas id="street" aria-hidden="true"></canvas>
-  <picture class="poster"><source media="(min-aspect-ratio: 11/10)" srcset={url('street-wide.webp')} /><img src={url('street-tall.webp')} alt="" /></picture>
-  <div class="words">
-    <h1><span>Sitesh</span> <span>Madkaikar</span></h1>
-    <div class="pitch">
-      <p class="lead"><strong>{person.role}</strong> in {person.place}. {person.pitch}</p>
+<div class="walk" id="walk">
+  <div class="view" aria-hidden="true"><div class="hold"><div class="poster"></div><canvas id="street"></canvas></div></div>
+
+  <section class="hero" id="hero" aria-label="Introduction">
+    <div class="plate">
+      <h1><span class="sr">Sitesh Madkaikar. </span>{person.pitch}</h1>
+      <p><strong>{person.role}</strong> in {person.place}. {person.status}.</p>
       <div class="row">
         <a class="btn main" href="#work">See my work</a>
         <button class="btn" type="button" data-open="d-quick" aria-haspopup="dialog">30-second version</button>
       </div>
     </div>
-  </div>
-  <p class="say" id="say" aria-hidden="true"><b></b><span></span></p>
-  <button class="now" type="button" id="b-sky"><span id="now">Goa time</span><small>Change the sky</small></button>
-</section>
+    <button class="now" type="button" id="b-sky"><span id="now">Goa time</span><small>Change the light</small></button>
+  </section>
+
+  <div class="way" aria-hidden="true"></div>
+
+  <section class="stop" id="work" aria-labelledby="lab-t">
+    <article class="panel">
+      <a class="shot" href={lab.live} target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><Image src={shot} alt={lab.alt} widths={[480, 800, 1120]} sizes="(min-width: 900px) 440px, 92vw" format="avif" quality={62} loading="lazy" /></a>
+      <div class="txt">
+        <h2 id="lab-t">{lab.name}</h2>
+        <p class="line">{lab.line}</p>
+        {lab.detail && <p class="muted more">{lab.detail}</p>}
+        <ul class="tags muted" aria-label="Built with">{lab.tech.map((t) => <li>{t}</li>)}</ul>
+        <div class="row">
+          <a class="btn main" href={lab.live} target="_blank" rel="noopener">Play it<span class="sr"> ({lab.name}, new tab)</span></a>
+          <a class="btn" href={lab.code} target="_blank" rel="noopener">Code<span class="sr"> for {lab.name} (new tab)</span></a>
+        </div>
+      </div>
+    </article>
+  </section>
+</div>
 
 <style>
-  .hero { position: relative; display: grid; align-content: start; min-height: max(540px, calc(100svh - var(--bar))); background: linear-gradient(var(--s1), var(--s2) 48%, var(--s3) 74%); color: var(--skyink); overflow: clip; }
-  canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: pan-y; cursor: grab; opacity: 0; }
-  :global([data-hero=on]) canvas { opacity: 1; }
-  .poster { position: absolute; left: 0; right: 0; bottom: 0; } .poster img { display: block; width: 100%; }
-  :global(.js:not([data-hero=off])) .poster { visibility: hidden; }
-  :global([data-sky=night]) .poster { filter: brightness(.5); } :global([data-sky=sunset]) .poster { filter: brightness(.8) sepia(.25); }
-  :global(html:not(.js)) :is(canvas, .now, .say) { display: none; }
-  .words { position: relative; display: grid; justify-items: center; gap: clamp(12px, 2.4svh, 26px); padding: calc(20px + clamp(20px, 5.5svh, 60px)) var(--gut) 0; text-align: center; pointer-events: none; }
-  .words :is(a, button) { pointer-events: auto; }
-  h1 { font-size: min(9.7vw, 21svh, 13.5rem); line-height: .95; letter-spacing: -.012em; white-space: nowrap; }
-  .pitch { display: grid; justify-items: center; gap: clamp(12px, 2.2svh, 22px); }
-  .pitch p { max-width: 33em; font-weight: 550; text-wrap: balance; text-shadow: 0 0 14px var(--skyglow), 0 0 4px var(--skyglow); }
-  .pitch .row { justify-content: center; }
-  .now { position: absolute; right: var(--gut); bottom: 20px; display: grid; min-height: 52px; padding: 7px 18px 8px; border: 0; border-radius: 9px; background: #0e2436; color: #fff; text-align: left; font-weight: 700; line-height: 1.25; font-variant-numeric: tabular-nums; box-shadow: inset 0 0 0 3px #0e2436, inset 0 0 0 4px rgb(255 255 255 / .4); transition: transform var(--t-pop); }
-  .now small { font-size: .875rem; font-weight: 500; } .now:active { transform: scale(.96); }
-  .say { position: absolute; left: var(--gut); bottom: 20px; max-width: min(400px, 100% - 2 * var(--gut) - 182px); padding: 9px 16px 10px; border-radius: 16px 16px 16px 3px; background: #fff; color: #0e2436; font-size: .9375rem; line-height: 1.35; font-weight: 550; opacity: 0; transform: translateY(12px) scale(.96); transform-origin: 0 100%; transition: opacity var(--t-exit), transform var(--t-exit); pointer-events: none; }
-  .say.on { opacity: 1; transform: none; transition: opacity var(--t-snap), transform var(--t-pop); }
-  .say b { display: block; color: #c01f57; }
+  .walk { --view: calc(100svh - var(--bar) - 12px); position: relative; background: linear-gradient(var(--s1), var(--s3)); }
+  .view { position: absolute; inset: 0; }
+  .hold { position: sticky; top: calc(var(--bar) + 12px); height: max(var(--view), 300px); overflow: hidden; }
+  canvas, .poster { position: absolute; inset: 0; width: 100%; height: 100%; }
+  canvas { touch-action: pan-y; opacity: 0; } :global([data-hero=on]) canvas { opacity: 1; }
+  /* A still of the same street at the same hour stands in until the 3D is ready */
+  .poster { background: center / cover no-repeat; }
 
-  @media (max-aspect-ratio: 11/10) {
-    h1 { font-size: min(15.8vw, 15svh); line-height: .86; } h1 span { display: block; }
-    .pitch p { max-width: 24em; }
+  .hero { position: relative; display: grid; align-items: end; min-height: max(var(--view), 300px); padding: 0 var(--gut) clamp(14px, 3svh, 32px); pointer-events: none; }
+  .plate .row { margin-top: 8px; } @media (min-width: 900px) { .plate .row { margin: 0; } }
+  .hero :is(a, button, .plate), .panel { pointer-events: auto; }
+  .plate { display: grid; gap: 6px 40px; padding: 18px 24px 20px; border-radius: 6px; background: var(--page); box-shadow: 0 18px 50px -16px rgb(10 20 48 / .55); }
+  h1 { color: var(--blue); font-size: clamp(1.375rem, 1.1rem + .9vw, 1.75rem); line-height: 1.18; letter-spacing: 0; text-wrap: balance; max-width: 22em; }
+  .plate p { max-width: 58em; font-size: clamp(1rem, .95rem + .2vw, 1.125rem); line-height: 1.45; }
+  @media (min-width: 900px) and (min-aspect-ratio: 1/1) { .plate { grid-template-columns: auto auto; align-items: center; padding: 16px 20px 18px 28px; } .plate h1 { grid-column: 1; } .plate p { grid-column: 1; } .plate { width: fit-content; } .plate .row { grid-column: 2; grid-row: 1 / 3; } }
+  .way { height: 150svh; }
+  .stop { position: relative; min-height: calc(max(var(--view), 300px) + 45svh); padding: 0 var(--gut); pointer-events: none; } #work { scroll-margin-top: calc(var(--bar) + 12px); }
+  .panel { position: sticky; top: calc(var(--bar) + 12px + var(--view) / 2); translate: 0 -50%; width: min(440px, 38vw); margin-left: auto; overflow: hidden; border-radius: 6px; background: var(--page); box-shadow: 0 18px 50px -16px rgb(10 20 48 / .6); }
+  .shot { display: block; overflow: hidden; } .shot img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; transition: transform 700ms cubic-bezier(.2, .8, .2, 1); }
+  @media (hover: hover) and (pointer: fine) { .panel:hover img { transform: scale(1.04); } }
+  .txt { display: grid; gap: 10px; padding: 20px 24px 26px; } .txt h2 { font-size: 2rem; } .txt .row { margin-top: 8px; } .line { font-size: 1.125rem; font-weight: 600; line-height: 1.4; } .more { font-size: 1rem; line-height: 1.5; }
+
+  .now { position: absolute; right: var(--gut); top: 16px; display: grid; min-height: 48px; padding: 6px 14px 7px; border: 0; border-radius: 6px; background: var(--page); color: var(--text); text-align: left; font-weight: 700; line-height: 1.25; font-variant-numeric: tabular-nums; box-shadow: 0 10px 28px -10px rgb(10 20 48 / .5); transition: transform var(--t-pop); } .now small { font-size: .875rem; font-weight: 500; text-decoration: underline; text-underline-offset: .2em; } .now:active { transform: scale(.97); } :global(html:not(.js)) .now { display: none; }
+  @media (max-aspect-ratio: 1/1) {
+    .plate { padding: 16px 18px 18px; } .plate .row { gap: 10px; }
+    .way { height: 120svh; }
+    .panel { position: sticky; top: auto; bottom: 14px; translate: none; width: min(100%, 640px); margin: 0 auto; } .stop { display: grid; align-items: end; padding-bottom: 14px; }
+    .panel { display: grid; grid-template-columns: 38% 1fr; } .shot img { height: 100%; aspect-ratio: auto; }
   }
-  @media (min-width: 768px) and (max-aspect-ratio: 11/10) { .pitch p { font-size: 1.625rem; } }
-  @media (max-width: 479px) { .pitch .row { gap: 10px; } .pitch .btn { padding-inline: 16px; } .pitch p { font-size: 1.0625rem; } .now { padding-inline: 14px; } .say { font-size: .875rem; padding: 8px 12px; max-width: calc(100% - 2 * var(--gut) - 160px); } }
-  /* Phone on its side: words on the left, street on the right */
-  @media (orientation: landscape) and (max-height: 500px) {
-    .hero { min-height: max(300px, calc(100svh - 48px)); } canvas { left: 42%; width: 58%; -webkit-mask: linear-gradient(90deg, transparent 4%, #000 26%); mask: linear-gradient(90deg, transparent 4%, #000 26%); } .poster { left: 46%; }
-    .words { justify-items: start; width: 47%; padding: 30px 0 16px var(--gut); gap: 10px; text-align: left; } h1 { font-size: min(8.2vw, 24svh); line-height: .86; } h1 span { display: block; }
-    .pitch { justify-items: start; gap: 12px; } .pitch p { font-size: .9375rem; } .pitch .row { flex-wrap: nowrap; justify-content: start; gap: 8px; } .pitch .btn { padding-inline: 14px; min-height: 46px; font-size: .9375rem; }
-    .now { right: max(12px, env(safe-area-inset-right)); bottom: 10px; } .say { left: 48%; bottom: 10px; max-width: 30%; }
-  }
+  @media (max-width: 599px) { .panel { grid-template-columns: 1fr; } .shot img { aspect-ratio: 21 / 7; } .txt { padding: 14px 18px 18px; gap: 7px; } .line { font-size: 1.0625rem; } .more { display: none; } .btn { flex: 1; padding-inline: 12px; white-space: nowrap; } }
+  /* Phone on its side */
+  @media (orientation: landscape) and (max-height: 500px) { .hero { justify-items: end; } .plate { width: min(46%, 380px); padding: 12px 16px 14px; gap: 7px; grid-template-columns: 1fr; } .plate .row { grid-column: 1; grid-row: auto; gap: 8px; flex-wrap: nowrap; } .plate .btn { min-height: 44px; padding-inline: 14px; font-size: .9375rem; white-space: nowrap; } h1 { font-size: 1.5rem; } .plate p { font-size: .9375rem; line-height: 1.35; } .shot, .more, .now { display: none; } .panel { width: 44%; } }
+  /* Without 3D the walk folds up: the still, then the project */
+  :global(html:not(.js)) .way, :global([data-hero=off]) .way { display: none; } :global(html:not(.js)) canvas { display: none; }
+</style>
+<style is:global>
+  .poster { background-image: url('/sitesh-dev/street-day-wide.webp'); } [data-sky=dawn] .poster { background-image: url('/sitesh-dev/street-dawn-wide.webp'); } [data-sky=sunset] .poster { background-image: url('/sitesh-dev/street-sunset-wide.webp'); } [data-sky=night] .poster { background-image: url('/sitesh-dev/street-night-wide.webp'); }
+  @media (max-aspect-ratio: 1/1) { .poster { background-image: url('/sitesh-dev/street-day-tall.webp'); } [data-sky=dawn] .poster { background-image: url('/sitesh-dev/street-dawn-tall.webp'); } [data-sky=sunset] .poster { background-image: url('/sitesh-dev/street-sunset-tall.webp'); } [data-sky=night] .poster { background-image: url('/sitesh-dev/street-night-tall.webp'); } }
 </style>

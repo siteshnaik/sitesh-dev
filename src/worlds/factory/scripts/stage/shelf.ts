@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { Batch, box, Labels, puck, solid, TONE, toon } from './toon';
+import { Batch, box, Labels, puck, solid, TONE, toon } from '../factory/toon';
 import { blip, rand } from '../lib';
 import { ease, nearest, V, type Mini } from './stage';
 
@@ -26,24 +26,24 @@ export function shelf(narrow: boolean): Mini {
   const [v8, car, pad, isle] = toys;
   solid([box(2, 1.3, 3.4, TONE.ink, 0, 0.75, 0, 0.2), box(0.5, 0.5, 0.5, TONE.ink, -0.9, 0.2, 1.3), box(0.5, 0.5, 0.5, TONE.ink, 0.9, 0.2, 1.3)], v8);
   const banks = [-1, 1].map((s) => { const b = group(v8, [box(1.35, 1.5, 3.5, TONE.hot, 0, 1, 0, 0.18)]); b.position.y = 0.95; b.rotation.z = -s * 0.72; return b; });
-  const pistons = new Batch(puck(0.34, 1.1, 0, 0, 0, 0, 0.1, 14), 8, toon, v8);
+  const pistons = new Batch(puck(0.34, 1.1, 0, 0, 0, 0, 0.1, 14), 8, toon, v8, true);
   const pulley = group(v8, [puck(0.62, 0.35, TONE.zing).rotateX(Math.PI / 2), box(0.2, 1, 0.5, TONE.ink, 0, 0, 0, 0.05)]); pulley.position.set(0, 0.95, 1.95);
-  const puffs = new Batch(new THREE.IcosahedronGeometry(1, 1), 8, toon, scene), puff = Array.from({ length: 8 }, () => ({ p: V(), t: 1 })); let puffT = 0, puffN = 0;
+  const puffs = new Batch(new THREE.IcosahedronGeometry(1, 1), 8, toon, scene, true), puff = Array.from({ length: 8 }, () => ({ p: V(), t: 1 })); let puffT = 0, puffN = 0;
 
   // Car, nose to the right
   const body = group(car, [box(4.7, 0.8, 2.1, TONE.hot, 0, 0.95, 0, 0.25), box(2.3, 0.85, 1.75, TONE.ink, -0.35, 1.65, 0, 0.3), box(1.7, 0.2, 1.7, TONE.hot, -0.4, 2.1, 0, 0.08), box(0.3, 0.8, 0.2, TONE.ink, -2.05, 1.6, 0.6, 0.05), box(0.3, 0.8, 0.2, TONE.ink, -2.05, 1.6, -0.6, 0.05), box(0.8, 0.16, 2.1, TONE.hot, -2.1, 2.05, 0, 0.06), box(0.2, 0.3, 0.5, TONE.white, 2.3, 1.05, 0.65, 0.05), box(0.2, 0.3, 0.5, TONE.white, 2.3, 1.05, -0.65, 0.05)]);
-  const wheels = new Batch(mergeWheel(), 4, toon, body);
+  const wheels = new Batch(mergeWheel(), 4, toon, body, true);
 
   // Macro pad, tilted toward the viewer
   const base = group(pad, [box(4, 0.7, 4, TONE.ink, 0, 0, 0, 0.25)]); base.position.set(0, 1.55, 0); base.rotation.x = 0.62;
-  const keys = new Batch(box(0.9, 0.55, 0.9, 0, 0, 0, 0, 0.14), 9, toon, base), press = Array(9).fill(0) as number[];
+  const keys = new Batch(box(0.9, 0.55, 0.9, 0, 0, 0, 0, 0.14), 9, toon, base, true), press = Array(9).fill(0) as number[];
   const digits = new Labels(Array.from({ length: 9 }, (_, i) => ({ text: String(i + 1) })), 9, base);
   const knob = group(base, [puck(0.38, 0.5, TONE.zing, 0, 0, 0, 0.1, 16), box(0.12, 0.2, 0.4, TONE.ink, 0, 0.25, 0.18, 0.03)]); knob.position.set(1.42, 0.55, -1.4);
 
   // Island, its houses, and the sun they worship
   solid([puck(2.3, 0.7, TONE.ink, 0, 0.35, 0, 0.25, 22), puck(1.95, 0.3, TONE.pop, 0, 0.8, 0, 0.1, 22)], isle);
   const spots = [[-1, -0.5], [0.1, -1], [1.1, -0.3], [-0.6, 0.7], [0.6, 0.8]];
-  const walls = new Batch(box(0.62, 0.6, 0.62, 0, 0, 0.3, 0, 0.06), 5, toon, isle), roofs = new Batch(roof(), 5, toon, isle);
+  const walls = new Batch(box(0.62, 0.6, 0.62, 0, 0, 0.3, 0, 0.06), 5, toon, isle, true), roofs = new Batch(roof(), 5, toon, isle, true);
   const sun = group(isle, [puck(0.7, 0.45, TONE.hot, 0, 0, 0, 0.14, 18).rotateX(Math.PI / 2)]);
 
   let t = 0, turn = -1, next = 0.6, crank = 0, roll = 0, turnT = 0, shake = 0, seed = 0;

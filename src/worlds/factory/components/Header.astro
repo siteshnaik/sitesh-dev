@@ -1,0 +1,98 @@
+---
+import { url } from '../lib/url';
+interface Props { home?: boolean }
+const { home = true } = Astro.props;
+const at = (id: string) => (home ? `#${id}` : url(`#${id}`));
+const links = [['Work', at('work')], ['Case studies', at('digipet')], ['Experience', at('experience')], ['Skills', at('skills')], ['Contact', at('contact')]];
+---
+<header class="top on-ink">
+  <div class="bar">
+    <a class="logo" href={home ? '#main' : url()} ><span class="sr">Sitesh Madkaikar, home: </span>SM<span aria-hidden="true">*</span></a>
+    <nav aria-label="Main" class="links">
+      {links.map(([t, h], i) => <a href={h} class:list={{ wide: i === 1 || i === 3 }}>{t}</a>)}
+      <a href={url('resume/')} aria-current={Astro.url.pathname.includes('/resume') ? 'page' : undefined} class="wide">Resume</a>
+    </nav>
+    <button class="tool" id="b-pause" type="button">
+      <svg viewBox="0 0 20 20" aria-hidden="true"><path class="i-pause" d="M5 3h4v14H5zM11 3h4v14h-4z" /><path class="i-play" d="M5 2.5v15L17 10z" /></svg>
+      <span class="lbl">Pause motion</span>
+    </button>
+    <button class="tool" id="b-settings" type="button" aria-haspopup="dialog" aria-label="Settings">
+      <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="7" cy="7" r="6" fill="var(--hot)" /><circle cx="13" cy="8" r="6" fill="var(--pop)" /><circle cx="10" cy="13" r="6" fill="var(--zing)" /></svg>
+    </button>
+    <button class="tool menu" id="b-menu" type="button" aria-haspopup="dialog"><span class="burger" aria-hidden="true"></span>Menu</button>
+  </div>
+</header>
+
+<dialog id="d-menu" class="sheet" aria-labelledby="m-t">
+  <div class="dh"><h2 id="m-t">Menu</h2><button class="x" type="button" data-close aria-label="Close menu"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M2 2l14 14M16 2L2 16" stroke="currentColor" stroke-width="3" stroke-linecap="round" /></svg></button></div>
+  <nav aria-label="Phone menu">
+    {links.map(([t, h]) => <a href={h} data-close>{t}</a>)}
+    <a href={url('resume/')}>Resume</a>
+  </nav>
+</dialog>
+
+<dialog id="d-settings" aria-labelledby="s-t">
+  <div class="dh"><h2 id="s-t">Make it yours</h2><button class="x" type="button" data-close aria-label="Close settings"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M2 2l14 14M16 2L2 16" stroke="currentColor" stroke-width="3" stroke-linecap="round" /></svg></button></div>
+  <div class="set">
+    <fieldset>
+      <legend>Colours</legend>
+      <div class="pals">
+        {[['Orange', '#ff5a26', '#ffc4e4', '#ffd630'], ['Blue', '#7da4ff', '#d9ff66', '#ff8560'], ['Pink', '#ff8ac4', '#ffe45c', '#6bd6ff'], ['Lime', '#b9f02c', '#cbb8ff', '#ff7a4d']].map(([n, a, b, c], i) => (
+          <label><input type="radio" name="pal" value={i} /><span class="sw" style={`--a:${a};--b:${b};--c:${c}`}><i></i><i></i><i></i></span>{n}</label>
+        ))}
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend>Light</legend>
+      <div class="seg">
+        {['auto', 'light', 'dark'].map((t) => <label><input type="radio" name="theme" value={t} /><span>{t[0].toUpperCase() + t.slice(1)}</span></label>)}
+      </div>
+    </fieldset>
+    <div class="row">
+      <button class="btn" type="button" id="b-sound" aria-pressed="false">Sound: off</button>
+      {home && <button class="btn" type="button" id="b-term" aria-haspopup="dialog">Open the terminal</button>}
+    </div>
+    <p class="note">Your choices are saved in this browser only. <button class="linkish" type="button" id="b-forget">Forget them</button></p>
+  </div>
+</dialog>
+
+<style>
+  .top { position: sticky; top: 0; z-index: 20; }
+  .bar { display: flex; align-items: center; gap: 8px; height: var(--bar); padding: 0 var(--gut); }
+  .logo { margin-right: auto; padding: 12px 8px 12px 0; font: 900 1.5rem/1 var(--display); text-decoration: none; }
+  .logo span[aria-hidden] { display: inline-block; color: var(--hot); transition: transform var(--t-pop); }
+  .links { display: none; }
+  .links a { padding: 11px 13px; border-radius: 14px; font-size: .9375rem; font-weight: 550; text-decoration: none; }
+  .links a[aria-current] { background: var(--hot); color: var(--k); }
+  .tool { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-width: 44px; height: 44px; padding: 0 12px; border: 0; border-radius: 14px; background: #362f29; color: #fff; font-size: .9375rem; font-weight: 600; transition: transform var(--t-pop); }
+  .tool:active { transform: scale(.92); transition: transform var(--t-press); }
+  .tool svg { width: 20px; height: 20px; fill: currentColor; }
+  .i-play, :global(.calm) .i-pause { display: none; }
+  :global(.calm) .i-play { display: block; }
+  .lbl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .burger { width: 16px; height: 10px; border-block: 3px solid; }
+  @media (hover: hover) and (pointer: fine) { .links a:not([aria-current]):hover, .tool:hover { background: #4b423a; } .logo:hover span[aria-hidden] { transform: rotate(180deg) scale(1.3); } }
+  @media (min-width: 768px) { .links { display: flex; } .links .wide { display: none; } }
+  @media (min-width: 1024px) and (min-aspect-ratio: 1/1) { .links .wide { display: block; } .menu { display: none; } }
+  @media (min-width: 1280px) { .lbl { position: static; width: auto; height: auto; clip-path: none; } }
+  @media (orientation: landscape) and (max-height: 500px) { .bar { height: 48px; } }
+
+  .sheet { width: 100%; max-width: 100%; margin: auto 0 0; border-width: 3px 0 0; border-radius: 28px 28px 0 0; padding-bottom: env(safe-area-inset-bottom); }
+  .sheet nav { display: grid; padding: 0 16px 20px; }
+  .sheet a { display: flex; align-items: center; min-height: 56px; padding: 0 8px; border-top: 1px solid var(--line); font: 800 1.5rem/1 var(--display); text-decoration: none; }
+  @media (min-width: 600px) { .sheet nav { grid-template-columns: 1fr 1fr; column-gap: 24px; padding: 0 var(--gut) 28px; } }
+
+  .set { display: grid; gap: 24px; padding: 8px 24px 24px; }
+  fieldset { border: 0; padding: 0; } legend { font-weight: 650; margin-bottom: 10px; }
+  .pals { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+  .pals label { display: grid; justify-items: center; gap: 6px; font-size: .875rem; font-weight: 600; cursor: pointer; }
+  .pals input, .seg input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+  .sw { display: grid; grid-template-columns: 1fr 1fr; width: 100%; height: 64px; border: 3px solid var(--k); border-radius: 14px; overflow: hidden; transition: transform var(--t-pop); }
+  .sw i:nth-child(1) { background: var(--a); grid-row: span 2; } .sw i:nth-child(2) { background: var(--b); } .sw i:nth-child(3) { background: var(--c); }
+  .pals input:checked + .sw { outline: 3px solid var(--text); outline-offset: 3px; transform: translateY(-3px); }
+  .pals input:focus-visible + .sw, .seg input:focus-visible + span { outline: 3px solid var(--accent); outline-offset: 3px; }
+  .seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 4px; border-radius: 16px; background: var(--raised); }
+  .seg span { display: grid; place-items: center; min-height: 46px; border-radius: 12px; font-weight: 650; cursor: pointer; }
+  .seg input:checked + span { background: var(--zing); color: var(--k); box-shadow: inset 0 0 0 2px var(--k); }
+  .linkish { min-height: 44px; border: 0; padding: 0; background: none; text-decoration: underline; }
+</style>

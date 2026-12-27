@@ -1,5 +1,4 @@
 ---
-import Parcel from './Parcel.astro';
 import { digipet } from '../data/site';
 const perms = [['Find a nearby clinic', 'OCA'], ['Request an appointment', 'O'], ['Update a treatment note', 'C'], ['Manage user accounts', 'A']];
 const steps = [
@@ -12,7 +11,7 @@ const steps = [
 ---
 <section class="band on-cob" id="digipet">
   <div class="top">
-    <div class="open"><div><p class="note">Case study</p><h2 class="head">{digipet.name}</h2></div><Parcel stop="stamped" text="Checked and stamped." /></div>
+    <h2>{digipet.name}</h2>
     <div class="sum"><p class="lead">{digipet.line}</p><p>{digipet.text}</p><ul class="tags muted" aria-label="Built with">{digipet.tech.map((t) => <li>{t}</li>)}</ul></div>
   </div>
   <div class="demo stage rise" id="roles">
@@ -37,27 +36,26 @@ const steps = [
 </section>
 
 <style>
-  .open { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; }
-  .doors { grid-column: 1 / -1; background: linear-gradient(#cfe8f6, #f4fafc); color: #0e2436; }
+  .doors { grid-column: 1 / -1; background: linear-gradient(#cfe8f6, #f4fafc); color: #16264f; }
   .doors .mini { height: clamp(250px, 30vw, 430px); }
   .doors p { max-width: none; padding: 0 20px 16px; font-weight: 600; text-align: center; min-height: 3.6em; }
   @media (min-width: 640px) { .doors p { min-height: 0; } }
-  .top { display: grid; gap: 24px; } .top .note { margin-bottom: 12px; }
+  .top { display: grid; gap: 24px; }
   .sum { display: grid; gap: 14px; }
   .demo { display: grid; margin-top: clamp(32px, 4vw, 56px); }
   .who, .req { padding: clamp(20px, 3vw, 40px); }
-  .who { --muted: light-dark(#4b6072, #a5b9c8); display: flex; flex-direction: column; background: var(--page); color: var(--text); }
+  .who { --muted: light-dark(#4d5c7c, #aebbd0); display: flex; flex-direction: column; background: var(--page); color: var(--text); }
   h3 { margin-bottom: 18px; }
   .seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 4px; border-radius: 12px; background: var(--raised); }
   .seg button { min-height: 46px; border: 0; border-radius: 9px; background: none; font-weight: 650; transition: background var(--t-snap); }
-  .seg button[aria-pressed=true] { background: #1f3fce; color: #fff; }
+  .seg button[aria-pressed=true] { background: #2346a8; color: #fff; }
   .perms { flex: 1; display: grid; margin-top: 10px; }
   .perms li { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 58px; border-bottom: 1px solid var(--line); font-weight: 550; }
   .perms li:last-child { border: 0; }
   .tag { flex: none; min-width: 86px; padding: 5px 12px; border-radius: 9px; border: 1.5px dashed var(--edge); color: var(--muted); font-size: .875rem; text-align: center; font-weight: 650; }
-  .tag.ok { border: 1.5px solid var(--zing); background: var(--zing); color: var(--k); }
+  .tag.ok { border: 1.5px solid var(--zing); background: var(--zing); color: #fff; }
   .req { display: flex; flex-direction: column; }
-  .req-as { margin-bottom: 14px; } .req-as b { color: var(--zing); }
+  .req-as { margin-bottom: 14px; } .req-as b { color: #8fd8cc; }
   .steps { position: relative; flex: 1; }
   .steps li { position: relative; }
   .steps li:not(:last-child)::before { content: ''; position: absolute; left: 10px; top: 30px; bottom: -14px; width: 3px; background: #35536e; }
@@ -65,10 +63,10 @@ const steps = [
   .steps i { position: relative; width: 23px; height: 23px; border: 3px solid #7d97ad; border-radius: 50%; background: var(--k); }
   .steps .done i { background: var(--zing); border-color: var(--zing); }
   .steps .on i { background: var(--hot); border-color: #fff; transform: scale(1.2); transition: transform var(--t-pop); }
-  .steps .no i { background: var(--k); border-color: #ff8fb0; }
+  .steps .no i { background: var(--k); border-color: #f0a396; }
   .more { display: none; padding: 0 0 12px 37px; } .on .more { display: block; }
   .more p { font-size: .9375rem; }
-  pre { margin-top: 8px; padding: 12px 14px; border-radius: 12px; background: #1a3450; color: #eef5f9; font: .8125rem/1.5 var(--mono); overflow-x: auto; }
+  pre { margin-top: 8px; padding: 12px 14px; border-radius: 12px; background: #263a6b; color: #eef5f9; font: .8125rem/1.5 var(--mono); overflow-x: auto; }
   .req .row { align-items: center; margin-top: 18px; } .res { flex: 1 1 200px; font-weight: 600; }
   .under { margin-top: 14px; }
   @media (min-width: 1024px) { .top { grid-template-columns: 5fr 7fr; gap: 40px; } }

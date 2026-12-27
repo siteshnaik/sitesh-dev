@@ -5,7 +5,7 @@ const eager = '\n\nSELECT * FROM pets\nWHERE id IN (3, 18, 40, 71);';
 <section class="band sand" id="query">
   <div class="split">
     <div class="txt">
-      <h2 class="head">Break my query</h2>
+      <h2>Break my query</h2>
       <p class="lead">A clinic wants its four appointments. Make the database work far too hard for them.</p>
       <div class="opts" role="group" aria-label="Ways to break it">
         <button type="button" id="q-index" aria-pressed="false"><b>Drop the index</b><span>No shortcut to the right rows</span></button>
@@ -32,12 +32,12 @@ const eager = '\n\nSELECT * FROM pets\nWHERE id IN (3, 18, 40, 71);';
   .opts button { display: grid; grid-template-columns: 28px 1fr; gap: 0 14px; align-items: center; min-height: 64px; padding: 10px 16px; border: 1.5px solid var(--edge); border-radius: 12px; background: var(--page); text-align: left; transition: background var(--t-snap); }
   .opts button::before { content: ''; grid-row: 1 / 3; width: 26px; height: 26px; border: 2.5px solid var(--edge); border-radius: 50%; }
   .opts b { font-weight: 650; line-height: 1.3; } .opts span { font-size: .9375rem; line-height: 1.3; color: var(--muted); }
-  .opts [aria-pressed=true] { background: #ff5c8a; border-color: #ff5c8a; color: var(--k); } .opts [aria-pressed=true] span { color: var(--k); }
-  .opts [aria-pressed=true]::before { border-color: var(--k); background: linear-gradient(45deg, transparent 42%, var(--k) 42% 58%, transparent 58%), linear-gradient(-45deg, transparent 42%, var(--k) 42% 58%, transparent 58%); }
+  .opts [aria-pressed=true] { background: #a93226; border-color: #a93226; color: #fff; } .opts [aria-pressed=true] span { color: #fff; }
+  .opts [aria-pressed=true]::before { border-color: #fff; background: linear-gradient(45deg, transparent 42%, #fff 42% 58%, transparent 58%), linear-gradient(-45deg, transparent 42%, #fff 42% 58%, transparent 58%); }
   pre { min-height: 13.4em; padding: 16px 18px; border-radius: 16px; background: var(--k); color: #eef5f9; font: .875rem/1.5 var(--mono); overflow-x: auto; }
   .btn { --sh: var(--lift); }
-  .view { display: flex; flex-direction: column; background: linear-gradient(#cfe8f6, #f4fafc); color: #0e2436; }
-  dl { display: grid; grid-template-columns: 1fr 1fr; background: #1f3fce; color: #fff; }
+  .view { display: flex; flex-direction: column; background: linear-gradient(#cfe8f6, #f4fafc); color: #16264f; }
+  dl { display: grid; grid-template-columns: 1fr 1fr; background: #2346a8; color: #fff; }
   dl div { padding: 14px clamp(16px, 2vw, 28px); } dl div + div { border-left: 1px solid rgb(255 255 255 / .35); }
   dt { font-size: .9375rem; } dd { font-weight: 600; font-variant-numeric: tabular-nums; } dd b { font: 400 clamp(2rem, 1.4rem + 2vw, 3.25rem)/1 var(--display); }
   .mini { flex: 1; width: 100%; height: clamp(320px, 88vw, 460px); min-height: 320px; }

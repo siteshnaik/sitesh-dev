@@ -1,0 +1,66 @@
+---
+import { person } from '../data/site';
+---
+<section class="hero on-colour" id="hero" aria-label="Introduction">
+  <div class="meta"><span class="live">{person.status}</span><span>{person.place} <span id="clock" aria-hidden="true"></span></span></div>
+  <div class="pitch">
+    <p class="lead"><strong>{person.role}.</strong> {person.pitch}</p>
+    <div class="row">
+      <a class="btn main" href="#work">See my work</a>
+      <button class="btn" type="button" data-open="d-quick" aria-haspopup="dialog">30-second version</button>
+    </div>
+  </div>
+  <h1><span>Sitesh</span> <span>Madkaikar</span></h1>
+  <div class="floor" id="floor">
+    <canvas id="factory" aria-hidden="true"></canvas>
+    <picture class="poster">
+      <source media="(min-aspect-ratio: 1/1)" srcset={`${import.meta.env.BASE_URL.replace(/\/$/, '')}/factory-wide.webp`} />
+      <img src={`${import.meta.env.BASE_URL.replace(/\/$/, '')}/factory-tall.webp`} alt="" />
+    </picture>
+    <p class="say" id="say" aria-hidden="true"><b></b><span></span></p>
+    <button class="btn zing shake" type="button" id="shake">Shake it</button>
+  </div>
+</section>
+
+<style>
+  .hero { --h: min(14.2vw, 23svh, 15rem); position: relative; display: flex; flex-direction: column; min-height: calc(100svh - var(--bar)); background: var(--hot); overflow: clip; }
+  .hero > :not(.floor) { padding-inline: var(--gut); }
+  .meta { display: flex; justify-content: space-between; gap: 16px; padding-top: clamp(12px, 2.4svh, 28px); font-size: .9375rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .live::before { content: ''; display: inline-block; width: 10px; height: 10px; margin: 0 12px 0 4px; border-radius: 50%; background: var(--k); }
+  .pitch { display: grid; gap: 16px; justify-items: start; padding-top: clamp(14px, 2.4svh, 26px); }
+  .pitch p { max-width: 30em; font-weight: 500; text-wrap: balance; }
+  h1 { padding-top: clamp(16px, 2.8svh, 34px); margin-bottom: calc(-.1em - 7px); font-size: var(--h); font-weight: 900; line-height: .84; letter-spacing: -.035em; text-transform: uppercase; }
+  h1 span { display: block; }
+  .floor { position: relative; flex: 1 0 auto; min-height: max(40svh, 330px); }
+  canvas, .poster, .poster img { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .poster img { object-fit: contain; object-position: 50% 0; }
+  /* The canvas reaches one line up over the name, so thrown crew fly in front of it instead of being cut off */
+  canvas { top: calc(var(--h) * -.84); height: calc(100% + var(--h) * .84); touch-action: pan-y; opacity: 0; }
+  :global([data-factory=on]) canvas { opacity: 1; }
+  :global(.js:not([data-factory=off])) .poster, :global(html:not([data-pal="0"])) .poster { visibility: hidden; }
+  :global(html:not(.js)) canvas { display: none; }
+  .shake { position: absolute; right: var(--gut); bottom: 22px; }
+  .say { position: absolute; left: var(--gut); bottom: 22px; max-width: min(420px, 100% - 2 * var(--gut) - 130px); padding: 9px 16px; border-radius: 14px; background: var(--k); color: #fff; font-size: .9375rem; line-height: 1.35; font-weight: 550; opacity: 0; transform: translateY(12px); transition: opacity var(--t-exit), transform var(--t-exit); pointer-events: none; }
+  .say.on { opacity: 1; transform: none; transition: opacity var(--t-snap), transform var(--t-pop); }
+  .say b { color: var(--zing); margin-right: .5em; }
+  :global(html:not(.js)) :is(.shake, .say) { display: none; }
+
+  @media (max-width: 479px) { .pitch .row { gap: 10px; } .pitch .btn { padding-inline: 16px; } }
+  @media (min-width: 768px) and (max-aspect-ratio: 1/1) { .pitch { grid-template-columns: 1fr auto; align-items: center; column-gap: 32px; } }
+  /* Wide screens: the pitch fills the gap beside the short first name */
+  @media (min-width: 1180px) and (min-aspect-ratio: 1/1) {
+    .hero > .pitch { position: absolute; z-index: 1; left: calc(var(--gut) + var(--h) * 3.88); right: var(--gut); top: calc(clamp(12px, 2.4svh, 28px) + 1.5rem + clamp(16px, 2.8svh, 34px)); height: calc(var(--h) * .74); padding: 0; align-content: center; gap: clamp(10px, 1.6svh, 18px); }
+    .pitch p { font-size: clamp(1.0625rem, .7rem + .75vw, 1.625rem); line-height: 1.35; }
+  }
+  @media (min-width: 768px) and (max-width: 1179px) and (min-height: 501px) { .pitch { grid-template-columns: 1fr auto; align-items: center; column-gap: 32px; } }
+  /* Phone on its side: words left, factory right */
+  @media (orientation: landscape) and (max-height: 500px) {
+    .hero { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: auto auto 1fr; min-height: calc(100svh - 48px); }
+    .hero > :not(.floor) { grid-column: 1; padding-right: 0; }
+    .hero > h1 { grid-row: 2; margin: 0; font-size: min(6.6vw, 20svh); padding-top: 12px; }
+    .hero > .pitch { position: static; grid-row: 3; width: auto; align-content: start; gap: 12px; padding-left: var(--gut); } .pitch p { font-size: 1rem; }
+    .floor { grid-area: 1 / 2 / 4 / 3; min-height: 0; margin: 0; } canvas { top: 0; height: 100%; }
+    .meta { justify-content: flex-start; }
+    .shake { right: max(16px, env(safe-area-inset-right)); bottom: 14px; } .say { left: 8px; bottom: 14px; max-width: calc(100% - 150px); font-size: .875rem; }
+  }
+</style>

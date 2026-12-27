@@ -2,32 +2,41 @@ import { person } from '../data/site';
 import { $, blip, burst, calm, el, hush, note, pick, root, store, tune } from './lib';
 import { openDialog, setTheme, toggleCalm, toggleSound } from './shell';
 import { closeShutter, openShutter } from './shutter';
+import { land, travel } from '../worlds/shared/travel';
 import { phase, PHASES, raining, setRain, setSky, skyChoice } from './sky';
 
 /* ---------- The shutter goes up as soon as the street is drawn ---------- */
 store.set('sm-visits', String((Number(store.get('sm-visits')) || 0) + 1));
-void openShutter(new Promise((r) => addEventListener('sm:hero', r, { once: true })));
+land();
+if (!root.classList.contains('opened')) void openShutter(new Promise((r) => addEventListener('sm:hero', r, { once: true })));
 
-/* ---------- Arrivals: headings draw a line, media frames rise. Once each ---------- */
+/* ---------- Old versions of the site: only ever opened on purpose ---------- */
+const worlds: Record<string, () => void> = {};
+document.querySelectorAll<HTMLAnchorElement>('a[data-world]').forEach((a) => {
+  worlds[a.dataset.world!] = () => { document.querySelectorAll<HTMLDialogElement>('dialog[open]').forEach((d) => d.close()); void travel(a.href); };
+  a.addEventListener('click', (e) => { if (e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); worlds[a.dataset.world!](); });
+});
+
+/* ---------- Arrivals: media frames rise, once each ---------- */
 const arrive = new IntersectionObserver((es) => es.forEach((e) => {
   if (e.isIntersecting || e.boundingClientRect.top < 0) { e.target.classList.add('in'); arrive.unobserve(e.target); }
 }), { rootMargin: '0px 0px -12% 0px' });
-document.querySelectorAll('.head, .rise, .parcel').forEach((n) => arrive.observe(n));
+document.querySelectorAll('.rise').forEach((n) => arrive.observe(n));
 
 /* ---------- CSS loops rest while their section is off screen ---------- */
 const seen = new IntersectionObserver((es) => es.forEach((e) => e.target.getAnimations({ subtree: true }).forEach((a) => {
   if (a instanceof CSSAnimation) { if (e.isIntersecting) a.play(); else a.pause(); }
 })));
-document.querySelectorAll('main > section, footer').forEach((s) => seen.observe(s));
+document.querySelectorAll('main section, footer').forEach((s) => seen.observe(s));
 
 /* ---------- Nav highlight, clock ---------- */
 const links = [...document.querySelectorAll<HTMLAnchorElement>('.links a[href^="#"]')];
 const spy = new IntersectionObserver((es) => es.forEach((e) => {
-  const id = ['sinkhole', 'query'].includes(e.target.id) ? 'digipet' : e.target.id;
+  const id = ({ sinkhole: 'digipet', query: 'digipet', more: 'work' } as Record<string, string>)[e.target.id] ?? e.target.id;
   const l = links.find((a) => a.hash === `#${id}`);
   if (e.isIntersecting) { links.forEach((a) => a.removeAttribute('aria-current')); l?.setAttribute('aria-current', 'true'); }
 }), { rootMargin: '-45% 0px -54% 0px' });
-document.querySelectorAll('main > section[id]').forEach((s) => spy.observe(s));
+document.querySelectorAll('main section[id]').forEach((s) => spy.observe(s));
 const tick = () => { $('now').textContent = skyChoice() !== 'live' ? `${phase()[0].toUpperCase()}${phase().slice(1)} in Goa` : `${new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Kolkata' })} in Goa`; };
 tick(); setInterval(tick, 5000); addEventListener('sm:sky', tick);
 
@@ -133,7 +142,7 @@ tick(); setInterval(tick, 5000); addEventListener('sm:sky', tick);
   $('q-run').onclick = go;
 }
 
-/* ---------- Sky, rain and chai ---------- */
+/* ---------- Light, rain and chai ---------- */
 const nextSky = () => { setSky(PHASES[(PHASES.indexOf(phase()) + 1) % 4]); blip(note(PHASES.indexOf(phase()) + 2), 0.2); };
 $('b-sky').onclick = nextSky;
 {
@@ -143,20 +152,11 @@ $('b-sky').onclick = nextSky;
   addEventListener('sm:sky', sync); sync();
   setInterval(() => { if (raining() && !document.hidden) hush('rain'); }, 1900);
 }
-let sipped = 0, from = scrollY, glasses = 0;
-const cup = $('b-chai'), level = () => { sipped = Math.min(1, Math.abs(scrollY - from) / Math.max(1, document.body.scrollHeight - innerHeight) * 1.15); cup.style.setProperty('--drunk', sipped.toFixed(3)); };
-addEventListener('scroll', level, { passive: true });
-function refill() {
-  from = scrollY; level(); glasses++; tune(note(0), note(2), note(4)); burst(cup, 8, 60);
-  return ['One cutting chai. No charge.', 'Another one? Long page.', 'Third glass. We should talk business.', 'You may not sleep tonight. Good, more code.'][Math.min(glasses, 4) - 1];
-}
-cup.onclick = () => toast(refill());
-let toastT = 0;
-function toast(t: string) { const n = $('toast'); n.textContent = t; n.classList.add('on'); clearTimeout(toastT); toastT = window.setTimeout(() => n.classList.remove('on'), 3200); }
+let glasses = 0;
+function refill() { glasses++; tune(note(0), note(2), note(4)); return ['One cutting chai. No charge.', 'Another one? Long page.', 'Third glass. We should talk business.', 'You may not sleep tonight. Good, more code.'][Math.min(glasses, 4) - 1]; }
 $('b-close').onclick = () => void closeShutter();
 
 /* ---------- Contact ---------- */
-$('unbox').onclick = () => { const b = $('unbox'), open = $('letter').hidden; $('letter').hidden = !open; b.setAttribute('aria-expanded', String(open)); b.querySelector('.tub')!.textContent = open ? 'Delivered' : 'Open your parcel'; if (open) { burst(b, 26, 220); tune(392, 523, 659); } };
 $('copy').onclick = async () => {
   const b = $('copy');
   try { await navigator.clipboard.writeText(person.email); b.textContent = 'Copied'; burst(b, 16, 130); blip(520, 0.16); } catch { b.textContent = 'Copy blocked. Select it above'; }
@@ -185,7 +185,7 @@ $('copy').onclick = async () => {
   const go = (id: string) => () => { term.close(); $(id).scrollIntoView(); return ''; };
   const quotes = ['Ship it, then sleep. In that order, unfortunately.', 'An index is just caring about future you.', 'It worked on the Pi.'];
   const cmds: Record<string, () => string> = {
-    help: () => 'about      who I am\nskills     what I use\nwork       jump to projects\ncontact    jump to contact\nresume     open the resume\ntheme      light or dark\nsound      toggle sound\npause      stop all motion\nsky        next time of day\nrain       start or stop the monsoon\nchai       refill the glass\nclose      pull the shutter down\nclear      clean up\n\nSome commands are not listed. Try things.',
+    help: () => 'about      who I am\nskills     what I use\nwork       jump to projects\ncontact    jump to contact\nresume     open the resume\ntheme      light or dark\nsound      toggle sound\npause      stop all motion\nsky        next time of day\nrain       start or stop the monsoon\nchai       pour a glass\nold        see the old versions\nclose      pull the shutter down\nclear      clean up\n\nSome commands are not listed. Try things.',
     about: () => 'Sitesh Madkaikar, full-stack developer from Goa, India.\nB.E. in IT, Goa College of Engineering.\nLaravel, PHP, databases, Linux and a Raspberry Pi.',
     skills: () => 'PHP, Laravel, MySQL, SQLite\nJavaScript, HTML, CSS, Blade, Bootstrap\nLinux, Docker, Git, Bash, Raspberry Pi, DNS\nC, C++, Java',
     work: go('work'), contact: go('contact'),
@@ -196,6 +196,8 @@ $('copy').onclick = async () => {
     sky: () => { nextSky(); return `Now showing: ${phase()}.`; },
     rain: () => { setRain(!raining()); return raining() ? 'Umbrellas up.' : 'It stopped. For now.'; },
     chai: () => refill(),
+    old: () => 'factory    the orange one, with googly tools\n\nType a name to go there. The new site is always one press away.',
+    factory: () => { worlds.factory(); return ''; },
     close: () => { term.close(); void closeShutter(); return ''; },
     susegad: () => { if (!calm()) toggleCalm(); return 'Goan for taking it easy. All motion is off. Type pause to start again.'; },
     dog: () => `The shop dog has had ${Number(store.get('sm-pets')) || 0} pets from you. It is on the street, near my shop.`,
@@ -235,10 +237,6 @@ $('copy').onclick = async () => {
   // The scenes draw their labels with this font, but must never wait for it forever
   const font = () => Promise.race([document.fonts.load('40px Shrikhand'), new Promise((r) => setTimeout(r, 1500))]);
   const load: Record<string, (c: HTMLCanvasElement) => Promise<void>> = {
-    'm-shelf': async (c) => {
-      const [{ show }, { shelf, play }] = await Promise.all([import('./stage/stage'), import('./stage/shelf')]); await font(); show(c, shelf);
-      document.querySelectorAll<HTMLElement>('[data-toy]').forEach((n) => n.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse' && !calm()) play(+n.dataset.toy!); }));
-    },
     'm-doors': async (c) => {
       const [{ show }, { doors, setRole }] = await Promise.all([import('./stage/stage'), import('./stage/doors')]); await font(); setRole(role);
       const { repaint } = show(c, (n) => doors(n, (t) => { $('d-say').textContent = t; }));
@@ -265,7 +263,7 @@ const startStreet = async () => {
     if (!gl) throw new Error('no webgl2');
     gl.getExtension('WEBGL_lose_context')?.loseContext();
     const { start } = await import('./street/scene');
-    await start($<HTMLCanvasElement>('street'), $('hero'));
+    await start($<HTMLCanvasElement>('street'), $('walk'));
   } catch (e) { root.dataset.hero = 'off'; dispatchEvent(new Event('sm:hero')); if (!(e instanceof Error && e.message === 'no webgl2')) console.error(e); }
 };
 if ('requestIdleCallback' in window) requestIdleCallback(startStreet, { timeout: 1200 }); else setTimeout(startStreet, 200);

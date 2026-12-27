@@ -7,12 +7,12 @@ const links = [['Work', at('work')], ['Case studies', at('digipet')], ['Experien
 ---
 <header class="top">
   <div class="bar">
-    <a class="logo" href={home ? '#main' : url()}><span class="sr">Sitesh Madkaikar, home: </span>Sitesh</a>
+    <a class="logo" href={home ? '#main' : url()}><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#2346a8" d="M0 0h24v24H0z" /><path fill="#f4f6f2" d="M12 1.500c1.600 6 4.500 8.900 10.500 10.500C16.500 13.600 13.600 16.500 12 22.500 10.400 16.500 7.500 13.600 1.500 12 7.500 10.400 10.400 7.500 12 1.500Z" /><circle cx="12" cy="12" r="2.600" fill="#1f7a6e" /></svg><span>Sitesh Madkaikar<span class="sr">, home</span></span></a>
     <nav aria-label="Main" class="links">
       {links.map(([t, h], i) => <a href={h} class:list={{ wide: i === 1 || i === 3 }}>{t}</a>)}
       <a href={url('resume/')} aria-current={Astro.url.pathname.includes('/resume') ? 'page' : undefined} class="wide">Resume</a>
     </nav>
-    {home && <button class="tool chai" id="b-chai" type="button" aria-label="Refill the chai" title="Chai. It drains as you scroll. Tap to refill."><svg viewBox="0 0 32 32" aria-hidden="true"><path class="puff" d="M12 7c-2-2 2-3 0-5M19 7c-2-2 2-3 0-5" /><clipPath id="glass"><path d="M8 10h16l-2 19H10z" /></clipPath><g clip-path="url(#glass)"><path d="M6 9h20v22H6z" fill="#dce9f1" /><g class="tea"><path d="M6 12h20v20H6z" fill="#b9693a" /><path d="M6 12h20v2.6H6z" fill="#e7b98c" /></g></g><path class="cup" d="M8 10h16l-2 19H10zM9 16h14M9.600 22h12.800" /></svg></button>}
+    {home && <button class="tool past" type="button" data-open="d-worlds" aria-haspopup="dialog">See the old versions</button>}
     <button class="tool" id="b-pause" type="button">
       <svg viewBox="0 0 20 20" aria-hidden="true"><path class="i-pause" d="M5 3h4v14H5zM11 3h4v14h-4z" /><path class="i-play" d="M5 2.500v15L17 10z" /></svg>
       <span class="lbl">Pause motion</span>
@@ -29,6 +29,7 @@ const links = [['Work', at('work')], ['Case studies', at('digipet')], ['Experien
   <nav aria-label="Phone menu">
     {links.map(([t, h]) => <a href={h} data-close>{t}</a>)}
     <a href={url('resume/')}>Resume</a>
+    {home && <button type="button" data-open="d-worlds" aria-haspopup="dialog">See the old versions</button>}
   </nav>
 </dialog>
 
@@ -36,7 +37,7 @@ const links = [['Work', at('work')], ['Case studies', at('digipet')], ['Experien
   <div class="dh"><h2 id="s-t">Settings</h2><button class="x" type="button" data-close aria-label="Close settings"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M2 2l14 14M16 2L2 16" stroke="currentColor" stroke-width="3" stroke-linecap="round" /></svg></button></div>
   <div class="set">
     {home && <fieldset>
-      <legend>Sky over Goa</legend>
+      <legend>Light over Goa</legend>
       <div class="skies">
         {[['live', 'Live'], ['dawn', 'Dawn'], ['day', 'Day'], ['sunset', 'Sunset'], ['night', 'Night']].map(([v, n]) => <label><input type="radio" name="sky" value={v} /><span class={`sw ${v}`}></span>{n}</label>)}
       </div>
@@ -59,21 +60,18 @@ const links = [['Work', at('work')], ['Case studies', at('digipet')], ['Experien
 
 <style>
   .top { position: sticky; top: 0; z-index: 20; background: var(--page); }
-  /* The awning: every visitor stands under it */
-  .top::after { content: ''; position: absolute; left: 0; right: 0; top: 100%; height: 20px; pointer-events: none; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 72 20'%3E%3Cpath d='M0 0h36v5a18 14 0 0 1-36 0z' fill='%231f3fce'/%3E%3Cpath d='M36 0h36v5a18 14 0 0 1-36 0z' fill='%23fff'/%3E%3Cpath d='M0 0h72v3H0z' fill='%230e2436' opacity='.18'/%3E%3C/svg%3E") 50% 0 / 72px 20px repeat-x; filter: drop-shadow(0 4px 4px rgb(8 24 40 / .22)); }
-  .bar { display: flex; align-items: center; gap: 4px; height: var(--bar); padding: 0 var(--gut); }
-  .logo { margin-right: auto; padding: 10px 8px 10px 0; color: var(--blue); font: 400 1.75rem/1 var(--display); text-decoration: none; }
+  /* A strip of azulejo tiles under a white wall */
+  .top::after { content: ''; display: block; height: 12px; background: var(--tile) 50% 0 / 12px 12px repeat-x; }
+  .bar { display: flex; align-items: center; gap: 2px; height: var(--bar); padding: 0 var(--gut); }
+  .logo { display: inline-flex; align-items: center; gap: 10px; margin-right: auto; padding: 10px 8px 10px 0; color: var(--blue); font: 400 1.3125rem/1 var(--display); text-decoration: none; white-space: nowrap; } .logo svg { width: 26px; height: 26px; }
+  .tool.past { display: none; color: var(--blue); text-decoration: underline; text-underline-offset: .25em; text-decoration-thickness: 1.5px; } @media (min-width: 1180px) and (min-aspect-ratio: 1/1) { .tool.past { display: inline-flex; } }
   .links { display: none; }
-  .links a { position: relative; padding: 12px 13px; font-size: 1rem; font-weight: 600; text-decoration: none; }
-  .links a::after { content: ''; position: absolute; left: 13px; right: 13px; bottom: 6px; height: 3px; border-radius: 3px; background: var(--hot); transform: scaleX(0); transform-origin: 0 50%; transition: transform var(--t-snap); }
+  .links a { position: relative; padding: 12px 13px; font-size: .9375rem; font-weight: 600; text-decoration: none; }
+  .links a::after { content: ''; position: absolute; left: 13px; right: 13px; bottom: 6px; height: 2px; background: var(--zing); transform: scaleX(0); transform-origin: 0 50%; transition: transform var(--t-snap); }
   .links a[aria-current]::after { transform: none; }
   .tool { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-width: 44px; height: 44px; padding: 0 11px; border: 0; border-radius: 50px; background: none; font-size: .9375rem; font-weight: 600; transition: transform var(--t-pop), background var(--t-snap); }
   .tool:active { transform: scale(.9); transition: transform var(--t-press); }
   .tool svg { width: 21px; height: 21px; fill: currentColor; }
-  .chai { padding: 0 6px; } .chai svg { width: 32px; height: 32px; overflow: visible; }
-  .cup, .puff { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; stroke-linecap: round; } .cup { stroke-opacity: .85; } .puff { opacity: calc(1 - var(--drunk, 0)); stroke-width: 1.4; }
-  .tea { transform: translateY(calc(var(--drunk, 0) * 16px)); transition: transform var(--t-move); }
-  :global(html:not(.calm)) .puff { animation: puff 3.4s ease-in-out infinite; } @keyframes puff { 50% { transform: translateY(-2px); } }
   .i-play, :global(.calm) .i-pause { display: none; }
   :global(.calm) .i-play { display: block; }
   .lbl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
@@ -81,12 +79,12 @@ const links = [['Work', at('work')], ['Case studies', at('digipet')], ['Experien
   @media (hover: hover) and (pointer: fine) { .links a:hover::after { transform: none; } .tool:hover { background: var(--raised); } }
   @media (min-width: 768px) { .links { display: flex; margin-right: 8px; } .links .wide { display: none; } }
   @media (min-width: 1024px) and (min-aspect-ratio: 1/1) { .links .wide { display: block; } .menu { display: none; } }
-  @media (min-width: 1280px) { .lbl { position: static; width: auto; height: auto; clip-path: none; } }
-  @media (orientation: landscape) and (max-height: 500px) { .bar { height: 48px; } .top::after { height: 14px; background-size: 50px 14px; } }
+    @media (orientation: landscape) and (max-height: 500px) {  }
 
-  .sheet { width: 100%; max-width: 100%; margin: auto 0 0; border-radius: 28px 28px 0 0; padding-bottom: env(safe-area-inset-bottom); }
+  .sheet { width: 100%; max-width: 100%; margin: auto 0 0; border-radius: 12px 12px 0 0; padding-bottom: env(safe-area-inset-bottom); }
   .sheet nav { display: grid; padding: 0 16px 20px; }
-  .sheet a { display: flex; align-items: center; min-height: 58px; padding: 0 8px; border-top: 1px solid var(--line); color: var(--blue); font: 400 1.625rem/1 var(--display); text-decoration: none; }
+  .sheet button:not(.x) { min-height: 58px; padding: 0 8px; border: 0; border-top: 1px solid var(--line); background: none; font-weight: 650; text-align: left; text-decoration: underline; }
+  .sheet a { display: flex; align-items: center; min-height: 58px; padding: 0 8px; border-top: 1px solid var(--line); color: var(--blue); font: 400 1.375rem/1 var(--display); text-decoration: none; }
   @media (min-width: 600px) { .sheet nav { grid-template-columns: 1fr 1fr; column-gap: 24px; padding: 0 var(--gut) 28px; } }
 
   .set { display: grid; gap: 26px; padding: 8px 24px 24px; }
@@ -98,9 +96,9 @@ const links = [['Work', at('work')], ['Case studies', at('digipet')], ['Experien
   .live { background: conic-gradient(from 0deg, #0f2450 0 25%, #f3c9d6 0 32%, #6fc0ea 0 72%, #ff9d6e 0 80%, #0f2450 0); } .dawn { background: linear-gradient(#a9b9e8, #f3c9d6, #ffe3d3); } .day { background: linear-gradient(#6fc0ea, #e6f5f8); } .sunset { background: linear-gradient(#1f2163, #6a2c78, #ff9d6e); } .night { background: radial-gradient(circle at 66% 32%, #eaf1ff 7px, transparent 8px), linear-gradient(#060f24, #21406f); }
   .skies input:checked + .sw { outline: 3px solid var(--blue); outline-offset: 3px; transform: translateY(-3px); }
   .skies input:focus-visible + .sw, .seg input:focus-visible + span { outline: 3px solid var(--accent); outline-offset: 3px; }
-  .wet { display: flex; align-items: center; gap: 12px; min-height: 48px; margin-top: 8px; font-weight: 600; } .wet input { width: 24px; height: 24px; accent-color: #1f3fce; }
+  .wet { display: flex; align-items: center; gap: 12px; min-height: 48px; margin-top: 8px; font-weight: 600; } .wet input { width: 24px; height: 24px; accent-color: #2346a8; }
   .seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 4px; border-radius: 12px; background: var(--raised); }
   .seg span { display: grid; place-items: center; min-height: 46px; border-radius: 9px; font-weight: 650; cursor: pointer; }
-  .seg input:checked + span { background: #1f3fce; color: #fff; }
+  .seg input:checked + span { background: #2346a8; color: #fff; }
   .linkish { min-height: 44px; border: 0; padding: 0; background: none; text-decoration: underline; }
 </style>

@@ -1,6 +1,6 @@
 ---
 import '../styles/global.css';
-import sign from '@fontsource/shrikhand/files/shrikhand-latin-400-normal.woff2?url';
+import head from '@fontsource/rozha-one/files/rozha-one-latin-400-normal.woff2?url';
 import text from '@fontsource-variable/hanken-grotesk/files/hanken-grotesk-latin-wght-normal.woff2?url';
 import { person, description as fallback } from '../data/site';
 import { url } from '../lib/url';
@@ -38,7 +38,7 @@ const ld = {
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" href={url('favicon.svg')} type="image/svg+xml" />
     <link rel="sitemap" href={url('sitemap-index.xml')} />
-    <link rel="preload" href={sign} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={head} as="font" type="font/woff2" crossorigin />
     <link rel="preload" href={text} as="font" type="font/woff2" crossorigin />
     <script is:inline>
       // Before first paint, so saved settings never flash
@@ -56,6 +56,10 @@ const ld = {
         r.dataset.sky = /^(dawn|day|sunset|night)$/.test(sky) ? sky : h < 5.5 ? 'night' : h < 7.5 ? 'dawn' : h < 16.75 ? 'day' : h < 19 ? 'sunset' : 'night';
         r.dataset.rain = wet === '1' || wet === '0' ? wet : m > 4 && m < 9 ? '1' : '0';
         if (calm) r.classList.add('calm');
+        // The shutter plays on a first visit and on a refresh, not between pages. #enter means "arriving from an old version"
+        var from = /^#enter=([a-z]+)(?::([\d.]+))?$/.exec(location.hash), nav = performance.getEntriesByType('navigation')[0], fresh = !nav || nav.type === 'reload' || nav.type === 'navigate' && document.referrer.indexOf(location.origin + '/') !== 0;
+        if (from) { r.dataset.place = from[1]; r.dataset.at = from[2] || '0'; try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} }
+        else if (!fresh) r.classList.add('opened');
       })();
     </script>
     <script is:inline type="application/ld+json" set:html={JSON.stringify(ld)} />

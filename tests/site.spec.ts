@@ -12,12 +12,18 @@ test('build holds no LinkedIn, photo or placeholder', () => {
   expect(dist.filter((f) => /profile/i.test(f))).toEqual([]);
 });
 
-test('size limits', () => {
-  const gz = (f: string) => gzipSync(readFileSync(`dist/${f}`)).length / 1024, sum = (l: string[], f: (x: string) => number) => l.reduce((a, x) => a + f(x), 0);
-  const js = dist.filter((f) => f.endsWith('.js')), later = js.filter((f) => /\/(scene|toon|kit|stage|shelf|doors|query)\./.test(f));
-  const scene = sum(later, gz), first = sum([...js.filter((f) => !later.includes(f)), ...dist.filter((f) => f.endsWith('.css')), 'index.html'], gz) + sum(dist.filter((f) => f.endsWith('.woff2')), (f) => statSync(`dist/${f}`).size / 1024);
-  console.log(`first load ${first.toFixed(0)} KB, 3D ${scene.toFixed(0)} KB`);
-  expect(first).toBeLessThan(150); expect(scene).toBeGreaterThan(50); expect(scene).toBeLessThan(250);
+/** Everything a page loads: scripts and styles it names, what those import, and separately what they load later */
+function graph(html: string) {
+  const now = new Set<string>(), later = new Set<string>(), names = (s: string, re: RegExp) => [...s.matchAll(re)].map((m) => m[1]);
+  const follow = (f: string, set: Set<string>) => { if (set.has(f) || now.has(f)) return; set.add(f); if (!f.endsWith('.js')) return; const s = readFileSync(`dist/_astro/${f}`, 'utf8'); names(s, /(?:from|import)\s*["'`]\.\/([\w.@-]+\.js)["'`]/g).forEach((x) => follow(x, set)); names(s, /import\(\s*["'`]\.\/([\w.@-]+\.js)["'`]/g).forEach((x) => follow(x, later)); };
+  names(readFileSync(`dist/${html}`, 'utf8'), /_astro\/([\w.@-]+\.(?:js|css))/g).forEach((f) => follow(f, now)); return { now: [...now], later: [...later].filter((f) => !now.has(f)) };
+}
+test('size limits, and no old version inside the new one', () => {
+  const gz = (f: string) => gzipSync(readFileSync(`dist/${f}`)).length / 1024, sum = (l: string[], f: (x: string) => number) => l.reduce((a, x) => a + f(x), 0), street = graph('index.html'), factory = graph('factory/index.html');
+  const fonts = street.now.filter((f) => f.endsWith('.css')).flatMap((f) => [...readFileSync(`dist/_astro/${f}`, 'utf8').matchAll(/_astro\/([\w.@-]+\.woff2)/g)].map((m) => m[1]));
+  const first = sum(street.now.map((f) => `_astro/${f}`), gz) + gz('index.html') + sum([...new Set(fonts)], (f) => statSync(`dist/_astro/${f}`).size / 1024), scene = sum(street.later.map((f) => `_astro/${f}`), gz);
+  console.log(`first load ${first.toFixed(0)} KB, 3D ${scene.toFixed(0)} KB`); expect(first).toBeLessThan(150); expect(scene).toBeGreaterThan(50); expect(scene).toBeLessThan(250);
+  expect(fonts.join()).not.toMatch(/anybody|instrument/i); const shared = street.later.filter((f) => factory.later.includes(f)); expect(shared.filter((f) => /scene|toon|shelf|doors|query/.test(f))).toEqual([]);
 });
 
 for (const [w, h] of [[320, 640], [360, 640], [390, 844], [480, 900], [768, 1024], [820, 1180], [1024, 1366], [1024, 768], [1180, 820], [1280, 720], [1440, 900], [1920, 1080], [2560, 1300], [844, 390]]) {
@@ -25,13 +31,9 @@ for (const [w, h] of [[320, 640], [360, 640], [390, 844], [480, 900], [768, 1024
     await page.setViewportSize({ width: w, height: h }); const err = errors(page);
     await page.goto('./'); await page.waitForFunction(() => document.documentElement.dataset.hero === 'on');
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
-    for (const s of ['h1', '.pitch p', '.pitch .btn.main']) { const [b] = await boxes(page, s); expect(b.top, s).toBeGreaterThanOrEqual(0); expect(b.bottom, s).toBeLessThanOrEqual(h); expect(b.right, s).toBeLessThanOrEqual(w); }
-    const text = (sel: string) => page.locator(sel).evaluateAll((n) => n.map((e) => { const r = document.createRange(); r.selectNodeContents(e); return r.getBoundingClientRect().toJSON() as DOMRect; }));
-    const pitch = [...(await text('.pitch p')), ...(await boxes(page, '.pitch .btn'))];
-    for (const name of await text('h1 span')) for (const o of pitch) {
-      const trim = name.height * 0.12; // the line box is taller than the capitals
-      expect(o.left < name.right && name.left < o.right && o.top < name.bottom - trim && name.top + trim < o.bottom, 'pitch overlaps the name').toBe(false);
-    }
+    for (const s of ['h1', '.plate p', '.plate .btn.main', '.plate .btn:last-child']) { const [b] = await boxes(page, s); expect(b.top, s).toBeGreaterThanOrEqual(0); expect(b.bottom, s).toBeLessThanOrEqual(h); expect(b.right, s).toBeLessThanOrEqual(w); }
+    const cover = await page.evaluate(() => { const c = document.getElementById('street')!.getBoundingClientRect(), t = document.querySelector('.top')!.getBoundingClientRect(); return [Math.abs(c.top - t.bottom), innerHeight - c.bottom]; }); expect(cover[0], 'gap under the header').toBeLessThanOrEqual(1); if (h > 372) expect(cover[1], 'street reaches the bottom').toBeLessThanOrEqual(1);
+    await page.evaluate(() => scrollTo({ top: document.getElementById('work')!.getBoundingClientRect().top + scrollY - document.querySelector<HTMLElement>('.top')!.offsetHeight + 4, behavior: 'instant' })); const [panel] = await boxes(page, '.panel'); expect(panel.top, 'panel').toBeGreaterThanOrEqual(0); expect(panel.bottom, 'panel').toBeLessThanOrEqual(h);
     const small = await page.locator('header button, main button, main .btn, footer a').evaluateAll((n) => n.filter((e) => { const r = e.getBoundingClientRect(); return r.width && (r.height < 44 || r.width < 24); }).map((e) => e.textContent));
     expect(small).toEqual([]); expect(err).toEqual([]);
     const nav = await page.locator('.links a[href="#skills"]').isVisible() || await page.locator('#b-menu').isVisible(); expect(nav).toBe(true);
@@ -61,15 +63,15 @@ test('pause stops everything', async ({ page }) => {
 
 test('3D stays inside its limits', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 }); await page.goto('./'); await page.waitForFunction(() => '__hero' in window);
-  const s = await page.evaluate(() => (window as unknown as { __hero: (q: number, skip: number) => { calls: number; triangles: number } }).__hero(1, 4));
-  expect(s.calls).toBeLessThanOrEqual(80); expect(s.triangles).toBeLessThanOrEqual(60000);
+  const s = await page.evaluate(() => [0, 1, 2, 3, 4].map((at) => (window as unknown as { __hero: (o: object) => { calls: number; triangles: number } }).__hero({ at, dpr: 0.5 })));
+  for (const x of s) { expect(x.calls).toBeLessThanOrEqual(260); expect(x.triangles).toBeLessThanOrEqual(420000); }
 });
 
 test('every smaller scene loads, stays light and rests off screen', async ({ page }) => {
   const err = errors(page); await page.goto('./');
-  for (const id of ['m-shelf', 'm-doors', 'm-query']) { await page.locator(`#${id}`).evaluate((n) => n.scrollIntoView({ block: 'center', behavior: 'instant' })); await page.waitForFunction((x) => document.documentElement.dataset.stage === x, id); }
+  for (const id of ['m-doors', 'm-query']) { await page.locator(`#${id}`).evaluate((n) => n.scrollIntoView({ block: 'center', behavior: 'instant' })); await page.waitForFunction((x) => document.documentElement.dataset.stage === x, id); }
   const list = await page.evaluate(() => (window as unknown as { __stage: (n: number) => { calls: number; triangles: number }[] }).__stage(20));
-  expect(list).toHaveLength(3); for (const s of list) { expect(s.calls).toBeLessThanOrEqual(80); expect(s.triangles).toBeLessThanOrEqual(60000); }
+  expect(list).toHaveLength(2); for (const s of list) { expect(s.calls).toBeLessThanOrEqual(80); expect(s.triangles).toBeLessThanOrEqual(60000); }
   await page.locator('footer').scrollIntoViewIfNeeded(); await page.waitForFunction(() => document.documentElement.dataset.stage === ''); expect(err).toEqual([]);
 });
 
@@ -84,11 +86,6 @@ test('the scene reaches the same totals by itself', async ({ page }) => {
   await page.goto('./'); await page.locator('#m-query').scrollIntoViewIfNeeded(); await page.waitForFunction(() => document.documentElement.dataset.stage === 'm-query');
   await page.locator('#q-index').click(); await page.locator('#q-loop').click(); await page.evaluate(() => (window as unknown as { __stage: (n: number) => void }).__stage(11));
   await expect(page.locator('#q-rows')).toHaveText('96'); await expect(page.locator('#q-count')).toHaveText('5');
-});
-
-test('the parcel opens at the end', async ({ page }) => {
-  await page.goto('./'); await page.locator('#unbox').click(); await expect(page.locator('#letter a')).toBeVisible(); await expect(page.locator('#unbox')).toHaveAttribute('aria-expanded', 'true');
-  const lid = (await page.locator('.lid').boundingBox())!; for (const b of await boxes(page, '#contact .row .btn')) expect(lid.x < b.right && b.left < lid.x + lid.width && lid.y < b.bottom && b.top < lid.y + lid.height).toBe(false);
 });
 
 test('3D stops when it is off screen', async ({ page }) => {
@@ -141,14 +138,43 @@ test('the sky follows the clock in Goa and rain follows the monsoon', async ({ p
   }
   await page.locator('#b-sky').click(); await expect(page.locator('html')).toHaveAttribute('data-sky', 'dawn'); await page.reload(); await expect(page.locator('html')).toHaveAttribute('data-sky', 'dawn');
 });
-test('chai drains on the way down and refills', async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: 'reduce' }); await page.goto('./'); await page.waitForFunction(() => document.documentElement.dataset.hero === 'on'); await page.evaluate(() => scrollTo({ top: 4000, behavior: 'instant' }));
-  const level = () => page.locator('#b-chai').evaluate((n) => Number(n.style.getPropertyValue('--drunk'))); await expect.poll(level).toBeGreaterThan(0.2); await page.locator('#b-chai').click(); expect(await level()).toBe(0); await expect(page.locator('#toast')).toContainText('chai');
-});
 test('a late first frame never runs time backwards', async ({ page }) => {
   await page.addInitScript(() => { const raf = window.requestAnimationFrame.bind(window); window.requestAnimationFrame = (f) => raf((t) => f(t - 3000)); });
   await page.goto('./'); await page.waitForFunction(() => document.documentElement.dataset.running === 'true'); await page.waitForTimeout(500);
-  expect(await page.evaluate(() => (window as unknown as { __hero: () => { hops: number } }).__hero().hops)).toBe(0);
+  expect(await page.evaluate(() => (window as unknown as { __hero: () => { time: number } }).__hero().time)).toBeGreaterThanOrEqual(20);
+});
+/* ---------- Three worlds ---------- */
+const home = /\/sitesh-dev\/$/, toFactory = async (page: Page) => { await page.locator('.past').click(); await page.locator('#d-worlds [data-world=factory]').click(); await page.waitForURL(/\/factory\/$/); await opened(page); };
+test('the old version opens only from the switch, and a refresh returns to the street', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 }); await page.goto('factory/'); await page.waitForURL(home); await opened(page);
+  await toFactory(page); await expect(page.locator('#b-street')).toBeVisible(); expect(new URL(page.url()).hash).toBe('');
+  await page.reload(); await page.waitForURL(home); await expect(page.locator('#shutter')).toBeVisible(); await opened(page); await page.goto('./'); await expect(page.locator('#street')).toBeAttached();
+});
+test('switching keeps your place, in both directions', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 }); await page.goto('./'); await opened(page); const there = () => page.waitForFunction(() => { const r = document.getElementById('skills')!.getBoundingClientRect(); return r.top < innerHeight * 0.5 && r.bottom > 0; });
+  await page.locator('#skills').evaluate((n) => n.scrollIntoView({ behavior: 'instant' })); await toFactory(page); await there(); await page.locator('#b-street').click(); await page.waitForURL(home); await there();
+});
+test('moving between pages keeps the old version, without another shutter', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 }); await page.goto('./'); await opened(page); await toFactory(page);
+  await page.locator('.links a[href$="factory/resume/"]').click(); await page.waitForURL(/factory\/resume\/$/); await expect(page.locator('#b-street')).toBeVisible();
+  await page.locator('.logo').click(); await page.waitForURL(/\/factory\/$/); expect(await page.evaluate(() => document.documentElement.classList.contains('opened'))).toBe(true);
+  await page.goBack(); await page.waitForURL(/factory\/resume\/$/); await page.reload(); await page.waitForURL(home);
+});
+test('the street shutter does not replay between its own pages', async ({ page }) => {
+  await page.goto('./'); await opened(page); await page.goto('resume/'); await page.locator('.logo').click(); await page.waitForURL(home); expect(await page.evaluate(() => document.documentElement.classList.contains('opened'))).toBe(true); await expect(page.locator('#shutter')).toBeHidden();
+});
+test('the terminal reaches the old version', async ({ page }) => { await page.goto('./'); await opened(page); await page.keyboard.press('Control+k'); await page.keyboard.type('factory'); await page.keyboard.press('Enter'); await page.waitForURL(/\/factory\/$/); });
+test('search engines and shared links only see the street', () => {
+  for (const f of ['factory/index.html', 'factory/resume/index.html']) { const s = readFileSync(`dist/${f}`, 'utf8'); expect(s).toContain('name="robots" content="noindex"'); expect(s).toMatch(/rel="canonical" href="https:\/\/siteshnaik\.github\.io\/sitesh-dev\/"/); }
+  expect(readFileSync('dist/sitemap-0.xml', 'utf8')).not.toContain('factory');
+});
+test('the factory still works: 3D, no errors, accessible', async ({ page }) => {
+  const err = errors(page); await page.emulateMedia({ reducedMotion: 'reduce' }); await page.goto('factory/#enter=hero'); await page.waitForFunction(() => '__factory' in window || document.documentElement.dataset.factory === 'on');
+  const r = await new AxeBuilder({ page: page as never }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze(); expect(r.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(' | ')}`)).toEqual([]); expect(err).toEqual([]);
+});
+test('scrolling walks the camera down the street', async ({ page }) => {
+  await page.setViewportSize({ width: 1000, height: 640 }); await page.goto('./'); await page.waitForFunction(() => document.documentElement.dataset.running === 'true'); await page.locator('#work').evaluate((n) => n.scrollIntoView({ behavior: 'instant' }));
+  await page.waitForFunction(() => (window as unknown as { __hero: () => { u: number } }).__hero().u > 3.8, null, { timeout: 30000 });
 });
 test('phone menu opens, moves and closes', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 }); await page.goto('./'); await page.locator('#b-menu').click();
@@ -158,14 +184,14 @@ test('phone menu opens, moves and closes', async ({ page }) => {
 test.describe('without JavaScript', () => {
   test.use({ javaScriptEnabled: false });
   test('content and still are there', async ({ page }) => {
-    await page.goto('./'); await expect(page.locator('h1')).toBeVisible(); await expect(page.locator('.poster img')).toBeVisible();
-    await expect(page.locator('#work .btn')).toHaveCount(8); await expect(page.locator('#contact .mail')).toBeVisible();
+    await page.goto('./'); await expect(page.locator('h1')).toBeVisible(); await expect(page.locator('.poster')).toBeVisible();
+    await expect(page.locator('#work .btn')).toHaveCount(2); await expect(page.locator('#more .btn')).toHaveCount(6); await expect(page.locator('#contact .mail')).toBeVisible();
   });
 });
 
 test('without WebGL the still takes over', async ({ page }) => {
   await page.addInitScript(() => { HTMLCanvasElement.prototype.getContext = () => null as never; });
-  await page.goto('./'); await page.waitForFunction(() => document.documentElement.dataset.hero === 'off'); await expect(page.locator('.poster img')).toBeVisible();
+  await page.goto('./'); await page.waitForFunction(() => document.documentElement.dataset.hero === 'off'); await expect(page.locator('.poster')).toBeVisible();
 });
 
 test('resume prints on one page', async ({ page }) => {

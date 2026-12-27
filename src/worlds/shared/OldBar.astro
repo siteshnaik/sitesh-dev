@@ -1,0 +1,31 @@
+---
+import { url } from '../../lib/url';
+interface Props { name: string }
+const { name } = Astro.props;
+---
+<div class="oldbar" role="region" aria-label="Old version">
+  <span>You’re in an old version: {name}</span>
+  <a href={url()} id="b-street">Back to the new site</a>
+</div>
+<script>
+  import { travel } from './travel';
+  const a = document.getElementById('b-street') as HTMLAnchorElement;
+  a.addEventListener('click', (e) => { if (e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); void travel(a.href); });
+  // Links inside this world carry a pass, so only moving around keeps a visitor here
+  const world = a.dataset.world ?? new URL(a.href).pathname;
+  document.addEventListener('click', (e) => {
+    const l = (e.target as Element).closest<HTMLAnchorElement>('a[href]'); if (!l || e.defaultPrevented || l.origin !== location.origin || !l.pathname.startsWith(`${world}factory/`) || l.pathname === location.pathname) return;
+    if (!/^#(enter|pass)/.test(l.hash)) l.hash = `pass${l.hash ? `=${l.hash.slice(1)}` : ''}`;
+  });
+</script>
+<style is:global>
+  :root { --strip: 48px; }
+  .oldbar { position: sticky; top: 0; z-index: 21; display: flex; align-items: center; justify-content: center; gap: 6px 18px; height: var(--strip); padding: 0 12px; background: #fff; color: #17130f; font-size: .9375rem; font-weight: 600; line-height: 1.2; }
+  .oldbar a { flex: none; display: inline-flex; align-items: center; min-height: 36px; padding: 0 16px; border-radius: 8px; background: #1f3fce; color: #fff; text-decoration: none; }
+  .oldbar a:focus-visible { outline: 3px solid #17130f; outline-offset: 2px; }
+  .top { top: var(--strip) !important; }
+  html { scroll-padding-top: 0 !important; } main :is(section, a, button, input, [tabindex]) { scroll-margin-top: calc(var(--bar) + var(--strip) + 16px); }
+  .hero { min-height: calc(100svh - var(--bar) - var(--strip)) !important; }
+  @media (max-width: 479px) { .oldbar { justify-content: space-between; font-size: .8125rem; } .oldbar a { padding: 0 12px; } }
+  @media print { .oldbar { display: none; } }
+</style>

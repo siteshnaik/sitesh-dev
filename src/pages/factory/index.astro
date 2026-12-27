@@ -1,0 +1,38 @@
+---
+import Base from '../../worlds/factory/layouts/Base.astro';
+import Header from '../../worlds/factory/components/Header.astro';
+import Hero from '../../worlds/factory/components/Hero.astro';
+import Work from '../../worlds/factory/components/Work.astro';
+import DigiPet from '../../worlds/factory/components/DigiPet.astro';
+import Sinkhole from '../../worlds/factory/components/Sinkhole.astro';
+import Query from '../../worlds/factory/components/Query.astro';
+import Rest from '../../worlds/factory/components/Rest.astro';
+import Dialogs from '../../worlds/factory/components/Dialogs.astro';
+import Shutter from '../../components/Shutter.astro';
+---
+<Base title="The factory, an older version of sitesh-dev">
+  <Shutter />
+  <Header />
+  <main id="main" tabindex="-1">
+    <Hero />
+    <Work />
+    <DigiPet />
+    <Sinkhole />
+    <Query />
+    <Rest />
+  </main>
+  <Dialogs />
+</Base>
+<script>
+  import '../../worlds/factory/scripts/shell';
+  import '../../worlds/factory/scripts/home';
+  import { openShutter } from '../../scripts/shutter';
+  import { land } from '../../worlds/shared/travel';
+  land();
+  const root = document.documentElement;
+  if (root.classList.contains('entering')) {
+    const drawn = () => root.dataset.factory === 'on' || root.dataset.factory === 'off';
+    void openShutter(new Promise<void>((ok) => { if (drawn()) return ok(); const m = new MutationObserver(() => { if (drawn()) { m.disconnect(); ok(); } }); m.observe(root, { attributes: true }); }));
+  }
+</script>
+<style is:global>main:focus { outline: 0; }</style>

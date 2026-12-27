@@ -1,0 +1,40 @@
+---
+import { digipet, education, experience, person, projects, sinkhole } from '../data/site';
+import { url } from '../lib/url';
+---
+<dialog id="d-quick" aria-labelledby="q-t">
+  <div class="dh"><h2 id="q-t">30-second version</h2><button class="x" type="button" data-close aria-label="Close"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M2 2l14 14M16 2L2 16" stroke="currentColor" stroke-width="3" stroke-linecap="round" /></svg></button></div>
+  <dl>
+    <div><dt>Who</dt><dd>{person.name}, {person.role.toLowerCase()}, {person.place}</dd></div>
+    <div><dt>Status</dt><dd>{person.status}</dd></div>
+    <div><dt>Core stack</dt><dd>PHP, Laravel, MySQL, JavaScript, Linux</dd></div>
+    <div><dt>Worked at</dt><dd>{experience.org}, {experience.title.toLowerCase()}</dd></div>
+    <div><dt>Degree</dt><dd>{education.title}, {education.org}</dd></div>
+    <div><dt>Backend work</dt><dd>{digipet.name}: {digipet.line.toLowerCase()} {sinkhole.name}: network-wide ad blocking with Pi-hole.</dd></div>
+    <div><dt>See it run</dt><dd>{projects.map((p, i) => <>{i > 0 && ', '}<a href={p.live} target="_blank" rel="noopener">{p.name}</a></>)}</dd></div>
+  </dl>
+  <div class="row end"><a class="btn zing" href={`mailto:${person.email}`}>Email me</a><a class="btn" href={url('resume/')}>Resume</a><a class="btn" href={person.github} target="_blank" rel="noopener">GitHub</a></div>
+</dialog>
+
+<dialog id="d-term" class="on-ink" aria-labelledby="t-t">
+  <div class="dh"><h2 id="t-t">guest@sitesh</h2><button class="x" type="button" data-close aria-label="Close terminal"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M2 2l14 14M16 2L2 16" stroke="currentColor" stroke-width="3" stroke-linecap="round" /></svg></button></div>
+  <div id="log" role="log" tabindex="0" aria-label="Terminal output"></div>
+  <form id="t-form"><label for="t-in">$<span class="sr"> command</span></label><input id="t-in" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="type help" /></form>
+  <div class="quick" id="t-quick"></div>
+</dialog>
+
+<style>
+  dl { padding: 0 24px; } dl div { display: grid; gap: 2px 20px; padding: 12px 0; border-top: 1px solid var(--line); }
+  dt { color: var(--muted); } dd { font-weight: 600; }
+  @media (min-width: 560px) { dl div { grid-template-columns: 120px 1fr; } }
+  .end { padding: 16px 24px 28px; } .end .btn { --sh: var(--lift); }
+  #d-term { border-color: #5d5249; background: var(--k); }
+  #d-term .x { background: #362f29; }
+  #log { height: min(320px, 40dvh); overflow-y: auto; padding: 4px 24px; font: .9375rem/1.55 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+  #log :global(.c) { color: var(--zing); }
+  form { display: flex; align-items: center; gap: 10px; margin: 12px 24px; padding: 0 14px; border-radius: 14px; background: #362f29; font-family: var(--mono); }
+  form:focus-within { outline: 3px solid var(--zing); }
+  #t-in { flex: 1; height: 48px; border: 0; outline: 0; background: none; font-size: 16px; }
+  .quick { display: flex; flex-wrap: wrap; gap: 8px; padding: 4px 24px 24px; }
+  .quick :global(button) { min-height: 44px; padding: 0 14px; border: 0; border-radius: 12px; background: #362f29; font: 600 .875rem/1 var(--mono); }
+</style>

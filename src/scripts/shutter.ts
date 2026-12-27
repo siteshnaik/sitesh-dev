@@ -1,40 +1,41 @@
 import { $, calm, hush, root } from './lib';
 
-/** Opens the shop: lock drops, shutter jumps, then rolls up into its drum while the street wakes behind it. */
-const box = $('shutter'), metal = $('metal'), drum = $('drum'), rails = [...box.querySelectorAll<HTMLElement>('.rail')];
-const rest = ['.top', 'main', 'footer', '.skip'].map((s) => document.querySelector<HTMLElement>(s)).filter((n) => n !== null);
-let live: Animation[] = [], hurry = false;
-const play = (n: Element, k: Keyframe[], o: KeyframeAnimationOptions) => { const a = n.animate(k, { fill: 'forwards', ...o }); if (hurry) a.playbackRate = 4; live.push(a); return a.finished.catch(() => {}); };
+/** The shop shutter. It opens the site, and it is also how a visitor moves between the versions of it. */
+const box = $('shutter'), metal = $('metal'), drum = $('drum'), glow = $('glow'), rails = [...box.querySelectorAll<HTMLElement>('.rail')];
+const rest = [...document.body.children].filter((n): n is HTMLElement => n instanceof HTMLElement && n !== box && n.tagName !== 'SCRIPT');
+const SKIP = ['pointerdown', 'keydown', 'wheel', 'touchmove'] as const;
+let live: Animation[] = [], hurry = false, wake: (() => void) | undefined;
+const play = (n: Element, k: Keyframe[], o: KeyframeAnimationOptions) => { const a = n.animate(k, { fill: 'forwards', ...o }); if (hurry) a.playbackRate = 5; live.push(a); return a.finished.catch(() => {}); };
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
-const faster = () => { hurry = true; live.forEach((a) => (a.playbackRate = 4)); wake?.(); };
-let wake: (() => void) | undefined;
+const faster = () => { hurry = true; live.forEach((a) => (a.playbackRate = 5)); wake?.(); };
 
-function done() { root.classList.remove('rolling', 'shut'); root.classList.add('opened'); live.forEach((a) => a.cancel()); live = []; hurry = false; for (const t of ['pointerdown', 'keydown', 'wheel', 'touchmove'] as const) removeEventListener(t, faster); }
+function done() { root.classList.remove('rolling', 'shut', 'entering'); root.classList.add('opened'); live.forEach((a) => a.cancel()); live = []; hurry = false; SKIP.forEach((t) => removeEventListener(t, faster)); }
 
 export async function openShutter(ready?: Promise<unknown>) {
   if (calm()) { done(); dispatchEvent(new Event('sm:open')); return; }
-  for (const t of ['pointerdown', 'keydown', 'wheel', 'touchmove'] as const) addEventListener(t, faster, { passive: true });
-  // Wait for the street to be drawn, but never for long, and always long enough to read the name
-  if (ready) await Promise.race([Promise.all([ready, wait(850)]), wait(3200), new Promise<void>((r) => (wake = r))]);
-  root.classList.add('rolling');
-  await play($('lock'), [{ transform: 'none' }, { transform: 'rotate(14deg)', offset: 0.2 }, { transform: 'rotate(-12deg)', offset: 0.4 }, { transform: 'translateY(-10px) rotate(20deg)', offset: 0.55 }, { transform: 'translateY(46vh) rotate(130deg)', opacity: 1, offset: 0.99 }, { transform: 'translateY(46vh) rotate(130deg)', opacity: 0 }], { duration: 560, easing: 'cubic-bezier(.5,0,.9,.6)' });
-  hush('rattle');
-  await play(metal, [{ transform: 'none' }, { transform: 'translateY(-34px)', offset: 0.45, easing: 'ease-in' }, { transform: 'translateY(-13px)', offset: 0.75 }, { transform: 'translateY(-17px)' }], { duration: 340, easing: 'cubic-bezier(.2,.9,.3,1)' });
+  SKIP.forEach((t) => addEventListener(t, faster, { passive: true }));
+  // Give the street a moment to be drawn, but never hold the page for it: a still is waiting behind the shutter
+  if (ready) await Promise.race([Promise.all([ready, wait(420)]), wait(1100), new Promise<void>((r) => (wake = r))]);
+  root.classList.add('rolling'); hush('rattle');
+  // Someone tugs at it, light gets in, then it runs
+  void play(glow, [{ opacity: 0 }, { opacity: 0.5, offset: 0.14 }, { opacity: 0.35, offset: 0.22 }, { opacity: 1, offset: 0.42 }, { opacity: 0.8, offset: 0.7 }, { opacity: 0 }], { duration: 1500 });
+  await play(metal, [{ transform: 'none' }, { transform: 'translate(1px,-9px)', offset: 0.18 }, { transform: 'translate(-1px,-3px)', offset: 0.3 }, { transform: 'translate(1px,-15px)', offset: 0.46 }, { transform: 'translate(0,-8px)', offset: 0.6, easing: 'ease-out' }, { transform: 'translateY(-7vh)', offset: 0.86 }, { transform: 'translateY(-6.4vh)' }], { duration: 560 });
   hush('rattle'); dispatchEvent(new Event('sm:open'));
-  // A real shutter does not glide. It catches, rattles and runs
-  await play(metal, [{ transform: 'translateY(-17px)' }, { transform: 'translate(1px,-16vh)', offset: 0.2 }, { transform: 'translate(-1px,-20vh)', offset: 0.29 }, { transform: 'translate(1px,-52vh)', offset: 0.52 }, { transform: 'translate(-1px,-60vh)', offset: 0.6 }, { transform: 'translateY(calc(-100% - 4px))', offset: 0.93 }, { transform: 'translateY(calc(-100% - 40vh))' }], { duration: 1350, easing: 'linear' });
-  await Promise.all([play(drum, [{ transform: 'none' }, { transform: 'translateY(-120%)' }], { duration: 300, easing: 'cubic-bezier(.5,0,.9,.4)' }), ...rails.map((r, i) => play(r, [{ transform: 'none' }, { transform: `translateX(${i ? 110 : -110}%)` }], { duration: 260 }))]);
+  await play(metal, [{ transform: 'translateY(-6.4vh)', easing: 'cubic-bezier(.5,0,.9,.7)' }, { transform: 'translate(1px,-24vh)', offset: 0.27 }, { transform: 'translate(-1px,-28vh)', offset: 0.35 }, { transform: 'translate(1px,-62vh)', offset: 0.65 }, { transform: 'translate(0,-69vh)', offset: 0.72 }, { transform: 'translateY(calc(-100% - 12px))' }], { duration: 900, easing: 'linear' });
+  await Promise.all([play(drum, [{ transform: 'none' }, { transform: 'translateY(-130%)' }], { duration: 240, easing: 'cubic-bezier(.5,0,.9,.4)' }), ...rails.map((r, i) => play(r, [{ transform: 'none' }, { transform: `translateX(${i ? 120 : -120}%)` }], { duration: 220 }))]);
   done();
 }
 
-/** Closing time, from the footer or the terminal */
-export async function closeShutter() {
+/** Pulls the shutter down. With `card`, it stays shut until the visitor opens it again */
+export async function closeShutter(card = true) {
   if (root.classList.contains('shut')) return;
-  root.classList.add('shut'); box.removeAttribute('aria-hidden'); rest.forEach((n) => (n.inert = true)); $('closed').hidden = true; $('lock').style.visibility = '';
-  hush('rattle');
-  if (!calm()) await play(metal, [{ transform: 'translateY(-101%)' }, { transform: 'none', offset: 0.6, easing: 'ease-out' }, { transform: 'translateY(-26px)', offset: 0.78, easing: 'ease-in' }, { transform: 'none' }], { duration: 900, easing: 'cubic-bezier(.6,0,.9,.6)' });
-  $('closed').hidden = false; $('reopen').focus({ preventScroll: true });
+  if (calm() && !card) return;
+  root.classList.add('shut'); if (card) { box.removeAttribute('aria-hidden'); rest.forEach((n) => (n.inert = true)); } $('closed').hidden = true; hush('rattle');
+  if (!calm()) await play(metal, [{ transform: 'translateY(-101%)' }, { transform: 'none', offset: 0.68, easing: 'ease-out' }, { transform: 'translateY(-18px)', offset: 0.82, easing: 'ease-in' }, { transform: 'none' }], { duration: card ? 900 : 620, easing: 'cubic-bezier(.6,0,.9,.6)' });
+  if (card) { $('closed').hidden = false; $('reopen').focus({ preventScroll: true }); }
 }
+// Coming back with the browser's Back button must never land on a closed shutter
+addEventListener('pageshow', (e) => { if (e.persisted && $('closed').hidden) done(); });
 $('reopen').onclick = async () => {
   $('closed').hidden = true; rest.forEach((n) => (n.inert = false)); box.setAttribute('aria-hidden', 'true');
   scrollTo({ top: 0, behavior: 'instant' }); live.forEach((a) => a.cancel()); live = []; document.getElementById('main')!.focus({ preventScroll: true });

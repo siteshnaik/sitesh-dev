@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { crew as people } from '../../data/site';
-import { $, blip, calm, pick, rand, root } from '../lib';
+import { $, blip, calm, pick, rand, root, store } from '../lib';
 import { LOOK, planFor, type Plan, type Spot } from './plan';
 import { Batch, box, flat, Labels, puck, readPalette, rim, shade, solid, TONE, toon } from './toon';
 
@@ -327,6 +327,14 @@ export async function start(canvas: HTMLCanvasElement, host: HTMLElement) {
   const ray = new THREE.Raycaster(), plane = new THREE.Plane(), ndc = new THREE.Vector2();
   const toNdc = (e: PointerEvent) => { const r = canvas.getBoundingClientRect(); return ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, 1 - ((e.clientY - r.top) / r.height) * 2); };
   const under = () => { let best: Worker | null = null, d = 1; for (const w of workers) { a3.set(w.p.x, w.p.y + 0.5 + w.r, w.p.z); b3.copy(a3).setX(a3.x + w.r * 1.15).project(cam); a3.project(cam); const q = Math.hypot(a3.x - ndc.x, (a3.y - ndc.y) / cam.aspect) / Math.abs(b3.x - a3.x); if (q < d) { d = q; best = w; } } return best; };
+  // They keep count of who threw them, between visits too
+  const thrown: Record<string, number> = (() => { try { return JSON.parse(store.get('sm-thrown') || '{}'); } catch { return {}; } })();
+  const remember = (w: Worker) => { thrown[w.spot.id] = (Number(thrown[w.spot.id]) || 0) + 1; store.set('sm-thrown', JSON.stringify(thrown)); if (thrown[w.spot.id] % 3 === 0) say(w.name, `That’s ${thrown[w.spot.id]} times now. I keep a list.`); };
+  const grudge = (w: Worker) => { const n = Number(thrown[w.spot.id]) || 0; return n > 1 ? pick([`You have thrown me ${n} times.`, `${n} throws. My union has been informed.`, w.says]) : n ? 'You threw me once. I remember.' : ''; };
+  setTimeout(() => {
+    const sore = [...workers].sort((a, b) => (thrown[b.spot.id] || 0) - (thrown[a.spot.id] || 0))[0], n = sore ? Number(thrown[sore.spot.id]) || 0 : 0;
+    if (n && visible && !calm()) say(sore.name, `Oh no. It’s you. ${n} throw${n > 1 ? 's' : ''} last time.`);
+  }, 5000);
   let held: Worker | null = null, downAt = 0, moved = 0, lx = 0, ly = 0, lt = 0;
   addEventListener('pointermove', (e) => { touched = performance.now(); if (e.pointerType === 'mouse' && visible) { toNdc(e); pointer.set(Math.max(-1.3, Math.min(1.3, ndc.x)), Math.max(-1, Math.min(2.4, ndc.y)), 0); if (!held && e.target === canvas) canvas.style.cursor = under() ? 'grab' : ''; } }, { passive: true });
   addEventListener('scroll', () => (touched = performance.now()), { passive: true });
@@ -344,11 +352,11 @@ export async function start(canvas: HTMLCanvasElement, host: HTMLElement) {
   });
   const release = (e: PointerEvent) => {
     const w = held; if (!w) return; held = null; canvas.style.cursor = '';
-    if (w.mode === 'held') { if (e.timeStamp - lt > 90) w.v.set(0, 0, 0); w.v.clampLength(0, 24); if (w.p.z < 1.5) w.v.z = 4.5; w.mode = 'air'; }
+    if (w.mode === 'held') { if (e.timeStamp - lt > 90) w.v.set(0, 0, 0); w.v.clampLength(0, 24); if (w.p.z < 1.5) w.v.z = 4.5; if (w.v.length() > 5) remember(w); w.mode = 'air'; }
     else if (e.type === 'pointerup' && e.timeStamp - downAt < 500) poke(w);
   };
   canvas.addEventListener('pointerup', release); canvas.addEventListener('pointercancel', release);
-  const poke = (w: Worker) => { w.cheer = 1.4; if (w.mode === 'home') hop(w, 7.5); say(w.name, w.says); blip(rand(300, 600)); };
+  const poke = (w: Worker) => { w.cheer = 1.4; if (w.mode === 'home') hop(w, 7.5); say(w.name, grudge(w) || w.says); blip(rand(300, 600)); };
   addEventListener('sm:crew', (e) => { const w = workers.find((x) => x.spot.id === (e as CustomEvent).detail); if (w && !calm()) poke(w); });
   $('shake').onclick = () => {
     if (calm()) return say('Night shift', 'Everyone has clocked out. Press play first.');

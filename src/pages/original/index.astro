@@ -1,0 +1,73 @@
+---
+/**
+ * My first site, kept as it was: one HTML file split into its markup, styles and script. The only edits
+ * are the facts (they match src/data/site.ts), the dead LinkedIn link and self-hosted fonts.
+ */
+import '@fontsource-variable/anybody/standard.css';
+import '@fontsource-variable/instrument-sans';
+import body from '../../worlds/original/body.html?raw';
+import css from '../../worlds/original/original.css?raw';
+import js from '../../worlds/original/original.js?raw';
+import Shutter from '../../components/Shutter.astro';
+import OldBar from '../../worlds/shared/OldBar.astro';
+import { gate } from '../../worlds/shared/gate';
+import { url } from '../../lib/url';
+---
+
+<!doctype html>
+<html lang="en" data-pal="0">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>The original, the first version of sitesh-dev</title>
+    <meta name="theme-color" content="#ff5a26" />
+    <meta name="robots" content="noindex" />
+    <link rel="canonical" href={new URL(url(), Astro.site)} />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='32' fill='%23ff5a26'/%3E%3Ctext x='32' y='45' font-family='Arial,sans-serif' font-size='36' font-weight='bold' fill='%2317130f' text-anchor='middle'%3ES%3C/text%3E%3C/svg%3E"
+    />
+    <script is:inline set:html={gate(url())} />
+    <script is:inline>
+      (function () {
+        var r = document.documentElement;
+        r.classList.add('js');
+        try {
+          var t = localStorage.getItem('sm-theme'),
+            p = localStorage.getItem('sm-pal');
+          if (t === 'light' || t === 'dark') r.dataset.theme = t;
+          if (/^[0-3]$/.test(p)) r.dataset.pal = p;
+          if (localStorage.getItem('sm-calm') === '1') r.classList.add('calm');
+        } catch (e) {}
+        if (matchMedia('(prefers-reduced-motion: reduce)').matches) r.classList.add('calm');
+      })();
+    </script>
+    <style is:inline set:html={css} />
+  </head>
+  <body>
+    <Shutter />
+    <OldBar name="the original" />
+    <Fragment set:html={body} />
+    <script is:inline set:html={js} />
+    <script>
+      import { openShutter } from '../../scripts/shutter';
+      import { land } from '../../worlds/shared/travel';
+      land();
+      if (document.documentElement.classList.contains('entering')) void openShutter(document.fonts.ready);
+    </script>
+    <style is:global>
+      :root {
+        --bar: 60px;
+      }
+      body > header {
+        top: var(--strip);
+      }
+      html {
+        overflow-x: clip;
+      }
+      #main:focus {
+        outline: 0;
+      }
+    </style>
+  </body>
+</html>

@@ -71,10 +71,12 @@ Firefox, Safari, real phones and real iPads.
 
 Where this section conflicts with anything above, this section wins.
 
-- **Street** (default): one continuous 3D street. A shutter opens on a painted name wall, and scrolling walks to each project. **Factory**: the earlier version, kept whole. **Original**: the first site, archived (not built yet).
+- **Street** (default): one continuous 3D street. A shutter opens on a painted name wall, and scrolling walks to each project. **Factory**: the earlier version, kept whole. **Original**: the first site, archived.
 - An old version is its own page, so its code and styles never load with the street. Its page opens only with a token in the address (`#enter` from the switch, `#pass` from a link inside that version). The token is removed at once, so a refresh, a bookmark or a shared link has none and goes to the street.
 - Nothing about the choice is stored. The section and position travel in the token.
 - Street rules: no orange, pink, yellow or near-black palette; no Anybody or Instrument Sans; no outlines, hard shadows or googly characters in the finished part.
-- Limits for the street: under 150 KB first load, under 250 KB of 3D code, 260 draw calls, 420,000 triangles including shadows. Sharpness drops first on slow machines, then the road's mirror.
+- Limits for the street: under 150 KB first load, under 250 KB of 3D code. Sharpness drops first on slow machines, then the road's mirror.
 
-Built now: shutter, header, hero, walk, Combustion Lab, switch to Factory. Next, after approval: the other project stops, the redesigned demos, the Original page, X-ray mode, the time slider, pulling the shutter by hand, sound, the "how this was built" page, the cat and the chai stall.
+After approval, stage two added the other five stops, the chai stall and cat, X-ray, the light and rain panel, the shutter you can pull, optional sound, the redesigned demos, the Original page, the "how this was built" page, and characters in the factory that remember being thrown.
+
+The limits per view went up to 340 draw calls and 800,000 triangles, shadows and mirror included, because each shop now has its own furniture. The street's code stays under 250 KB.

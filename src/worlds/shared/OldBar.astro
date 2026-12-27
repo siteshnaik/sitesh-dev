@@ -13,7 +13,7 @@ const { name } = Astro.props;
   a.addEventListener('click', (e) => { if (e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); void travel(a.href); });
   // Links inside this world carry a pass, so only moving around keeps a visitor here
   document.addEventListener('click', (e) => {
-    const l = (e.target as Element).closest<HTMLAnchorElement>('a[href]'); if (!l || e.defaultPrevented || l.origin !== location.origin || !l.pathname.includes('/factory/') || l.pathname === location.pathname) return;
+    const l = (e.target as Element).closest<HTMLAnchorElement>('a[href]'); if (!l || e.defaultPrevented || l.origin !== location.origin || !/\/(factory|original)\//.test(l.pathname) || l.pathname === location.pathname) return;
     if (!/^#(enter|pass)/.test(l.hash)) l.hash = `pass${l.hash ? `=${l.hash.slice(1)}` : ''}`;
   });
 </script>

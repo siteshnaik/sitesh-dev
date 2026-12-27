@@ -1,0 +1,7 @@
+dist
+.astro
+src/worlds
+src/data/measured.json
+package-lock.json
+*.md
+*.yml

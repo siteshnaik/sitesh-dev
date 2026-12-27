@@ -1,37 +1,217 @@
 ---
 /** The Pi sinkhole as an old telephone switchboard: twelve lines, and some of the callers are trackers */
 ---
+
 <section class="band" id="sinkhole" aria-labelledby="sinkhole-t">
   <div class="pair">
     <div class="txt">
       <h2 id="sinkhole-t">Do the Pi’s job for 20 seconds</h2>
-      <p class="lead">Every lookup in the house rings here first. Cut off the trackers before they get through, and leave everyone else alone.</p>
-      <p class="note">My Raspberry Pi doesn’t get to press buttons. It checks each name against a blocklist. This part is a toy.</p>
+      <p class="lead">
+        Every lookup in the house rings here first. Cut off the trackers before they get through, and leave everyone
+        else alone.
+      </p>
+      <p class="note">
+        My Raspberry Pi doesn’t get to press buttons. It checks each name against a blocklist. This part is a toy.
+      </p>
     </div>
     <div class="console" id="board">
-      <div class="top-plate"><p id="g-msg" role="status">The board is quiet.</p><dl><div><dt>Cut off</dt><dd id="g-hit">0</dd></div><div><dt>Got through</dt><dd id="g-leak">0</dd></div><div><dt>Seconds</dt><dd id="g-time">20</dd></div></dl></div>
-      <div class="lines" id="lines">{Array.from({ length: 12 }, (_, i) => <button class="jack" type="button" disabled aria-label={`Line ${i + 1}, no call`}><i aria-hidden="true"></i><span></span></button>)}</div>
-      <button class="btn" type="button" id="g-start">Take the calls</button>
+      <div class="top-plate">
+        <p id="g-msg" role="status">
+          The board is quiet.
+        </p>
+        <dl>
+          <div>
+            <dt>Cut off</dt>
+            <dd id="g-hit">0</dd>
+          </div>
+          <div>
+            <dt>Got through</dt>
+            <dd id="g-leak">0</dd>
+          </div>
+          <div>
+            <dt>Seconds</dt>
+            <dd id="g-time">20</dd>
+          </div>
+        </dl>
+      </div>
+      <div class="lines" id="lines">
+        {Array.from({ length: 12 }, (_, i) => (
+          <button class="jack" type="button" disabled aria-label={`Line ${i + 1}, no call`}>
+            <i aria-hidden="true"></i>
+            <span></span>
+          </button>
+        ))}
+      </div>
+      <button class="btn" type="button" id="g-start">
+        Take the calls
+      </button>
     </div>
   </div>
 </section>
 
 <style>
-  .pair { display: grid; gap: clamp(28px, 4vw, 64px); align-items: center; } .txt { display: grid; gap: 18px; }
+  .pair {
+    display: grid;
+    gap: clamp(28px, 4vw, 64px);
+    align-items: center;
+  }
+  .txt {
+    display: grid;
+    gap: 18px;
+  }
   /* Varnished wood, a brass plate and rows of sockets */
-  .console { display: grid; gap: 18px; padding: clamp(14px, 2vw, 26px); border-radius: 8px; background: linear-gradient(180deg, rgb(255 236 206 / .16), transparent 12%, rgb(20 8 2 / .4)), repeating-linear-gradient(91deg, rgb(30 12 4 / .22) 0 2px, transparent 2px 9px, rgb(30 12 4 / .12) 9px 12px, transparent 12px 23px), #5a3b28; color: #f6efe0; box-shadow: inset 0 2px 1px rgb(255 235 205 / .4), inset 0 -4px 8px rgb(20 8 2 / .5), 0 26px 50px -22px rgb(8 16 42 / .7); }
-  .console :focus-visible { outline-color: #fff; }
-  .top-plate { display: grid; gap: 10px 20px; padding: 14px 18px; border-radius: 4px; background: linear-gradient(170deg, #f0dda8, #cdb06a 45%, #b8984f); color: #2b200c; box-shadow: 0 2px 4px rgb(20 8 2 / .5); } .top-plate p { font-weight: 700; line-height: 1.35; min-height: 2.7em; display: grid; align-items: center; } dl { display: grid; grid-template-columns: repeat(3, auto); gap: 18px; justify-content: start; } dt { font-size: .875rem; } dd { font: 400 1.75rem/1.1 var(--display); font-variant-numeric: tabular-nums; }
-  .lines { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-  .jack { position: relative; display: grid; justify-items: center; align-content: start; gap: 9px; min-height: 104px; padding: 14px 4px 8px; border: 0; border-radius: 5px; background: rgb(20 9 3 / .34); color: inherit; touch-action: manipulation; box-shadow: inset 0 1px 0 rgb(255 235 205 / .12); } .jack:disabled { cursor: default; color: inherit; }
-  .jack i { width: 38px; height: 38px; border-radius: 50%; background: radial-gradient(circle, #120a05 0 8px, #8d7135 9px 11px, #e9cf8c 12px 15px, #8a6d31 16px); box-shadow: 0 2px 5px rgb(10 4 0 / .7); }
-  .jack span { display: grid; place-items: center; width: 100%; min-height: 28px; padding: 3px; font: 600 .875rem/1.15 var(--mono); overflow-wrap: anywhere; }
-  .jack[data-call] span { background: #f3ecd9; color: #2a2f45; border-radius: 2px; }
-  .jack[data-call] i { background: radial-gradient(circle, #fff 0 6px, #ffe3a0 9px, #e8b64c 14px, #8a6d31 17px); box-shadow: 0 0 22px 5px rgb(255 205 110 / .6); }
-  :global(html:not(.calm)) .jack[data-call] i { animation: ring 480ms ease-in-out infinite alternate; } @keyframes ring { from { transform: rotate(-5deg) scale(.97); } to { transform: rotate(5deg) scale(1.05); } }
-  .jack[data-end=cut] i { background: radial-gradient(circle, #120a05 0 8px, #6d2a1e 9px 15px, #3a140d 16px); box-shadow: none; } .jack[data-end] span { font-family: var(--body); } .jack[data-end=wrong] i, .jack[data-end=leak] i { background: radial-gradient(circle, #ff9c84 0 5px, #a93226 12px, #4d140d 17px); } .jack[data-end=ok] i { background: radial-gradient(circle, #d6fff2 0 5px, #1f7a6e 12px, #0d3a34 17px); }
-  .console .btn { justify-self: start; } :global(html:not(.js)) .console { display: none; }
-  @media (min-width: 600px) { .lines { grid-template-columns: repeat(4, 1fr); gap: 10px; } .jack { min-height: 118px; } .top-plate { grid-template-columns: 1fr auto; align-items: center; } }
-  @media (min-width: 1024px) { .pair { grid-template-columns: 5fr 7fr; } }
+  .console {
+    display: grid;
+    gap: 18px;
+    padding: clamp(14px, 2vw, 26px);
+    border-radius: 8px;
+    background:
+      linear-gradient(180deg, rgb(255 236 206 / 0.16), transparent 12%, rgb(20 8 2 / 0.4)),
+      repeating-linear-gradient(
+        91deg,
+        rgb(30 12 4 / 0.22) 0 2px,
+        transparent 2px 9px,
+        rgb(30 12 4 / 0.12) 9px 12px,
+        transparent 12px 23px
+      ),
+      #5a3b28;
+    color: #f6efe0;
+    box-shadow:
+      inset 0 2px 1px rgb(255 235 205 / 0.4),
+      inset 0 -4px 8px rgb(20 8 2 / 0.5),
+      0 26px 50px -22px rgb(8 16 42 / 0.7);
+  }
+  .console :focus-visible {
+    outline-color: #fff;
+  }
+  .top-plate {
+    display: grid;
+    gap: 10px 20px;
+    padding: 14px 18px;
+    border-radius: 4px;
+    background: linear-gradient(170deg, #f0dda8, #cdb06a 45%, #b8984f);
+    color: #2b200c;
+    box-shadow: 0 2px 4px rgb(20 8 2 / 0.5);
+  }
+  .top-plate p {
+    font-weight: 700;
+    line-height: 1.35;
+    min-height: 2.7em;
+    display: grid;
+    align-items: center;
+  }
+  dl {
+    display: grid;
+    grid-template-columns: repeat(3, auto);
+    gap: 18px;
+    justify-content: start;
+  }
+  dt {
+    font-size: 0.875rem;
+  }
+  dd {
+    font: 400 1.75rem/1.1 var(--display);
+    font-variant-numeric: tabular-nums;
+  }
+  .lines {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+  .jack {
+    position: relative;
+    display: grid;
+    justify-items: center;
+    align-content: start;
+    gap: 9px;
+    min-height: 104px;
+    padding: 14px 4px 8px;
+    border: 0;
+    border-radius: 5px;
+    background: rgb(20 9 3 / 0.34);
+    color: inherit;
+    touch-action: manipulation;
+    box-shadow: inset 0 1px 0 rgb(255 235 205 / 0.12);
+  }
+  .jack:disabled {
+    cursor: default;
+    color: inherit;
+  }
+  .jack i {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: radial-gradient(circle, #120a05 0 8px, #8d7135 9px 11px, #e9cf8c 12px 15px, #8a6d31 16px);
+    box-shadow: 0 2px 5px rgb(10 4 0 / 0.7);
+  }
+  .jack span {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    min-height: 28px;
+    padding: 3px;
+    font: 600 0.875rem/1.15 var(--mono);
+    overflow-wrap: anywhere;
+  }
+  .jack[data-call] span {
+    background: #f3ecd9;
+    color: #2a2f45;
+    border-radius: 2px;
+  }
+  .jack[data-call] i {
+    background: radial-gradient(circle, #fff 0 6px, #ffe3a0 9px, #e8b64c 14px, #8a6d31 17px);
+    box-shadow: 0 0 22px 5px rgb(255 205 110 / 0.6);
+  }
+  :global(html:not(.calm)) .jack[data-call] i {
+    animation: ring 480ms ease-in-out infinite alternate;
+  }
+  @keyframes ring {
+    from {
+      transform: rotate(-5deg) scale(0.97);
+    }
+    to {
+      transform: rotate(5deg) scale(1.05);
+    }
+  }
+  .jack[data-end='cut'] i {
+    background: radial-gradient(circle, #120a05 0 8px, #6d2a1e 9px 15px, #3a140d 16px);
+    box-shadow: none;
+  }
+  .jack[data-end] span {
+    font-family: var(--body);
+  }
+  .jack[data-end='wrong'] i,
+  .jack[data-end='leak'] i {
+    background: radial-gradient(circle, #ff9c84 0 5px, #a93226 12px, #4d140d 17px);
+  }
+  .jack[data-end='ok'] i {
+    background: radial-gradient(circle, #d6fff2 0 5px, #1f7a6e 12px, #0d3a34 17px);
+  }
+  .console .btn {
+    justify-self: start;
+  }
+  :global(html:not(.js)) .console {
+    display: none;
+  }
+  @media (min-width: 600px) {
+    .lines {
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+    .jack {
+      min-height: 118px;
+    }
+    .top-plate {
+      grid-template-columns: 1fr auto;
+      align-items: center;
+    }
+  }
+  @media (min-width: 1024px) {
+    .pair {
+      grid-template-columns: 5fr 7fr;
+    }
+  }
 </style>
-<script>import '../scripts/demos/switchboard';</script>
+<script>
+  import '../scripts/demos/switchboard';
+</script>

@@ -22,7 +22,8 @@ export const projects = [
     id: 'combustion-lab',
     name: 'Combustion Lab 3D',
     line: 'Start a V8, slow time down and look inside while it runs.',
-    detail: 'An engine simulator with inline, boxer, V, W and radial layouts. The sound is generated from each engine’s firing order.',
+    detail:
+      'An engine simulator with inline, boxer, V, W and radial layouts. The sound is generated from each engine’s firing order.',
     tech: ['WebGL2', 'Web Audio', 'No libraries'],
     alt: 'A cutaway V8 engine with visible pistons, camshafts and fuel line',
     mat: 'zing',

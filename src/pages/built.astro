@@ -1,0 +1,261 @@
+---
+import Base from '../layouts/Base.astro';
+import Header from '../components/Header.astro';
+import Tiles from '../components/Tiles.astro';
+import measured from '../data/measured.json';
+import { url } from '../lib/url';
+const n = (v: number) => v.toLocaleString('en-GB'),
+  most = Math.max(1, ...measured.stops.map((s) => s.triangles));
+const code = 'https://github.com/siteshnaik/sitesh-dev';
+const decisions = [
+  [
+    'The words load before the street',
+    'The page is plain HTML and readable straight away. The 3D is fetched when the browser is idle, and a still picture of the same view stands in until it’s ready. Without WebGL the picture stays and every link still works.',
+  ],
+  [
+    'The shutter has a deadline',
+    'It opens as soon as the street is drawn, and in about two seconds either way. A click, key or scroll hurries it. If the script never runs, plain CSS takes the shutter away by itself.',
+  ],
+  [
+    'No model files',
+    'Houses, palms, the engine, the car, the dog: each is a function that returns points. The walls, tiles and wood are painted onto small canvases when the page starts. Changing a house means changing a number.',
+  ],
+  [
+    'One mesh for each material',
+    'A street has thousands of parts. Everything that shares a material is joined together, in three lengths of street, so whatever is behind you isn’t drawn.',
+  ],
+  [
+    'Shops without real lights',
+    'A light in every room would be far too slow. The shader knows where each room is and darkens it towards the back. Only two real lights exist, and they walk along with you.',
+  ],
+  [
+    'Scrolling belongs to you',
+    'The page never takes over the scroll. The camera reads the scroll position and eases towards it, so a fast flick and a slow drag both look calm.',
+  ],
+  [
+    'It gives way when it has to',
+    'If frames get slow, the picture gets less sharp, then the road stops reflecting. It recovers after a long smooth spell. Nothing is drawn while the street is off screen or a window is open over it.',
+  ],
+  [
+    'Three sites, one set of facts',
+    'The two older versions are still here. Each loads only its own code, and all the facts match one file. They open only when someone asks, and a refresh always returns to the street.',
+  ],
+];
+---
+
+<Base
+  title="How this was built, Sitesh Madkaikar"
+  description="How the street on Sitesh Madkaikar’s portfolio is made: the decisions, and the numbers measured from the finished build."
+>
+  <Header home={false} />
+  <main id="main" tabindex="-1">
+    <section class="band open">
+      <h1>How this street was built</h1>
+      <p class="lead">
+        Astro for the pages, TypeScript for the rest, Three.js to draw. Every object on the street is written as code, down to the dog.
+      </p>
+    </section>
+    <figure>
+      <img
+        src={url('xray.webp')}
+        alt="The street with its left half shown as bare triangles and its right half finished"
+        width="1600"
+        height="1000"
+      />
+      <figcaption class="note">The same frame twice. Press X-ray on the street to drag the line yourself.</figcaption>
+    </figure>
+    <section class="band" aria-labelledby="d-t">
+      <h2 id="d-t">What I decided, and why</h2>
+      <div class="why">
+        {decisions.map(([t, d]) => (
+          <article>
+            <h3>{t}</h3>
+            <p>{d}</p>
+          </article>
+        ))}
+      </div>
+    </section>
+    <Tiles rows={1} seed={5} />
+    <section class="band sums" aria-labelledby="m-t">
+      <div>
+        <h2 id="m-t">What it weighs</h2>
+        <p class="note">Measured by a script on the finished build, compressed, at 1440 × 900.</p>
+        <dl>
+          <div>
+            <dt>The page: HTML, CSS and scripts</dt>
+            <dd>{measured.page} KB</dd>
+          </div>
+          <div>
+            <dt>Three typefaces</dt>
+            <dd>{measured.fonts} KB</dd>
+          </div>
+          <div>
+            <dt>The whole 3D street, loaded afterwards</dt>
+            <dd>{measured.street} KB</dd>
+          </div>
+          <div>
+            <dt>Model files</dt>
+            <dd>{measured.models}</dd>
+          </div>
+        </dl>
+      </div>
+      <table>
+        <caption>What gets drawn at each stop, on a dry morning</caption>
+        <thead>
+          <tr>
+            <th scope="col">Stop</th>
+            <th scope="col">Draw calls</th>
+            <th scope="col">Triangles</th>
+          </tr>
+        </thead>
+        <tbody>
+          {measured.stops.map((s) => (
+            <tr>
+              <th scope="row">{s.name}</th>
+              <td>{s.calls}</td>
+              <td>
+                <i style={`--w:${s.triangles / most}`} aria-hidden="true"></i>
+                {n(s.triangles)}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </section>
+    <section class="band end">
+      <p class="lead">All of it is on GitHub, comments included.</p>
+      <div class="row">
+        <a class="btn main" href={url()}>
+          Back to the street
+        </a>
+        <a class="btn" href={code} target="_blank" rel="noopener">
+          Read the code<span class="sr"> (new tab)</span>
+        </a>
+      </div>
+    </section>
+  </main>
+</Base>
+<script>
+  import '../scripts/shell';
+</script>
+<style>
+  h1 {
+    color: var(--blue);
+    font: 400 clamp(2.25rem, 1.4rem + 3.6vw, 4.5rem)/1.04 var(--display);
+    max-width: 13em;
+  }
+  .open {
+    display: grid;
+    gap: 18px;
+    padding-bottom: clamp(24px, 4vw, 48px);
+  }
+  .open .lead {
+    max-width: 36em;
+  }
+  figure {
+    padding: 0 var(--gut);
+  }
+  figure img {
+    width: 100%;
+    aspect-ratio: 16/8;
+    object-fit: cover;
+    border-radius: 6px;
+  }
+  figcaption {
+    margin-top: 10px;
+  }
+  .why {
+    display: grid;
+    gap: 32px clamp(32px, 6vw, 96px);
+    margin-top: clamp(28px, 4vw, 52px);
+  }
+  .why h3 {
+    margin-bottom: 8px;
+    font: 400 1.5rem/1.2 var(--display);
+    color: var(--blue);
+  }
+  .why p {
+    max-width: 34em;
+    line-height: 1.55;
+  }
+  .sums {
+    display: grid;
+    gap: 48px clamp(32px, 6vw, 96px);
+  }
+  .sums .note {
+    margin-top: 12px;
+  }
+  dl {
+    margin-top: 24px;
+  }
+  dl div {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 20px;
+    padding: 12px 0;
+    border-top: 1px solid var(--line);
+  }
+  dd {
+    flex: none;
+    font: 400 1.75rem/1 var(--display);
+    color: var(--blue);
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-variant-numeric: tabular-nums;
+  }
+  caption {
+    padding-bottom: 12px;
+    text-align: left;
+    font-weight: 650;
+  }
+  thead th {
+    padding-bottom: 8px;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: var(--muted);
+  }
+  th:first-child {
+    text-align: left;
+  }
+  th,
+  td {
+    text-align: right;
+  }
+  tbody tr {
+    border-top: 1px solid var(--line);
+  }
+  tbody :is(th, td) {
+    padding: 12px 0 14px;
+    font-weight: 600;
+  }
+  td:last-child {
+    position: relative;
+    width: 42%;
+  }
+  td i {
+    position: absolute;
+    right: 0;
+    bottom: 6px;
+    width: calc(var(--w) * 100%);
+    height: 3px;
+    background: light-dark(#1f7a6e, #8fd8cc);
+  }
+  .end {
+    display: grid;
+    gap: 20px;
+    padding-top: 0;
+  }
+  @media (min-width: 768px) {
+    .why {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  @media (min-width: 1024px) {
+    .sums {
+      grid-template-columns: 5fr 7fr;
+    }
+  }
+</style>

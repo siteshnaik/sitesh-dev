@@ -1,0 +1,43 @@
+{
+  "page": 42,
+  "fonts": 67,
+  "street": 185,
+  "models": 0,
+  "stops": [
+    {
+      "name": "Name wall",
+      "calls": 241,
+      "triangles": 443000
+    },
+    {
+      "name": "Combustion Lab",
+      "calls": 209,
+      "triangles": 437000
+    },
+    {
+      "name": "DigiPet clinic",
+      "calls": 243,
+      "triangles": 481000
+    },
+    {
+      "name": "Cable box",
+      "calls": 251,
+      "triangles": 494000
+    },
+    {
+      "name": "Apex Garage",
+      "calls": 247,
+      "triangles": 543000
+    },
+    {
+      "name": "Nonet",
+      "calls": 208,
+      "triangles": 467000
+    },
+    {
+      "name": "Lantern window",
+      "calls": 157,
+      "triangles": 381000
+    }
+  ]
+}

@@ -10,6 +10,7 @@ import Rest from '../../worlds/factory/components/Rest.astro';
 import Dialogs from '../../worlds/factory/components/Dialogs.astro';
 import Shutter from '../../components/Shutter.astro';
 ---
+
 <Base title="The factory, an older version of sitesh-dev">
   <Shutter />
   <Header />
@@ -32,7 +33,22 @@ import Shutter from '../../components/Shutter.astro';
   const root = document.documentElement;
   if (root.classList.contains('entering')) {
     const drawn = () => root.dataset.factory === 'on' || root.dataset.factory === 'off';
-    void openShutter(new Promise<void>((ok) => { if (drawn()) return ok(); const m = new MutationObserver(() => { if (drawn()) { m.disconnect(); ok(); } }); m.observe(root, { attributes: true }); }));
+    void openShutter(
+      new Promise<void>((ok) => {
+        if (drawn()) return ok();
+        const m = new MutationObserver(() => {
+          if (drawn()) {
+            m.disconnect();
+            ok();
+          }
+        });
+        m.observe(root, { attributes: true });
+      }),
+    );
   }
 </script>
-<style is:global>main:focus { outline: 0; }</style>
+<style is:global>
+  main:focus {
+    outline: 0;
+  }
+</style>

@@ -7,54 +7,159 @@ import apex from '../assets/apex-garage.jpg';
 import nonet from '../assets/nonet.jpg';
 import island from '../assets/sun-island.jpg';
 /** The walk: one tall section with the street held behind it. Scrolling moves the camera, the words stay real HTML. */
-interface Stop { id: string; name: string; line: string; detail?: string; tech: readonly string[]; colour: string; shot?: ImageMetadata; alt?: string; live?: string; code?: string; go: string; demo?: string }
+interface Stop {
+  id: string;
+  name: string;
+  line: string;
+  detail?: string;
+  tech: readonly string[];
+  colour: string;
+  shot?: ImageMetadata;
+  alt?: string;
+  live?: string;
+  code?: string;
+  go: string;
+  demo?: string;
+}
 const [lab, cars, pad] = projects;
 const stops: Stop[] = [
   { ...lab, shot: engine, colour: '#1f5a4c', go: 'Start the engine' },
-  { id: 'clinic', name: digipet.name, line: digipet.line, detail: digipet.text, tech: digipet.tech, colour: '#27627a', go: 'Follow a booking', demo: '#digipet' },
-  { id: 'cable-box', name: sinkhole.name, line: sinkhole.line, detail: sinkhole.text, tech: sinkhole.tech, colour: '#1f5a4c', go: 'Work the switchboard', demo: '#sinkhole' },
+  {
+    id: 'clinic',
+    name: digipet.name,
+    line: digipet.line,
+    detail: digipet.text,
+    tech: digipet.tech,
+    colour: '#27627a',
+    go: 'Follow a booking',
+    demo: '#digipet',
+  },
+  {
+    id: 'cable-box',
+    name: sinkhole.name,
+    line: sinkhole.line,
+    detail: sinkhole.text,
+    tech: sinkhole.tech,
+    colour: '#1f5a4c',
+    go: 'Work the switchboard',
+    demo: '#sinkhole',
+  },
   { ...cars, shot: apex, colour: '#3c3f78', go: 'Drive one out' },
   { ...pad, shot: nonet, colour: '#2346a8', go: 'Press the keys' },
   { id: 'lantern', ...sun, shot: island, colour: '#16264f', go: 'Be the sun' },
 ];
 const out = { target: '_blank', rel: 'noopener' };
 ---
+
 <div class="walk" id="walk">
-  <div class="view" aria-hidden="true"><div class="hold"><div class="poster"></div><canvas id="street"></canvas></div></div>
+  <div class="view" aria-hidden="true">
+    <div class="hold">
+      <div class="poster"></div>
+      <canvas id="street"></canvas>
+    </div>
+  </div>
 
   <div class="tools" id="tools">
     <div class="shelf-row">
-      <button class="plaque-btn stops-btn" type="button" popovertarget="p-stops">All stops</button>
-      <button class="plaque-btn" type="button" id="b-sky" popovertarget="p-light"><span id="now">Goa time</span><small>Light and rain</small></button>
-      <button class="plaque-btn" type="button" id="b-xray" aria-pressed="false">X-ray</button>
+      <button class="plaque-btn stops-btn" type="button" popovertarget="p-stops">
+        All stops
+      </button>
+      <button class="plaque-btn" type="button" id="b-sky" popovertarget="p-light">
+        <span id="now">Goa time</span>
+        <small>Light and rain</small>
+      </button>
+      <button class="plaque-btn" type="button" id="b-xray" aria-pressed="false">
+        X-ray
+      </button>
     </div>
     <p class="hear" id="hear" role="status"></p>
     <div class="readout" id="readout" hidden>
-      <dl><div><dt>FPS</dt><dd id="x-fps">0</dd></div><div><dt>Draw calls</dt><dd id="x-calls">0</dd></div><div><dt>Triangles</dt><dd id="x-tris">0</dd></div></dl>
-      <p id="x-note"></p><a href="/sitesh-dev/built/">How this was built</a>
+      <dl>
+        <div>
+          <dt>FPS</dt>
+          <dd id="x-fps">0</dd>
+        </div>
+        <div>
+          <dt>Draw calls</dt>
+          <dd id="x-calls">0</dd>
+        </div>
+        <div>
+          <dt>Triangles</dt>
+          <dd id="x-tris">0</dd>
+        </div>
+      </dl>
+      <p id="x-note"></p>
+      <a href="/sitesh-dev/built/">How this was built</a>
     </div>
-    <button class="line" id="x-line" type="button" role="slider" aria-label="X-ray line" aria-orientation="horizontal" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" hidden><i></i></button>
+    <button
+      class="line"
+      id="x-line"
+      type="button"
+      role="slider"
+      aria-label="X-ray line"
+      aria-orientation="horizontal"
+      aria-valuemin="0"
+      aria-valuemax="100"
+      aria-valuenow="50"
+      hidden
+    >
+      <i></i>
+    </button>
   </div>
 
   <div class="slip" id="p-light" popover aria-label="Light and rain">
-    <label for="hour"><span>Time in Goa</span><output id="hour-out" for="hour"></output></label>
+    <label for="hour">
+      <span>Time in Goa</span>
+      <output id="hour-out" for="hour"></output>
+    </label>
     <input type="range" id="hour" min="5" max="23" step="0.1" />
-    <div class="slip-row"><button class="quiet" type="button" id="b-live">Follow the real clock</button><label class="tick"><input type="checkbox" id="c-rain" />Rain</label></div>
+    <button class="quiet" type="button" id="b-live">
+      Follow the real clock
+    </button>
+    <div class="slip-row">
+      <label class="tick">
+        <input type="checkbox" id="c-rain" />
+        Rain
+      </label>
+      <label class="tick">
+        <input type="checkbox" id="c-sound" />
+        Sound
+      </label>
+    </div>
     <p class="note">It rains by itself from June to September. That’s the monsoon, not a weather report.</p>
   </div>
   <nav class="slip" id="p-stops" popover aria-label="Stops on this street">
-    <ol>{stops.map((s, i) => <li><a href={i ? `#${s.id}` : '#work'}>{s.name}</a></li>)}</ol>
-    <a class="past" href="#experience">Skip the walk</a>
+    <ol>
+      {stops.map((s, i) => (
+        <li>
+          <a href={i ? `#${s.id}` : '#work'}>{s.name}</a>
+        </li>
+      ))}
+    </ol>
+    <a class="past" href="#experience">
+      Skip the walk
+    </a>
   </nav>
 
   <section class="hero" id="hero" aria-label="Introduction">
-    <button class="lip" type="button" id="b-pull" aria-label="Pull the shutter down" title="Pull the shutter down"><i></i></button>
+    <button class="lip" type="button" id="b-pull" aria-label="Pull the shutter down" title="Pull the shutter down">
+      <i></i>
+    </button>
     <div class="plate enamel" id="plate">
-      <h1><span class="sr">Sitesh Madkaikar. </span>{person.pitch}</h1>
-      <p><strong>{person.role}</strong> in {person.place}. {person.status}.</p>
+      <h1>
+        <span class="sr">Sitesh Madkaikar. </span>
+        {person.pitch}
+      </h1>
+      <p>
+        <strong>{person.role}</strong> in {person.place}. {person.status}.
+      </p>
       <div class="row">
-        <a class="btn main" href="#work">Walk to my work</a>
-        <button class="quiet" type="button" data-open="d-quick" aria-haspopup="dialog">30-second version</button>
+        <a class="btn main" href="#work">
+          Walk to my work
+        </a>
+        <button class="quiet" type="button" data-open="d-quick" aria-haspopup="dialog">
+          30-second version
+        </button>
       </div>
     </div>
   </section>
@@ -62,83 +167,738 @@ const out = { target: '_blank', rel: 'noopener' };
   <div class="way first" aria-hidden="true"></div>
 
   <div id="work">
-    {stops.map((s, i) => <>
-      {i > 0 && <div class="way" aria-hidden="true"></div>}
-      <section class="stop" id={s.id} aria-labelledby={`${s.id}-t`}>
-        <article class:list={['panel enamel', { bare: !s.shot }]} style={`--e:${s.colour}`}>
-          <h2 id={`${s.id}-t`}>{s.name}</h2>
-          {s.shot && <a class="shot" href={s.live} {...out} tabindex="-1" aria-hidden="true"><Image src={s.shot} alt={s.alt!} widths={[240, 480]} sizes="150px" format="avif" quality={62} loading="lazy" /></a>}
-          <p class="say">{s.line}</p>
-          {s.detail && <p class:list={['more', { keep: !s.shot }]}>{s.detail}</p>}
-          <ul class="tags" aria-label="Built with">{s.tech.map((t) => <li>{t}</li>)}</ul>
-          <div class="row">
-            {s.demo ? <a class="btn main" href={s.demo}>{s.go}</a> : <a class="btn main" href={s.live} {...out}>{s.go}<span class="sr"> ({s.name}, new tab)</span></a>}
-            {s.code && <a class="quiet" href={s.code} {...out}>Read the code<span class="sr"> of {s.name} (new tab)</span></a>}
-          </div>
-        </article>
-      </section>
-    </>)}
+    {stops.map((s, i) => (
+      <>
+        {i > 0 && <div class="way" aria-hidden="true"></div>}
+        <section class="stop" id={s.id} aria-labelledby={`${s.id}-t`}>
+          <article class:list={['panel enamel', { bare: !s.shot }]} style={`--e:${s.colour}`}>
+            <h2 id={`${s.id}-t`}>{s.name}</h2>
+            {s.shot && (
+              <a class="shot" href={s.live} {...out} tabindex="-1" aria-hidden="true">
+                <Image
+                  src={s.shot}
+                  alt={s.alt!}
+                  widths={[240, 480]}
+                  sizes="150px"
+                  format="avif"
+                  quality={62}
+                  loading="lazy"
+                />
+              </a>
+            )}
+            <p class="say">{s.line}</p>
+            {s.detail && <p class:list={['more', { keep: !s.shot }]}>{s.detail}</p>}
+            <ul class="tags" aria-label="Built with">
+              {s.tech.map((t) => (
+                <li>{t}</li>
+              ))}
+            </ul>
+            <div class="row">
+              {s.demo ? (
+                <a class="btn main" href={s.demo}>
+                  {s.go}
+                </a>
+              ) : (
+                <a class="btn main" href={s.live} {...out}>
+                  {s.go}
+                  <span class="sr"> ({s.name}, new tab)</span>
+                </a>
+              )}
+              {s.code && (
+                <a class="quiet" href={s.code} {...out}>
+                  Read the code<span class="sr"> of {s.name} (new tab)</span>
+                </a>
+              )}
+            </div>
+          </article>
+        </section>
+      </>
+    ))}
   </div>
 </div>
 
 <style>
-  .walk { --view: calc(100svh - var(--bar) - 12px); position: relative; background: linear-gradient(var(--s1), var(--s3)); }
-  .view { position: absolute; inset: 0; }
-  .hold { position: sticky; top: calc(var(--bar) + 12px); height: max(var(--view), 300px); overflow: hidden; }
-  canvas, .poster { position: absolute; inset: 0; width: 100%; height: 100%; }
-  canvas { touch-action: pan-y; opacity: 0; } :global([data-hero=on]) canvas { opacity: 1; }
+  .walk {
+    --view: calc(100svh - var(--bar) - 12px);
+    position: relative;
+    background: linear-gradient(var(--s1), var(--s3));
+  }
+  .view {
+    position: absolute;
+    inset: 0;
+  }
+  .hold {
+    position: sticky;
+    top: calc(var(--bar) + 12px);
+    height: max(var(--view), 300px);
+    overflow: hidden;
+  }
+  canvas,
+  .poster {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  canvas {
+    touch-action: pan-y;
+    opacity: 0;
+  }
+  :global([data-hero='on']) canvas {
+    opacity: 1;
+  }
   /* A still of the same street at the same hour stands in until the 3D is ready */
-  .poster { background-position: center; background-size: cover; background-repeat: no-repeat; }
+  .poster {
+    background-position: center;
+    background-size: cover;
+    background-repeat: no-repeat;
+  }
 
-  .hero { position: relative; display: grid; align-items: end; min-height: max(var(--view), 300px); padding: 0 var(--gut) clamp(14px, 3svh, 32px); pointer-events: none; }
-  .plate .row { margin-top: 8px; } @media (min-width: 900px) { .plate .row { margin: 0; } }
-  .hero :is(a, button, .plate), .panel { pointer-events: auto; }
-  .plate { display: grid; gap: 6px 40px; padding: 22px 28px 22px; }
+  .hero {
+    position: relative;
+    display: grid;
+    align-items: end;
+    min-height: max(var(--view), 300px);
+    padding: 0 var(--gut) clamp(14px, 3svh, 32px);
+    pointer-events: none;
+  }
+  .plate .row {
+    margin-top: 8px;
+  }
+  @media (min-width: 900px) {
+    .plate .row {
+      margin: 0;
+    }
+  }
+  .hero :is(a, button, .plate),
+  .panel {
+    pointer-events: auto;
+  }
+  .plate {
+    display: grid;
+    gap: 6px 40px;
+    padding: 22px 28px 22px;
+  }
   /* The plate is hung once the shutter is up, and taken down as the walk starts. If a script fails it shows by itself */
-  :global(.js:not(.calm):not(.opened)) :is(.plate, .lip) { animation: held 5s; } :global(.js.opened:not(.calm)) :is(.plate, .lip) { animation: hang 520ms cubic-bezier(.2, 1.3, .4, 1) backwards; }
-  @keyframes held { from, to { opacity: 0; } } @keyframes hang { from { opacity: 0; translate: 0 26px; } }
-  .plate:focus-within { opacity: 1 !important; }
-  h1 { color: inherit; font-size: clamp(1.375rem, 1.1rem + .9vw, 1.75rem); line-height: 1.18; letter-spacing: 0; text-wrap: balance; max-width: 22em; }
-  .plate p { max-width: 58em; font-size: clamp(1rem, .95rem + .2vw, 1.125rem); line-height: 1.45; }
-  @media (min-width: 900px) and (min-aspect-ratio: 1/1) { .plate { grid-template-columns: auto auto; align-items: center; padding: 20px 26px 21px 30px; } .plate h1 { grid-column: 1; } .plate p { grid-column: 1; } .plate { width: fit-content; } .plate .row { grid-column: 2; grid-row: 1 / 3; } }
-  .way { height: 85svh; } .way.first { height: 150svh; }
-  .stop { position: relative; min-height: calc(max(var(--view), 300px) + 50svh); padding: 0 var(--gut); pointer-events: none; } :is(#work, .stop) { scroll-margin-top: calc(var(--bar) + 12px); }
-  .panel { position: sticky; top: calc(var(--bar) + 12px + var(--view) / 2); translate: 0 -50%; display: grid; grid-template-columns: 1fr 132px; gap: 10px 18px; width: min(430px, 36vw); margin-left: auto; padding: 28px 30px 26px; }
-  .panel > * { grid-column: 1 / -1; } .panel h2 { color: inherit; font: 400 2.125rem/1.1 var(--sign); letter-spacing: 0; } .panel:not(.bare) .say { grid-column: 1; } .panel .shot { grid-column: 2; grid-row: 2 / 3; }
-  .shot { display: block; overflow: hidden; border-radius: 4px; align-self: start; box-shadow: 0 0 0 1.5px rgb(246 244 236 / .85); } .shot img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; transition: transform 700ms cubic-bezier(.2, .8, .2, 1); }
-  @media (hover: hover) and (pointer: fine) { .panel:hover img { transform: scale(1.04); } }
-  .panel .row { margin-top: 8px; gap: 10px 18px; } .say { font-size: 1.125rem; font-weight: 600; line-height: 1.4; } .more { font-size: 1rem; line-height: 1.5; }
+  :global(.js:not(.calm):not(.opened)) :is(.plate, .lip) {
+    animation: held 5s;
+  }
+  :global(.js.opened:not(.calm)) :is(.plate, .lip) {
+    animation: hang 520ms cubic-bezier(0.2, 1.3, 0.4, 1) backwards;
+  }
+  @keyframes held {
+    from,
+    to {
+      opacity: 0;
+    }
+  }
+  @keyframes hang {
+    from {
+      opacity: 0;
+      translate: 0 26px;
+    }
+  }
+  .plate:focus-within {
+    opacity: 1 !important;
+  }
+  h1 {
+    color: inherit;
+    font-size: clamp(1.375rem, 1.1rem + 0.9vw, 1.75rem);
+    line-height: 1.18;
+    letter-spacing: 0;
+    text-wrap: balance;
+    max-width: 22em;
+  }
+  .plate p {
+    max-width: 58em;
+    font-size: clamp(1rem, 0.95rem + 0.2vw, 1.125rem);
+    line-height: 1.45;
+  }
+  @media (min-width: 900px) and (min-aspect-ratio: 1/1) {
+    .plate {
+      grid-template-columns: auto auto;
+      align-items: center;
+      padding: 20px 26px 21px 30px;
+    }
+    .plate h1 {
+      grid-column: 1;
+    }
+    .plate p {
+      grid-column: 1;
+    }
+    .plate {
+      width: fit-content;
+    }
+    .plate .row {
+      grid-column: 2;
+      grid-row: 1 / 3;
+    }
+  }
+  .way {
+    height: 85svh;
+  }
+  .way.first {
+    height: 150svh;
+  }
+  .stop {
+    position: relative;
+    min-height: calc(max(var(--view), 300px) + 50svh);
+    padding: 0 var(--gut);
+    pointer-events: none;
+  }
+  :is(#work, .stop) {
+    scroll-margin-top: calc(var(--bar) + 12px);
+  }
+  .panel {
+    position: sticky;
+    top: calc(var(--bar) + 12px + var(--view) / 2);
+    translate: 0 -50%;
+    display: grid;
+    grid-template-columns: 1fr 132px;
+    gap: 10px 18px;
+    width: min(430px, 36vw);
+    margin-left: auto;
+    padding: 28px 30px 26px;
+  }
+  .panel > * {
+    grid-column: 1 / -1;
+  }
+  .panel h2 {
+    color: inherit;
+    font: 400 2.125rem/1.1 var(--sign);
+    letter-spacing: 0;
+  }
+  .panel:not(.bare) .say {
+    grid-column: 1;
+  }
+  .panel .shot {
+    grid-column: 2;
+    grid-row: 2 / 3;
+  }
+  .shot {
+    display: block;
+    overflow: hidden;
+    border-radius: 4px;
+    align-self: start;
+    box-shadow: 0 0 0 1.5px rgb(246 244 236 / 0.85);
+  }
+  .shot img {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    transition: transform 700ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .panel:hover img {
+      transform: scale(1.04);
+    }
+  }
+  .panel .row {
+    margin-top: 8px;
+    gap: 10px 18px;
+  }
+  .say {
+    font-size: 1.125rem;
+    font-weight: 600;
+    line-height: 1.4;
+  }
+  .more {
+    font-size: 1rem;
+    line-height: 1.5;
+  }
 
   /* What the visitor can change. The row stays in reach for the whole walk */
-  .tools { position: sticky; z-index: 3; top: calc(var(--bar) + 12px); height: 0; } .tools > * { pointer-events: auto; }
-  .shelf-row { position: absolute; top: 14px; left: var(--gut); right: var(--gut); display: flex; justify-content: flex-end; align-items: stretch; gap: 8px; pointer-events: none; } .shelf-row > * { pointer-events: auto; } .stops-btn { margin-right: auto; }
-  .plaque-btn { display: inline-grid; align-content: center; min-height: 48px; padding: 5px 15px 6px; border: 0; border-radius: 7px; background: linear-gradient(172deg, rgb(255 255 255 / .5), transparent 50%), light-dark(#f4f2ea, #1b2948); color: var(--text); text-align: left; font-weight: 700; line-height: 1.2; font-variant-numeric: tabular-nums; box-shadow: inset 0 0 0 3px light-dark(#f4f2ea, #1b2948), inset 0 0 0 4px var(--blue), 0 10px 26px -10px rgb(10 20 48 / .6); transition: transform var(--t-pop); }
-  .plaque-btn small { font-size: .875rem; font-weight: 500; } .plaque-btn:active { transform: scale(.97); } .plaque-btn[aria-pressed=true] { background: #0a1734; color: #9fd4ff; } :global([data-theme=dark]) .plaque-btn { background-image: none; } @media (hover: hover) and (pointer: fine) { .plaque-btn:hover { transform: translateY(1px) rotate(-.6deg); } }
-  :global(html:not(.js)) .tools { display: none; } :global([data-hero=off]) #b-xray, :global(html:not([data-hero=on])) #b-xray { display: none; }
-  .slip { position: fixed; inset: auto; top: calc(var(--bar) + 84px); right: var(--gut); width: min(340px, calc(100vw - 32px)); margin: 0; padding: 20px 22px 18px; border: 0; border-radius: 4px; background: light-dark(#fbf9f1, #1b2948); color: var(--text); box-shadow: 0 24px 60px -18px rgb(8 16 42 / .7); }
-  .slip label { display: flex; justify-content: space-between; gap: 12px; font-weight: 650; } .slip output { font-variant-numeric: tabular-nums; } .slip-row { display: flex; align-items: center; justify-content: space-between; margin: 4px 0; } .tick { align-items: center; min-height: 48px; cursor: pointer; } .tick input { width: 22px; height: 22px; accent-color: #2346a8; }
-  #hour { -webkit-appearance: none; appearance: none; width: 100%; height: 48px; margin: 6px 0 0; background: none; cursor: grab; } #hour:active { cursor: grabbing; }
-  #hour::-webkit-slider-runnable-track { height: 22px; border-radius: 3px; background: linear-gradient(90deg, #0b1838, #5b7fb8 7%, #f0c4a8 10%, #8fc4ea 18%, #5aa2dc 38%, #a9cfe8 62%, #ffcf96 71%, #d98a78 75%, #46396e 79%, #0f2450 86%, #060f28); } #hour::-moz-range-track { height: 22px; border-radius: 3px; background: linear-gradient(90deg, #0b1838, #5b7fb8 7%, #f0c4a8 10%, #8fc4ea 18%, #5aa2dc 38%, #a9cfe8 62%, #ffcf96 71%, #d98a78 75%, #46396e 79%, #0f2450 86%, #060f28); }
-  #hour::-webkit-slider-thumb { -webkit-appearance: none; width: 34px; height: 34px; margin-top: -6px; border: 3px solid #fff; border-radius: 50%; background: #ffd27a; box-shadow: 0 2px 8px rgb(8 16 42 / .6); } #hour::-moz-range-thumb { width: 30px; height: 30px; border: 3px solid #fff; border-radius: 50%; background: #ffd27a; box-shadow: 0 2px 8px rgb(8 16 42 / .6); }
-  #p-stops { right: auto; left: var(--gut); padding: 10px 22px 12px; } #p-stops li { border-bottom: 1px solid var(--line); } #p-stops a { display: flex; align-items: center; min-height: 48px; text-decoration: none; font-weight: 600; } #p-stops li a { color: var(--blue); font: 400 1.25rem/1 var(--sign); } #p-stops a[aria-current] { text-decoration: underline; } #p-stops .past { text-decoration: underline; }
-  .hear { position: absolute; top: 74px; left: 50%; translate: -50% 0; width: max-content; max-width: min(420px, calc(100vw - 40px)); padding: 10px 18px; border-radius: 4px; background: light-dark(#fbf9f1, #1b2948); color: var(--text); font-weight: 600; line-height: 1.4; text-align: center; box-shadow: 0 14px 34px -12px rgb(8 16 42 / .6); } .hear:empty { display: none; }
-  .readout { position: absolute; left: var(--gut); top: 76px; width: min(300px, calc(100vw - 32px)); padding: 16px 18px 8px; background: rgb(10 23 52 / .92); color: #cfe6ff; border: 1px solid #5f8fc4; } .readout dl { display: grid; grid-template-columns: .7fr 1fr 1.2fr; gap: 12px; } .readout dt { font-size: .8125rem; } .readout dd { font: 600 1.375rem/1.2 var(--mono); color: #fff; font-variant-numeric: tabular-nums; } .readout p { margin-top: 10px; font-size: .9375rem; line-height: 1.45; } .readout a { display: inline-flex; align-items: center; min-height: 44px; }
-  .line { position: absolute; top: 0; left: 50%; width: 48px; height: var(--view); margin-left: -24px; padding: 0; border: 0; background: linear-gradient(#cfe6ff, #cfe6ff) 50% 0 / 2px 100% no-repeat; cursor: ew-resize; touch-action: pan-y; } .line i { position: absolute; left: 2px; top: 46%; width: 44px; height: 44px; border-radius: 50%; background: #cfe6ff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230a1734' stroke-width='2.500' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 6l-6 6 6 6M15 6l6 6-6 6'/%3E%3C/svg%3E") center / 24px no-repeat; box-shadow: 0 4px 16px rgb(6 14 34 / .6); } .line:focus-visible { outline-offset: -6px; }
-  /* The rolled-up shutter's handle still hangs below the tiles. Pull it */
-  .lip { position: absolute; top: -6px; left: 50%; width: 132px; height: 50px; margin-left: -66px; padding: 0; border: 0; background: none; cursor: grab; touch-action: none; transition: translate var(--t-pop); } .lip::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 15px; border-radius: 0 0 4px 4px; background: linear-gradient(#a8b6be, #6d7f8a 70%, #2c3d49); box-shadow: 0 6px 12px rgb(4 12 24 / .35); } .lip i { position: absolute; left: 36px; top: 12px; width: 60px; height: 24px; border: 7px solid #55666f; border-top: 0; border-radius: 0 0 12px 12px; border-bottom-color: #8b9da7; filter: drop-shadow(0 4px 4px rgb(4 12 24 / .4)); } @media (hover: hover) and (pointer: fine) { .lip:hover { translate: 0 5px; } } :global(html:not(.js)) .lip { display: none; }
-  @media (max-width: 767px) { .lip { display: none; } }
-  @media (max-aspect-ratio: 1/1) {
-    .plate { padding: 20px 22px 18px; } .plate .row { gap: 10px; }
-    .way { height: 70svh; } .way.first { height: 120svh; }
-    .panel { position: sticky; top: auto; bottom: 14px; translate: none; width: min(100%, 560px); margin: 0 auto; } .stop { display: grid; align-items: end; padding-bottom: 14px; }
+  .tools {
+    position: sticky;
+    z-index: 3;
+    top: calc(var(--bar) + 12px);
+    height: 0;
   }
-  @media (max-width: 599px) { .plaque-btn { padding-inline: 12px; font-size: .9375rem; } .panel { grid-template-columns: 1fr 96px; gap: 7px 14px; padding: 20px 20px 16px; } .panel h2 { font-size: 1.75rem; } .say { font-size: 1.0625rem; } .more:not(.keep) { display: none; } .more.keep { font-size: .9375rem; line-height: 1.42; } .plate .row { gap: 4px 12px; } .plate .btn, .panel .btn { padding-inline: 16px; white-space: nowrap; } .quiet { white-space: nowrap; } }
+  .tools > :not(.shelf-row) {
+    pointer-events: auto;
+  }
+  .shelf-row {
+    position: absolute;
+    top: 14px;
+    left: var(--gut);
+    right: var(--gut);
+    display: flex;
+    justify-content: flex-end;
+    align-items: stretch;
+    gap: 8px;
+    pointer-events: none;
+  }
+  .shelf-row > * {
+    pointer-events: auto;
+  }
+  .stops-btn {
+    margin-right: auto;
+  }
+  .plaque-btn {
+    display: inline-grid;
+    align-content: center;
+    min-height: 48px;
+    padding: 5px 15px 6px;
+    border: 0;
+    border-radius: 7px;
+    background: linear-gradient(172deg, rgb(255 255 255 / 0.5), transparent 50%), light-dark(#f4f2ea, #1b2948);
+    color: var(--text);
+    text-align: left;
+    font-weight: 700;
+    line-height: 1.2;
+    font-variant-numeric: tabular-nums;
+    box-shadow:
+      inset 0 0 0 3px light-dark(#f4f2ea, #1b2948),
+      inset 0 0 0 4px var(--blue),
+      0 10px 26px -10px rgb(10 20 48 / 0.6);
+    transition: transform var(--t-pop);
+  }
+  .plaque-btn small {
+    font-size: 0.875rem;
+    font-weight: 500;
+  }
+  .plaque-btn:active {
+    transform: scale(0.97);
+  }
+  .plaque-btn[aria-pressed='true'] {
+    background: #0a1734;
+    color: #9fd4ff;
+  }
+  :global([data-theme='dark']) .plaque-btn {
+    background-image: none;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .plaque-btn:hover {
+      transform: translateY(1px) rotate(-0.6deg);
+    }
+  }
+  :global(html:not(.js)) .tools {
+    display: none;
+  }
+  :global([data-hero='off']) #b-xray,
+  :global(html:not([data-hero='on'])) #b-xray {
+    display: none;
+  }
+  .slip {
+    position: fixed;
+    inset: auto;
+    top: calc(var(--bar) + 84px);
+    right: var(--gut);
+    width: min(340px, calc(100vw - 32px));
+    margin: 0;
+    padding: 20px 22px 18px;
+    border: 0;
+    border-radius: 4px;
+    background: light-dark(#fbf9f1, #1b2948);
+    color: var(--text);
+    box-shadow: 0 24px 60px -18px rgb(8 16 42 / 0.7);
+  }
+  .slip label {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    font-weight: 650;
+  }
+  .slip output {
+    font-variant-numeric: tabular-nums;
+  }
+  .slip-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin: 4px 0;
+  }
+  .tick {
+    align-items: center;
+    min-height: 48px;
+    cursor: pointer;
+  }
+  .tick input {
+    width: 22px;
+    height: 22px;
+    accent-color: #2346a8;
+  }
+  #hour {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 48px;
+    margin: 6px 0 0;
+    background: none;
+    cursor: grab;
+  }
+  #hour:active {
+    cursor: grabbing;
+  }
+  #hour::-webkit-slider-runnable-track {
+    height: 22px;
+    border-radius: 3px;
+    background: linear-gradient(
+      90deg,
+      #0b1838,
+      #5b7fb8 7%,
+      #f0c4a8 10%,
+      #8fc4ea 18%,
+      #5aa2dc 38%,
+      #a9cfe8 62%,
+      #ffcf96 71%,
+      #d98a78 75%,
+      #46396e 79%,
+      #0f2450 86%,
+      #060f28
+    );
+  }
+  #hour::-moz-range-track {
+    height: 22px;
+    border-radius: 3px;
+    background: linear-gradient(
+      90deg,
+      #0b1838,
+      #5b7fb8 7%,
+      #f0c4a8 10%,
+      #8fc4ea 18%,
+      #5aa2dc 38%,
+      #a9cfe8 62%,
+      #ffcf96 71%,
+      #d98a78 75%,
+      #46396e 79%,
+      #0f2450 86%,
+      #060f28
+    );
+  }
+  #hour::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 34px;
+    height: 34px;
+    margin-top: -6px;
+    border: 3px solid #fff;
+    border-radius: 50%;
+    background: #ffd27a;
+    box-shadow: 0 2px 8px rgb(8 16 42 / 0.6);
+  }
+  #hour::-moz-range-thumb {
+    width: 30px;
+    height: 30px;
+    border: 3px solid #fff;
+    border-radius: 50%;
+    background: #ffd27a;
+    box-shadow: 0 2px 8px rgb(8 16 42 / 0.6);
+  }
+  #p-stops {
+    right: auto;
+    left: var(--gut);
+    padding: 10px 22px 12px;
+  }
+  #p-stops li {
+    border-bottom: 1px solid var(--line);
+  }
+  #p-stops a {
+    display: flex;
+    align-items: center;
+    min-height: 48px;
+    text-decoration: none;
+    font-weight: 600;
+  }
+  #p-stops li a {
+    color: var(--blue);
+    font: 400 1.25rem/1 var(--sign);
+  }
+  #p-stops a[aria-current] {
+    text-decoration: underline;
+  }
+  #p-stops .past {
+    text-decoration: underline;
+  }
+  .hear {
+    position: absolute;
+    top: 74px;
+    left: 50%;
+    translate: -50% 0;
+    width: max-content;
+    max-width: min(420px, calc(100vw - 40px));
+    padding: 10px 18px;
+    border-radius: 4px;
+    background: light-dark(#fbf9f1, #1b2948);
+    color: var(--text);
+    font-weight: 600;
+    line-height: 1.4;
+    text-align: center;
+    box-shadow: 0 14px 34px -12px rgb(8 16 42 / 0.6);
+  }
+  .hear:empty {
+    display: none;
+  }
+  .readout {
+    position: absolute;
+    left: var(--gut);
+    top: 76px;
+    width: min(300px, calc(100vw - 32px));
+    padding: 16px 18px 8px;
+    background: rgb(10 23 52 / 0.92);
+    color: #cfe6ff;
+    border: 1px solid #5f8fc4;
+  }
+  .readout dl {
+    display: grid;
+    grid-template-columns: 0.7fr 1fr 1.2fr;
+    gap: 12px;
+  }
+  .readout dt {
+    font-size: 0.8125rem;
+  }
+  .readout dd {
+    font: 600 1.375rem/1.2 var(--mono);
+    color: #fff;
+    font-variant-numeric: tabular-nums;
+  }
+  .readout p {
+    margin-top: 10px;
+    font-size: 0.9375rem;
+    line-height: 1.45;
+  }
+  .readout a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+  .line {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: 48px;
+    height: var(--view);
+    margin-left: -24px;
+    padding: 0;
+    border: 0;
+    background: linear-gradient(#cfe6ff, #cfe6ff) 50% 0 / 2px 100% no-repeat;
+    cursor: ew-resize;
+    touch-action: pan-y;
+  }
+  .line i {
+    position: absolute;
+    left: 2px;
+    top: 46%;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: #cfe6ff
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230a1734' stroke-width='2.500' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 6l-6 6 6 6M15 6l6 6-6 6'/%3E%3C/svg%3E")
+      center / 24px no-repeat;
+    box-shadow: 0 4px 16px rgb(6 14 34 / 0.6);
+  }
+  .line:focus-visible {
+    outline-offset: -6px;
+  }
+  /* The rolled-up shutter's handle still hangs below the tiles. Pull it */
+  .lip {
+    position: absolute;
+    top: -6px;
+    left: 50%;
+    width: 132px;
+    height: 50px;
+    margin-left: -66px;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: grab;
+    touch-action: none;
+    transition: translate var(--t-pop);
+  }
+  .lip::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: 15px;
+    border-radius: 0 0 4px 4px;
+    background: linear-gradient(#a8b6be, #6d7f8a 70%, #2c3d49);
+    box-shadow: 0 6px 12px rgb(4 12 24 / 0.35);
+  }
+  .lip i {
+    position: absolute;
+    left: 36px;
+    top: 12px;
+    width: 60px;
+    height: 24px;
+    border: 7px solid #55666f;
+    border-top: 0;
+    border-radius: 0 0 12px 12px;
+    border-bottom-color: #8b9da7;
+    filter: drop-shadow(0 4px 4px rgb(4 12 24 / 0.4));
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .lip:hover {
+      translate: 0 5px;
+    }
+  }
+  :global(html:not(.js)) .lip {
+    display: none;
+  }
+  @media (max-width: 767px) {
+    .lip {
+      display: none;
+    }
+  }
+  @media (max-aspect-ratio: 1/1) {
+    .plate {
+      padding: 20px 22px 18px;
+    }
+    .plate .row {
+      gap: 10px;
+    }
+    .way {
+      height: 70svh;
+    }
+    .way.first {
+      height: 120svh;
+    }
+    .panel {
+      position: sticky;
+      top: auto;
+      bottom: 14px;
+      translate: none;
+      width: min(100%, 560px);
+      margin: 0 auto;
+    }
+    .stop {
+      display: grid;
+      align-items: end;
+      padding-bottom: 14px;
+    }
+  }
+  @media (max-width: 599px) {
+    .plaque-btn {
+      padding-inline: 12px;
+      font-size: 0.9375rem;
+    }
+    .panel {
+      grid-template-columns: 1fr 96px;
+      gap: 7px 14px;
+      padding: 20px 20px 16px;
+    }
+    .panel h2 {
+      font-size: 1.75rem;
+    }
+    .say {
+      font-size: 1.0625rem;
+    }
+    .more:not(.keep) {
+      display: none;
+    }
+    .more.keep {
+      font-size: 0.9375rem;
+      line-height: 1.42;
+    }
+    .plate .row {
+      gap: 4px 12px;
+    }
+    .plate .btn,
+    .panel .btn {
+      padding-inline: 16px;
+      white-space: nowrap;
+    }
+    .quiet {
+      white-space: nowrap;
+    }
+  }
   /* Phone on its side */
-  @media (orientation: landscape) and (max-height: 500px) { .hero { justify-items: end; } .plate { width: min(48%, 400px); padding: 16px 20px 12px; gap: 7px; grid-template-columns: 1fr; } .plate .row { grid-column: 1; grid-row: auto; gap: 8px; flex-wrap: nowrap; } .plate .btn { min-height: 44px; padding-inline: 14px; font-size: .9375rem; white-space: nowrap; } .quiet { min-height: 44px; white-space: nowrap; font-size: .9375rem; } .panel { grid-template-columns: 1fr; padding: 18px 22px 14px; gap: 6px; } .panel h2 { font-size: 1.5rem; } h1 { font-size: 1.25rem; } .plate p { font-size: .9375rem; line-height: 1.35; } .shot, .more { display: none; } .plaque-btn { min-height: 44px; padding-block: 2px; } .slip { top: calc(var(--bar) + 20px); max-height: calc(100svh - var(--bar) - 30px); overflow: auto; } .readout p { display: none; } .panel { width: 44%; } }
+  @media (orientation: landscape) and (max-height: 500px) {
+    .hero {
+      justify-items: end;
+    }
+    .plate {
+      width: min(48%, 400px);
+      padding: 16px 20px 12px;
+      gap: 7px;
+      grid-template-columns: 1fr;
+    }
+    .plate .row {
+      grid-column: 1;
+      grid-row: auto;
+      gap: 8px;
+      flex-wrap: nowrap;
+    }
+    .plate .btn {
+      min-height: 44px;
+      padding-inline: 14px;
+      font-size: 0.9375rem;
+      white-space: nowrap;
+    }
+    .quiet {
+      min-height: 44px;
+      white-space: nowrap;
+      font-size: 0.9375rem;
+    }
+    .panel {
+      grid-template-columns: 1fr;
+      padding: 18px 22px 14px;
+      gap: 6px;
+    }
+    .panel h2 {
+      font-size: 1.5rem;
+    }
+    h1 {
+      font-size: 1.25rem;
+    }
+    .plate p {
+      font-size: 0.9375rem;
+      line-height: 1.35;
+    }
+    .shot,
+    .more {
+      display: none;
+    }
+    .plaque-btn {
+      min-height: 44px;
+      padding-block: 2px;
+    }
+    .slip {
+      top: calc(var(--bar) + 20px);
+      max-height: calc(100svh - var(--bar) - 30px);
+      overflow: auto;
+    }
+    .readout p {
+      display: none;
+    }
+    .panel {
+      width: 44%;
+    }
+  }
   /* Without 3D the walk folds up: the still, then the project */
-  :global(html:not(.js)) .way, :global([data-hero=off]) .way { display: none; } :global(html:not(.js)) canvas { display: none; }
+  :global(html:not(.js)) .way,
+  :global([data-hero='off']) .way {
+    display: none;
+  }
+  :global(html:not(.js)) canvas {
+    display: none;
+  }
 </style>
 <style is:global>
-  .poster { background-image: url('/sitesh-dev/street-day-wide.webp'); } [data-sky=dawn] .poster { background-image: url('/sitesh-dev/street-dawn-wide.webp'); } [data-sky=sunset] .poster { background-image: url('/sitesh-dev/street-sunset-wide.webp'); } [data-sky=night] .poster { background-image: url('/sitesh-dev/street-night-wide.webp'); }
-  @media (max-aspect-ratio: 1/1) { .poster { background-image: url('/sitesh-dev/street-day-tall.webp'); } [data-sky=dawn] .poster { background-image: url('/sitesh-dev/street-dawn-tall.webp'); } [data-sky=sunset] .poster { background-image: url('/sitesh-dev/street-sunset-tall.webp'); } [data-sky=night] .poster { background-image: url('/sitesh-dev/street-night-tall.webp'); } }
+  .poster {
+    background-image: url('/sitesh-dev/street-day-wide.webp');
+  }
+  [data-sky='dawn'] .poster {
+    background-image: url('/sitesh-dev/street-dawn-wide.webp');
+  }
+  [data-sky='sunset'] .poster {
+    background-image: url('/sitesh-dev/street-sunset-wide.webp');
+  }
+  [data-sky='night'] .poster {
+    background-image: url('/sitesh-dev/street-night-wide.webp');
+  }
+  @media (max-aspect-ratio: 1/1) {
+    .poster {
+      background-image: url('/sitesh-dev/street-day-tall.webp');
+    }
+    [data-sky='dawn'] .poster {
+      background-image: url('/sitesh-dev/street-dawn-tall.webp');
+    }
+    [data-sky='sunset'] .poster {
+      background-image: url('/sitesh-dev/street-sunset-tall.webp');
+    }
+    [data-sky='night'] .poster {
+      background-image: url('/sitesh-dev/street-night-tall.webp');
+    }
+  }
 </style>

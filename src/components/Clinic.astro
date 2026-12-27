@@ -1,56 +1,379 @@
 ---
 /** DigiPet: an access register, and one appointment slip carried past five desks */
-const ROLES = [['O', 'Owner'], ['C', 'Clinic'], ['A', 'Admin']] as const;
-const register = [['Find a nearby clinic', 'OCA'], ['Request an appointment', 'O'], ['Update a treatment note', 'C'], ['Manage user accounts', 'A']];
+const ROLES = [
+  ['O', 'Owner'],
+  ['C', 'Clinic'],
+  ['A', 'Admin'],
+] as const;
+const register = [
+  ['Find a nearby clinic', 'OCA'],
+  ['Request an appointment', 'O'],
+  ['Update a treatment note', 'C'],
+  ['Manage user accounts', 'A'],
+];
 const desks = [
-  ['Route', 'Received', 'POST /appointments finds the controller that handles it.', "Route::post('/appointments',\n    [AppointmentController::class, 'store'])\n    ->middleware('auth');"],
-  ['Middleware', 'Signed in', 'Nobody signed in? The slip stops here and goes to the login page.', "if (! $request->user()) {\n    return redirect()->route('login');\n}"],
-  ['Policy', 'Allowed', 'Only an owner may book. Anyone else gets a 403.', "public function create(User $user): bool\n{\n    return $user->role === 'owner';\n}"],
-  ['Controller', 'Checked', 'The clinic must exist and the time must be in the future.', "$data = $request->validate([\n    'clinic_id' => 'required|exists:clinics,id',\n    'starts_at' => 'required|date|after:now',\n]);"],
-  ['Database', 'Saved', 'Eloquent writes one row, tied to its owner by a foreign key.', '$request->user()\n    ->appointments()\n    ->create($data);'],
+  [
+    'Route',
+    'Received',
+    'POST /appointments finds the controller that handles it.',
+    "Route::post('/appointments',\n    [AppointmentController::class, 'store'])\n    ->middleware('auth');",
+  ],
+  [
+    'Middleware',
+    'Signed in',
+    'Nobody signed in? The slip stops here and goes to the login page.',
+    "if (! $request->user()) {\n    return redirect()->route('login');\n}",
+  ],
+  [
+    'Policy',
+    'Allowed',
+    'Only an owner may book. Anyone else gets a 403.',
+    "public function create(User $user): bool\n{\n    return $user->role === 'owner';\n}",
+  ],
+  [
+    'Controller',
+    'Checked',
+    'The clinic must exist and the time must be in the future.',
+    "$data = $request->validate([\n    'clinic_id' => 'required|exists:clinics,id',\n    'starts_at' => 'required|date|after:now',\n]);",
+  ],
+  [
+    'Database',
+    'Saved',
+    'Eloquent writes one row, tied to its owner by a foreign key.',
+    '$request->user()\n    ->appointments()\n    ->create($data);',
+  ],
 ];
 ---
+
 <section class="band" id="digipet" aria-labelledby="digipet-t">
-  <div class="intro"><h2 id="digipet-t">At DigiPet’s front desk</h2><p class="lead">Everyone at a clinic can do something, and nobody can do everything. Choose who’s asking, then follow their booking.</p></div>
+  <div class="intro">
+    <h2 id="digipet-t">At DigiPet’s front desk</h2>
+    <p class="lead">
+      Everyone at a clinic can do something, and nobody can do everything. Choose who’s asking, then follow their
+      booking.
+    </p>
+  </div>
   <div class="desk" id="roles">
     <div class="ledger">
       <table>
         <caption>Who may do what</caption>
-        <thead><tr><td></td>{ROLES.map(([k, r], i) => <th scope="col" data-col={k}><button type="button" data-role={k} aria-pressed={i === 0 ? 'true' : 'false'}>{r}</button></th>)}</tr></thead>
-        <tbody>{register.map(([t, who]) => <tr><th scope="row">{t}</th>{ROLES.map(([k]) => <td data-col={k}>{who.includes(k) ? <><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13l5 6L20 5" /></svg><span class="sr">Yes</span></> : <><span class="no" aria-hidden="true"></span><span class="sr">No</span></>}</td>)}</tr>)}</tbody>
+        <thead>
+          <tr>
+            <td></td>
+            {ROLES.map(([k, r], i) => (
+              <th scope="col" data-col={k}>
+                <button type="button" data-role={k} aria-pressed={i === 0 ? 'true' : 'false'}>
+                  {r}
+                </button>
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {register.map(([t, who]) => (
+            <tr>
+              <th scope="row">{t}</th>
+              {ROLES.map(([k]) => (
+                <td data-col={k}>
+                  {who.includes(k) ? (
+                    <>
+                      <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M4 13l5 6L20 5" />
+                      </svg>
+                      <span class="sr">Yes</span>
+                    </>
+                  ) : (
+                    <>
+                      <span class="no" aria-hidden="true"></span>
+                      <span class="sr">No</span>
+                    </>
+                  )}
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
       </table>
       <p class="note">A simplified illustration that runs in your browser. It isn’t DigiPet’s own code or rule set.</p>
     </div>
     <div class="slip-paper">
-      <div class="head"><p class="form">Appointment request</p><p>From: <b id="as">Owner</b></p></div>
-      <ol class="stamps">{desks.map(([d, s], i) => <li><button type="button" data-desk={i} aria-pressed={i === 0 ? 'true' : 'false'}><span class="desk-name">{d}</span><b class="stamp">{s}</b></button></li>)}</ol>
-      <div class="about-desk">{desks.map(([d, , t, c], i) => <div data-about={i} hidden={i !== 0}><p>{t}</p><pre tabindex="0" role="region" aria-label={`${d} code`}><code>{c}</code></pre></div>)}</div>
-      <div class="foot"><button class="btn main" type="button" id="step">Pass it on</button><p id="res" role="status"></p></div>
+      <div class="head">
+        <p class="form">Appointment request</p>
+        <p>
+          From: <b id="as">Owner</b>
+        </p>
+      </div>
+      <ol class="stamps">
+        {desks.map(([d, s], i) => (
+          <li>
+            <button type="button" data-desk={i} aria-pressed={i === 0 ? 'true' : 'false'}>
+              <span class="desk-name">{d}</span>
+              <b class="stamp">{s}</b>
+            </button>
+          </li>
+        ))}
+      </ol>
+      <div class="about-desk">
+        {desks.map(([d, , t, c], i) => (
+          <div data-about={i} hidden={i !== 0}>
+            <p>{t}</p>
+            <pre tabindex="0" role="region" aria-label={`${d} code`}><code>{c}</code></pre>
+          </div>
+        ))}
+      </div>
+      <div class="onward">
+        <button class="btn main" type="button" id="step">
+          Pass it on
+        </button>
+        <p id="res" role="status"></p>
+      </div>
     </div>
   </div>
 </section>
 
 <style>
-  .intro { display: grid; gap: 14px 40px; } .intro .lead { max-width: 36em; }
-  .desk { display: grid; gap: 28px clamp(28px, 4vw, 64px); margin-top: clamp(28px, 4vw, 52px); align-items: start; }
+  .intro {
+    display: grid;
+    gap: 14px 40px;
+  }
+  .intro .lead {
+    max-width: 36em;
+  }
+  .desk {
+    display: grid;
+    gap: 28px clamp(28px, 4vw, 64px);
+    margin-top: clamp(28px, 4vw, 52px);
+    align-items: start;
+  }
   /* A ruled register */
-  table { width: 100%; border-collapse: collapse; } caption { padding-bottom: 14px; text-align: left; font: 400 1.5rem/1.2 var(--display); color: var(--blue); }
-  tbody tr { border-top: 1px solid var(--line); } tbody tr:last-child { border-bottom: 1px solid var(--line); } tbody th { padding: 14px 12px 14px 0; text-align: left; font-weight: 600; line-height: 1.35; } td { text-align: center; } td, thead th { width: 5.6em; padding: 0; }
-  thead button { width: 100%; min-height: 48px; padding: 0 4px; border: 0; background: none; font-weight: 700; text-decoration: underline; text-underline-offset: .25em; text-decoration-thickness: 1.5px; text-decoration-color: var(--edge); } thead button[aria-pressed=true] { background: #2346a8; color: #fff; text-decoration: none; }
-  [data-col] { transition: background var(--t-snap); } [data-col].on { background: light-dark(#dfe8f7, #22356b); }
-  td svg { width: 26px; margin: auto; display: block; fill: none; stroke: light-dark(#1f7a6e, #8fd8cc); stroke-width: 3.4; stroke-linecap: round; stroke-linejoin: round; } .no { display: block; width: 14px; height: 2.5px; margin: auto; background: var(--edge); } .ledger .note { margin-top: 14px; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  caption {
+    padding-bottom: 14px;
+    text-align: left;
+    font: 400 1.5rem/1.2 var(--display);
+    color: var(--blue);
+  }
+  tbody tr {
+    border-top: 1px solid var(--line);
+  }
+  tbody tr:last-child {
+    border-bottom: 1px solid var(--line);
+  }
+  tbody th {
+    padding: 14px 12px 14px 0;
+    text-align: left;
+    font-weight: 600;
+    line-height: 1.35;
+  }
+  td {
+    text-align: center;
+  }
+  td,
+  thead th {
+    width: 5.6em;
+    padding: 0;
+  }
+  thead button {
+    width: 100%;
+    min-height: 48px;
+    padding: 0 4px;
+    border: 0;
+    background: none;
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+    text-decoration-thickness: 1.5px;
+    text-decoration-color: var(--edge);
+  }
+  thead button[aria-pressed='true'] {
+    background: #2346a8;
+    color: #fff;
+    text-decoration: none;
+  }
+  [data-col] {
+    transition: background var(--t-snap);
+  }
+  [data-col].on {
+    background: light-dark(#dfe8f7, #22356b);
+  }
+  td svg {
+    width: 26px;
+    margin: auto;
+    display: block;
+    fill: none;
+    stroke: light-dark(#1f7a6e, #8fd8cc);
+    stroke-width: 3.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .no {
+    display: block;
+    width: 14px;
+    height: 2.5px;
+    margin: auto;
+    background: var(--edge);
+  }
+  .ledger .note {
+    margin-top: 14px;
+  }
   /* The slip: plain form paper, stamped at every desk */
-  .slip-paper { padding: clamp(20px, 2.6vw, 36px); background: linear-gradient(100deg, rgb(255 255 255 / .5), transparent 40%), #f3ecd9; color: #2a2f45; border-radius: 2px; box-shadow: 0 1px 2px rgb(8 16 42 / .3), 0 26px 50px -24px rgb(8 16 42 / .55); }
-  .slip-paper :focus-visible { outline-color: #16264f; }
-  .head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 20px; padding-bottom: 12px; border-bottom: 1.5px solid #2a2f45; } .form { font: 400 1.5rem/1.2 var(--display); }
-  .stamps { display: grid; grid-template-columns: repeat(5, 1fr); border-bottom: 1px solid #b9ae92; } .stamps li + li { border-left: 1px solid #b9ae92; }
-  .stamps button { display: grid; grid-template-rows: auto 1fr; justify-items: center; gap: 6px; width: 100%; height: 124px; padding: 10px 2px; border: 0; background: none; } .stamps button[aria-pressed=true] { background: rgb(35 70 168 / .09); } .desk-name { font-size: .9375rem; font-weight: 600; }
-  .stamp { align-self: center; display: grid; place-items: center; min-width: 78px; padding: 7px 6px; border: 2.5px solid; border-radius: 5px; color: #27479a; font: 400 .9375rem/1 var(--sign); rotate: -9deg; opacity: 0; } li:nth-child(even) .stamp { rotate: 6deg; } li:nth-child(3) .stamp { rotate: -4deg; }
-  li.hit .stamp { opacity: .9; } :global(html:not(.calm)) li.hit .stamp { animation: thump 260ms cubic-bezier(.3, 1.6, .5, 1); } li.bad .stamp { color: #a93226; } @keyframes thump { from { opacity: 0; scale: 1.9; } }
-  .about-desk { min-height: 216px; padding-top: 16px; } .about-desk p { font-weight: 600; } pre { margin-top: 10px; padding: 14px 16px; background: #e6dcc3; color: #2a2f45; font: .875rem/1.5 var(--mono); overflow-x: auto; }
-  .foot { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px; margin-top: 12px; } .foot p { font-weight: 700; }
-  @media (max-width: 599px) { .stamps { grid-template-columns: 1fr; } .stamps li + li { border-left: 0; border-top: 1px solid #b9ae92; } .stamps button { grid-template: none; grid-template-columns: 1fr auto; align-items: center; justify-items: start; height: 52px; padding: 4px 6px; } .stamp { padding: 5px 8px; } td, thead th { width: 4.3em; } tbody th { font-size: .9375rem; padding-right: 8px; } thead button { font-size: .9375rem; } }
-  @media (min-width: 1024px) { .desk { grid-template-columns: 5fr 7fr; } .intro { grid-template-columns: 5fr 7fr; align-items: end; } }
-  :global(html:not(.js)) .foot { display: none; }
+  .slip-paper {
+    overflow-x: clip;
+    padding: clamp(20px, 2.6vw, 36px);
+    background: linear-gradient(100deg, rgb(255 255 255 / 0.5), transparent 40%), #f3ecd9;
+    color: #2a2f45;
+    border-radius: 2px;
+    box-shadow:
+      0 1px 2px rgb(8 16 42 / 0.3),
+      0 26px 50px -24px rgb(8 16 42 / 0.55);
+  }
+  .slip-paper :focus-visible {
+    outline-color: #16264f;
+  }
+  .head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 4px 20px;
+    padding-bottom: 12px;
+    border-bottom: 1.5px solid #2a2f45;
+  }
+  .form {
+    font: 400 1.5rem/1.2 var(--display);
+  }
+  .stamps {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    border-bottom: 1px solid #b9ae92;
+  }
+  .stamps li + li {
+    border-left: 1px solid #b9ae92;
+  }
+  .stamps button {
+    display: grid;
+    grid-template-rows: auto 1fr;
+    justify-items: center;
+    gap: 6px;
+    width: 100%;
+    height: 124px;
+    padding: 10px 2px;
+    border: 0;
+    background: none;
+  }
+  .stamps button[aria-pressed='true'] {
+    background: rgb(35 70 168 / 0.09);
+  }
+  .desk-name {
+    font-size: 0.9375rem;
+    font-weight: 600;
+  }
+  .stamp {
+    align-self: center;
+    display: grid;
+    place-items: center;
+    min-width: 78px;
+    padding: 7px 6px;
+    border: 2.5px solid;
+    border-radius: 5px;
+    color: #27479a;
+    font: 400 0.9375rem/1 var(--sign);
+    rotate: -9deg;
+    opacity: 0;
+  }
+  li:nth-child(even) .stamp {
+    rotate: 6deg;
+  }
+  li:nth-child(3) .stamp {
+    rotate: -4deg;
+  }
+  li.hit .stamp {
+    opacity: 0.9;
+  }
+  :global(html:not(.calm)) li.hit .stamp {
+    animation: thump 260ms cubic-bezier(0.3, 1.6, 0.5, 1);
+  }
+  li.bad .stamp {
+    color: #a93226;
+  }
+  @keyframes thump {
+    from {
+      opacity: 0;
+      scale: 1.9;
+    }
+  }
+  .about-desk {
+    min-height: 216px;
+    padding-top: 16px;
+  }
+  .about-desk p {
+    font-weight: 600;
+  }
+  pre {
+    margin-top: 10px;
+    padding: 14px 16px;
+    background: #e6dcc3;
+    color: #2a2f45;
+    font: 0.875rem/1.5 var(--mono);
+    overflow-x: auto;
+  }
+  .onward {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 20px;
+    margin-top: 12px;
+  }
+  .onward p {
+    font-weight: 700;
+  }
+  @media (max-width: 599px) {
+    .stamps {
+      grid-template-columns: 1fr;
+    }
+    .stamps li + li {
+      border-left: 0;
+      border-top: 1px solid #b9ae92;
+    }
+    .stamps button {
+      grid-template: none;
+      grid-template-columns: 1fr auto;
+      align-items: center;
+      justify-items: start;
+      height: 52px;
+      padding: 4px 6px;
+    }
+    .stamp {
+      padding: 5px 8px;
+    }
+    td,
+    thead th {
+      width: 4.3em;
+    }
+    tbody th {
+      font-size: 0.9375rem;
+      padding-right: 8px;
+    }
+    thead button {
+      font-size: 0.9375rem;
+    }
+  }
+  @media (min-width: 1024px) {
+    .desk {
+      grid-template-columns: 5fr 7fr;
+    }
+    .intro {
+      grid-template-columns: 5fr 7fr;
+      align-items: end;
+    }
+  }
+  :global(html:not(.js)) .onward {
+    display: none;
+  }
 </style>
-<script>import '../scripts/demos/clinic';</script>
+<script>
+  import '../scripts/demos/clinic';
+</script>

@@ -3,21 +3,71 @@ import Base from '../layouts/Base.astro';
 import Header from '../components/Header.astro';
 import { url } from '../lib/url';
 ---
+
 <Base title="Page not found, Sitesh Madkaikar" noindex>
   <Header home={false} />
   <main id="main" tabindex="-1">
-    <svg viewBox="0 0 320 240" aria-hidden="true"><path d="M154 44h12v196h-12z" fill="#16264f" /><ellipse cx="160" cy="238" rx="54" ry="7" fill="#16264f" opacity=".3" /><g class="arm"><path d="M60 56h180l26 24-26 24H60z" fill="#2346a8" /><text x="150" y="91" text-anchor="middle" fill="#fff" font-family="Shrikhand" font-size="31">home?</text></g><g class="arm b"><path d="M250 124H92l-24 23 24 23h158z" fill="#1f7a6e" /><text x="172" y="157" text-anchor="middle" fill="#fff" font-family="Shrikhand" font-size="28">not here</text></g></svg>
+    <svg viewBox="0 0 320 240" aria-hidden="true">
+      <path d="M154 44h12v196h-12z" fill="#16264f" />
+      <ellipse cx="160" cy="238" rx="54" ry="7" fill="#16264f" opacity=".3" />
+      <g class="arm">
+        <path d="M60 56h180l26 24-26 24H60z" fill="#2346a8" />
+        <text x="150" y="91" text-anchor="middle" fill="#fff" font-family="Shrikhand" font-size="31">
+          home?
+        </text>
+      </g>
+      <g class="arm b">
+        <path d="M250 124H92l-24 23 24 23h158z" fill="#1f7a6e" />
+        <text x="172" y="157" text-anchor="middle" fill="#fff" font-family="Shrikhand" font-size="28">
+          not here
+        </text>
+      </g>
+    </svg>
     <h1>Page not found</h1>
     <p class="lead">You asked the DNS signpost for directions. This is on you.</p>
-    <a class="btn main" href={url()}>Back to the street</a>
+    <a class="btn main" href={url()}>
+      Back to the street
+    </a>
   </main>
 </Base>
-<script>import '../scripts/shell';</script>
+<script>
+  import '../scripts/shell';
+</script>
 <style>
-  main { display: grid; place-content: center; justify-items: center; gap: 20px; min-height: calc(100svh - var(--bar)); padding: 60px var(--gut) 40px; background: linear-gradient(var(--s1), var(--s2) 85%, var(--s3)); color: var(--skyink); text-align: center; }
-  svg { width: min(360px, 80vw); overflow: visible; }
-  h1 { font-size: clamp(2.25rem, 5vw, 3.75rem); line-height: 1.1; }
-  .arm { transform-origin: 160px 80px; }
-  :global(html:not(.calm)) .arm { animation: spin 4.5s ease-in-out infinite alternate; } :global(html:not(.calm)) .b { animation-delay: -2s; }
-  @keyframes spin { from { transform: scaleX(1) rotate(-3deg); } to { transform: scaleX(.62) rotate(3deg); } }
+  main {
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    gap: 20px;
+    min-height: calc(100svh - var(--bar));
+    padding: 60px var(--gut) 40px;
+    background: linear-gradient(var(--s1), var(--s2) 85%, var(--s3));
+    color: var(--skyink);
+    text-align: center;
+  }
+  svg {
+    width: min(360px, 80vw);
+    overflow: visible;
+  }
+  h1 {
+    font-size: clamp(2.25rem, 5vw, 3.75rem);
+    line-height: 1.1;
+  }
+  .arm {
+    transform-origin: 160px 80px;
+  }
+  :global(html:not(.calm)) .arm {
+    animation: spin 4.5s ease-in-out infinite alternate;
+  }
+  :global(html:not(.calm)) .b {
+    animation-delay: -2s;
+  }
+  @keyframes spin {
+    from {
+      transform: scaleX(1) rotate(-3deg);
+    }
+    to {
+      transform: scaleX(0.62) rotate(3deg);
+    }
+  }
 </style>

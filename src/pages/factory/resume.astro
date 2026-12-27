@@ -1,23 +1,101 @@
 ---
 import Base from '../../worlds/factory/layouts/Base.astro';
 import Header from '../../worlds/factory/components/Header.astro';
-import { digipet, education, experience, person, projects, sinkhole, skills, sun } from '../../worlds/factory/data/site';
+import {
+  digipet,
+  education,
+  experience,
+  person,
+  projects,
+  sinkhole,
+  skills,
+  sun,
+} from '../../worlds/factory/data/site';
 ---
-<Base title="Resume, Sitesh Madkaikar" description="One-page resume of Sitesh Madkaikar, full-stack developer in Goa, India.">
+
+<Base
+  title="Resume, Sitesh Madkaikar"
+  description="One-page resume of Sitesh Madkaikar, full-stack developer in Goa, India."
+>
   <Header home={false} />
   <main id="main" tabindex="-1">
-    <div class="tools"><p class="muted">One page, prints cleanly.</p><button class="btn zing" type="button" id="print">Print or save as PDF</button></div>
+    <div class="tools">
+      <p class="muted">One page, prints cleanly.</p>
+      <button class="btn zing" type="button" id="print">
+        Print or save as PDF
+      </button>
+    </div>
     <article>
-      <header><h1>{person.name}</h1><p><strong>{person.role}</strong>, {person.place}. {person.status}.</p><p><a href={`mailto:${person.email}`}>{person.email}</a> <span aria-hidden="true">|</span> <a href={person.github}>github.com/siteshnaik</a> <span aria-hidden="true">|</span> <a href="https://siteshnaik.github.io/sitesh-dev/">siteshnaik.github.io/sitesh-dev</a></p></header>
-      <section><h2>Experience</h2><h3>{experience.title}, {experience.org}</h3><p>{experience.text}</p></section>
-      <section><h2>Projects</h2>
-        <h3>{digipet.name} <span>{digipet.tech.join(', ')}</span></h3><p>{digipet.line} Final-year project: a Laravel and SQLite app with an indexed relational schema, separate access for owners, clinics and admins, and a rule-based symptom checker in Python.</p>
-        <h3>{sinkhole.name} <span>{sinkhole.tech.join(', ')}</span></h3><p>College project: set up Pi-hole, the open-source DNS ad blocker, on a Raspberry Pi running Linux to filter a whole network.</p>
-        {projects.map((p) => <><h3>{p.name} <span>{p.tech.join(', ')}</span></h3><p>{p.line} <a href={p.live}>{p.live.replace('https://', '')}</a></p></>)}
-        <h3>{sun.name} <span>{sun.tech.join(', ')}</span></h3><p>A browser civilisation that treats your cursor as its sun. <a href={sun.live}>{sun.live.replace('https://', '')}</a></p>
+      <header>
+        <h1>{person.name}</h1>
+        <p>
+          <strong>{person.role}</strong>, {person.place}. {person.status}.
+        </p>
+        <p>
+          <a href={`mailto:${person.email}`}>{person.email}</a> <span aria-hidden="true">|</span>{' '}
+          <a href={person.github}>github.com/siteshnaik</a> <span aria-hidden="true">|</span>{' '}
+          <a href="https://siteshnaik.github.io/sitesh-dev/">siteshnaik.github.io/sitesh-dev</a>
+        </p>
+      </header>
+      <section>
+        <h2>Experience</h2>
+        <h3>
+          {experience.title}, {experience.org}
+        </h3>
+        <p>{experience.text}</p>
       </section>
-      <section><h2>Skills</h2><dl>{skills.map((g) => <div><dt>{g.group}</dt><dd>{g.items.join(', ')}</dd></div>)}</dl></section>
-      <section><h2>Education</h2><h3>{education.title}, {education.org}</h3><p>{education.text}</p></section>
+      <section>
+        <h2>Projects</h2>
+        <h3>
+          {digipet.name} <span>{digipet.tech.join(', ')}</span>
+        </h3>
+        <p>
+          {digipet.line} Final-year project: a Laravel and SQLite app with an indexed relational schema, separate access
+          for owners, clinics and admins, and a rule-based symptom checker in Python.
+        </p>
+        <h3>
+          {sinkhole.name} <span>{sinkhole.tech.join(', ')}</span>
+        </h3>
+        <p>
+          College project: set up Pi-hole, the open-source DNS ad blocker, on a Raspberry Pi running Linux to filter a
+          whole network.
+        </p>
+        {projects.map((p) => (
+          <>
+            <h3>
+              {p.name} <span>{p.tech.join(', ')}</span>
+            </h3>
+            <p>
+              {p.line} <a href={p.live}>{p.live.replace('https://', '')}</a>
+            </p>
+          </>
+        ))}
+        <h3>
+          {sun.name} <span>{sun.tech.join(', ')}</span>
+        </h3>
+        <p>
+          A browser civilisation that treats your cursor as its sun.{' '}
+          <a href={sun.live}>{sun.live.replace('https://', '')}</a>
+        </p>
+      </section>
+      <section>
+        <h2>Skills</h2>
+        <dl>
+          {skills.map((g) => (
+            <div>
+              <dt>{g.group}</dt>
+              <dd>{g.items.join(', ')}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+      <section>
+        <h2>Education</h2>
+        <h3>
+          {education.title}, {education.org}
+        </h3>
+        <p>{education.text}</p>
+      </section>
     </article>
   </main>
 </Base>
@@ -26,18 +104,102 @@ import { digipet, education, experience, person, projects, sinkhole, skills, sun
   document.getElementById('print')!.onclick = () => print();
 </script>
 <style>
-  main { padding: 32px var(--gut) 80px; }
-  .tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; max-width: 860px; margin: 0 auto 28px; } .btn { --sh: var(--lift); }
-  article { max-width: 860px; margin: auto; }
-  h1 { font-size: var(--h2); line-height: 1; margin-bottom: 12px; }
-  h2 { font-size: 1.5rem; margin: 32px 0 12px; padding-top: 14px; border-top: 3px solid var(--edge); }
-  h3 { font: 650 1.0625rem/1.4 var(--body); letter-spacing: 0; margin-top: 14px; } h3 span { font-weight: 450; color: var(--muted); }
-  p { max-width: none; overflow-wrap: anywhere; } dl div { display: grid; grid-template-columns: 130px 1fr; padding: 3px 0; } dt { font-weight: 650; }
+  main {
+    padding: 32px var(--gut) 80px;
+  }
+  .tools {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    max-width: 860px;
+    margin: 0 auto 28px;
+  }
+  .btn {
+    --sh: var(--lift);
+  }
+  article {
+    max-width: 860px;
+    margin: auto;
+  }
+  h1 {
+    font-size: var(--h2);
+    line-height: 1;
+    margin-bottom: 12px;
+  }
+  h2 {
+    font-size: 1.5rem;
+    margin: 32px 0 12px;
+    padding-top: 14px;
+    border-top: 3px solid var(--edge);
+  }
+  h3 {
+    font: 650 1.0625rem/1.4 var(--body);
+    letter-spacing: 0;
+    margin-top: 14px;
+  }
+  h3 span {
+    font-weight: 450;
+    color: var(--muted);
+  }
+  p {
+    max-width: none;
+    overflow-wrap: anywhere;
+  }
+  dl div {
+    display: grid;
+    grid-template-columns: 130px 1fr;
+    padding: 3px 0;
+  }
+  dt {
+    font-weight: 650;
+  }
   @media print {
-    @page { margin: 13mm 15mm; }
-    :global(html) { color-scheme: light !important; } :global(body) { background: #fff; color: #000; font-size: 10pt; line-height: 1.36; }
-    :global(.top), .tools, :global(.skip), :global(dialog) { display: none !important; }
-    main { padding: 0; } h1 { font-size: 23pt; margin-bottom: 4pt; } h2 { font-size: 12.5pt; margin: 9pt 0 3pt; padding-top: 6pt; border-top: 1pt solid #000; } h3 { font-size: 10.5pt; margin-top: 5pt; } h3 span { color: #333; }
-    dl div { grid-template-columns: 95pt 1fr; padding: 1pt 0; } section { break-inside: avoid; }
+    @page {
+      margin: 13mm 15mm;
+    }
+    :global(html) {
+      color-scheme: light !important;
+    }
+    :global(body) {
+      background: #fff;
+      color: #000;
+      font-size: 10pt;
+      line-height: 1.36;
+    }
+    :global(.top),
+    .tools,
+    :global(.skip),
+    :global(dialog) {
+      display: none !important;
+    }
+    main {
+      padding: 0;
+    }
+    h1 {
+      font-size: 23pt;
+      margin-bottom: 4pt;
+    }
+    h2 {
+      font-size: 12.5pt;
+      margin: 9pt 0 3pt;
+      padding-top: 6pt;
+      border-top: 1pt solid #000;
+    }
+    h3 {
+      font-size: 10.5pt;
+      margin-top: 5pt;
+    }
+    h3 span {
+      color: #333;
+    }
+    dl div {
+      grid-template-columns: 95pt 1fr;
+      padding: 1pt 0;
+    }
+    section {
+      break-inside: avoid;
+    }
   }
 </style>

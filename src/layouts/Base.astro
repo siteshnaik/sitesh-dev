@@ -6,19 +6,29 @@ import text from '@fontsource-variable/hanken-grotesk/files/hanken-grotesk-latin
 import { person, description as fallback } from '../data/site';
 import { url } from '../lib/url';
 
-interface Props { title: string; description?: string; noindex?: boolean }
+interface Props {
+  title: string;
+  description?: string;
+  noindex?: boolean;
+}
 const { title, description = fallback, noindex = false } = Astro.props;
 const abs = (path: string) => new URL(path, Astro.site).href;
 const canonical = abs(Astro.url.pathname);
 const share = abs(url('share.png'));
 const ld = {
-  '@context': 'https://schema.org', '@type': 'Person', name: person.name, jobTitle: person.role,
-  url: abs(url()), email: `mailto:${person.email}`, sameAs: [person.github],
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: person.name,
+  jobTitle: person.role,
+  url: abs(url()),
+  email: `mailto:${person.email}`,
+  sameAs: [person.github],
   address: { '@type': 'PostalAddress', addressRegion: 'Goa', addressCountry: 'IN' },
   alumniOf: { '@type': 'CollegeOrUniversity', name: 'Goa College of Engineering' },
   knowsAbout: ['Laravel', 'PHP', 'MySQL', 'SQLite', 'Linux', 'Raspberry Pi', 'DNS', 'WebGL'],
 };
 ---
+
 <!doctype html>
 <html lang="en" data-sky="day" data-rain="0">
   <head>
@@ -35,7 +45,10 @@ const ld = {
     <meta property="og:image" content={share} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="A small 3D street by the sea in Goa, with a shop for every skill, under the name Sitesh Madkaikar" />
+    <meta
+      property="og:image:alt"
+      content="A small 3D street by the sea in Goa, with a shop for every skill, under the name Sitesh Madkaikar"
+    />
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" href={url('favicon.svg')} type="image/svg+xml" />
     <link rel="sitemap" href={url('sitemap-index.xml')} />
@@ -45,30 +58,60 @@ const ld = {
     <script is:inline>
       // Before first paint, so saved settings never flash
       (function () {
-        var r = document.documentElement, sky, wet, calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+        var r = document.documentElement,
+          sky,
+          wet,
+          calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
         r.classList.add('js');
         try {
-          var t = localStorage.getItem('sm-theme'), c = localStorage.getItem('sm-calm'); sky = localStorage.getItem('sm-sky'); wet = localStorage.getItem('sm-rain');
+          var t = localStorage.getItem('sm-theme'),
+            c = localStorage.getItem('sm-calm');
+          sky = localStorage.getItem('sm-sky');
+          wet = localStorage.getItem('sm-rain');
           if (t === 'light' || t === 'dark') r.dataset.theme = t;
           if (c === '1') calm = true;
           if (c === '0') calm = false;
         } catch (e) {}
         // The sky follows the clock in Goa, and rain follows the monsoon months (June to September)
-        var d = new Date(Date.now() + 198e5), h = d.getUTCHours() + d.getUTCMinutes() / 60, m = d.getUTCMonth();
+        var d = new Date(Date.now() + 198e5),
+          h = d.getUTCHours() + d.getUTCMinutes() / 60,
+          m = d.getUTCMonth();
         if (sky > 0) h = +sky; // an hour picked on the slider
-        r.dataset.sky = /^(dawn|day|sunset|night)$/.test(sky) ? sky : h < 5.5 ? 'night' : h < 7.5 ? 'dawn' : h < 16.75 ? 'day' : h < 19 ? 'sunset' : 'night';
+        r.dataset.sky = /^(dawn|day|sunset|night)$/.test(sky)
+          ? sky
+          : h < 5.5
+            ? 'night'
+            : h < 7.5
+              ? 'dawn'
+              : h < 16.75
+                ? 'day'
+                : h < 19
+                  ? 'sunset'
+                  : 'night';
         r.dataset.rain = wet === '1' || wet === '0' ? wet : m > 4 && m < 9 ? '1' : '0';
         if (calm) r.classList.add('calm');
         // The shutter plays on a first visit and on a refresh, not between pages. #enter means "arriving from an old version"
-        var from = /^#enter=([a-z]+)(?::([\d.]+))?$/.exec(location.hash), nav = performance.getEntriesByType('navigation')[0], fresh = !nav || nav.type === 'reload' || nav.type === 'navigate' && document.referrer.indexOf(location.origin + '/') !== 0;
-        if (from) { r.dataset.place = from[1]; r.dataset.at = from[2] || '0'; try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} }
-        else if (!fresh) r.classList.add('opened');
+        var from = /^#enter=([a-z]+)(?::([\d.]+))?$/.exec(location.hash),
+          nav = performance.getEntriesByType('navigation')[0],
+          fresh =
+            !nav ||
+            nav.type === 'reload' ||
+            (nav.type === 'navigate' && document.referrer.indexOf(location.origin + '/') !== 0);
+        if (from) {
+          r.dataset.place = from[1];
+          r.dataset.at = from[2] || '0';
+          try {
+            history.replaceState(null, '', location.pathname + location.search);
+          } catch (e) {}
+        } else if (!fresh) r.classList.add('opened');
       })();
     </script>
     <script is:inline type="application/ld+json" set:html={JSON.stringify(ld)} />
   </head>
   <body>
-    <a class="skip" href="#main">Skip to content</a>
+    <a class="skip" href="#main">
+      Skip to content
+    </a>
     <slot />
   </body>
 </html>

@@ -1,25 +1,93 @@
 ---
 import { about, education, experience } from '../data/site';
 ---
+
 <section class="band path" id="experience" aria-labelledby="path-t">
   <h2 id="path-t">Where I learned it</h2>
-  <p class="self" id="about">{about}</p>
+  <p class="self" id="about">
+    {about}
+  </p>
   <div class="plaques">
-    <article class="plaque"><div><p class="kind">Internship</p><h3>{experience.title}</h3><p class="org">{experience.org}</p><p>{experience.text}</p><ul class="tags muted" aria-label="Used">{experience.tech.map((t) => <li>{t}</li>)}</ul></div></article>
-    <article class="plaque"><div><p class="kind">Degree</p><h3>{education.title}</h3><p class="org">{education.org}</p><p>{education.text}</p></div></article>
+    <article class="plaque">
+      <div>
+        <p class="kind">Internship</p>
+        <h3>{experience.title}</h3>
+        <p class="org">{experience.org}</p>
+        <p>{experience.text}</p>
+        <ul class="tags muted" aria-label="Used">
+          {experience.tech.map((t) => (
+            <li>{t}</li>
+          ))}
+        </ul>
+      </div>
+    </article>
+    <article class="plaque">
+      <div>
+        <p class="kind">Degree</p>
+        <h3>{education.title}</h3>
+        <p class="org">{education.org}</p>
+        <p>{education.text}</p>
+      </div>
+    </article>
   </div>
 </section>
 
 <style>
-  .path { display: grid; gap: clamp(20px, 3vw, 32px) clamp(32px, 6vw, 96px); }
-  .self { font-size: clamp(1.1875rem, 1.05rem + .7vw, 1.5rem); line-height: 1.5; max-width: 40em; }
-  @media (min-width: 900px) { .path { grid-template-columns: 5fr 7fr; } .plaques { grid-column: 1 / -1; } }
+  .path {
+    display: grid;
+    gap: clamp(20px, 3vw, 32px) clamp(32px, 6vw, 96px);
+  }
+  .self {
+    font-size: clamp(1.1875rem, 1.05rem + 0.7vw, 1.5rem);
+    line-height: 1.5;
+    max-width: 40em;
+  }
+  @media (min-width: 900px) {
+    .path {
+      grid-template-columns: 5fr 7fr;
+    }
+    .plaques {
+      grid-column: 1 / -1;
+    }
+  }
   /* Name plaques framed in tile, the way houses here wear them */
-  .plaques { display: grid; gap: clamp(20px, 3vw, 40px); margin-top: clamp(12px, 2vw, 32px); }
-  .plaque { --z: clamp(24px, 2.6vw, 40px); padding: var(--z); border-radius: 6px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath fill='%23fbfdff' d='M0 0h40v40H0z'/%3E%3Cg fill='%232346a8'%3E%3Cpath d='M20 3c5 6 5 11 0 17-5-6-5-11 0-17zM20 37c5-6 5-11 0-17-5 6-5 11 0 17zM3 20c6-5 11-5 17 0-6 5-11 5-17 0zM37 20c-6-5-11-5-17 0 6 5 11 5 17 0z'/%3E%3Cpath d='M0 0h7a7 7 0 0 1-7 7zM40 0v7a7 7 0 0 1-7-7zM0 40v-7a7 7 0 0 1 7 7zM40 40h-7a7 7 0 0 1 7-7z'/%3E%3C/g%3E%3Ccircle cx='20' cy='20' r='3.5' fill='%231f7a6e'/%3E%3Cpath fill='none' stroke='%23c3d3e6' d='M0 0h40v40H0z'/%3E%3C/svg%3E") 0 0 / var(--z) var(--z) round; }
-  .plaque > div { height: 100%; padding: clamp(22px, 3vw, 44px); background: var(--page); }
-  .plaque h3 { font: 400 clamp(1.5rem, 1.3rem + .9vw, 2.125rem)/1.15 var(--display); letter-spacing: 0; color: var(--blue); }
-  .kind { margin-bottom: 8px; font-weight: 700; color: var(--accent); }
-  .org { margin: 10px 0 14px; font-weight: 700; } .plaque .tags { margin-top: 16px; }
-  @media (min-width: 900px) { .plaques { grid-template-columns: 7fr 5fr; } }
+  .plaques {
+    display: grid;
+    gap: clamp(20px, 3vw, 40px);
+    margin-top: clamp(12px, 2vw, 32px);
+  }
+  .plaque {
+    --z: clamp(24px, 2.6vw, 40px);
+    padding: var(--z);
+    border-radius: 6px;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath fill='%23fbfdff' d='M0 0h40v40H0z'/%3E%3Cg fill='%232346a8'%3E%3Cpath d='M20 3c5 6 5 11 0 17-5-6-5-11 0-17zM20 37c5-6 5-11 0-17-5 6-5 11 0 17zM3 20c6-5 11-5 17 0-6 5-11 5-17 0zM37 20c-6-5-11-5-17 0 6 5 11 5 17 0z'/%3E%3Cpath d='M0 0h7a7 7 0 0 1-7 7zM40 0v7a7 7 0 0 1-7-7zM0 40v-7a7 7 0 0 1 7 7zM40 40h-7a7 7 0 0 1 7-7z'/%3E%3C/g%3E%3Ccircle cx='20' cy='20' r='3.5' fill='%231f7a6e'/%3E%3Cpath fill='none' stroke='%23c3d3e6' d='M0 0h40v40H0z'/%3E%3C/svg%3E")
+      0 0 / var(--z) var(--z) round;
+  }
+  .plaque > div {
+    height: 100%;
+    padding: clamp(22px, 3vw, 44px);
+    background: var(--page);
+  }
+  .plaque h3 {
+    font: 400 clamp(1.5rem, 1.3rem + 0.9vw, 2.125rem)/1.15 var(--display);
+    letter-spacing: 0;
+    color: var(--blue);
+  }
+  .kind {
+    margin-bottom: 8px;
+    font-weight: 700;
+    color: var(--accent);
+  }
+  .org {
+    margin: 10px 0 14px;
+    font-weight: 700;
+  }
+  .plaque .tags {
+    margin-top: 16px;
+  }
+  @media (min-width: 900px) {
+    .plaques {
+      grid-template-columns: 7fr 5fr;
+    }
+  }
 </style>

@@ -1,0 +1,184 @@
+<a class="skip" href="#main">Skip to content</a>
+
+<header>
+  <div class="bar">
+    <a class="logo" href="#main" aria-label="Sitesh Madkaikar, back to top">SM<span>*</span></a>
+    <nav aria-label="Sections">
+      <a href="#about">About</a><a href="#stack">Stack</a><a href="#work">Work</a><a href="#experience">Experience</a><a href="#contact">Contact</a>
+    </nav>
+    <button class="tool" id="b-pal" aria-label="Change the colour palette" title="Change colours">
+      <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="7" cy="7" r="6" fill="var(--hot)"/><circle cx="13" cy="8" r="6" fill="var(--pop)"/><circle cx="10" cy="13" r="6" fill="var(--zing)"/></svg>
+    </button>
+    <button class="tool" id="b-theme" aria-label="Switch between light and dark" title="Light or dark">
+      <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 2a8 8 0 0 1 0 16z" fill="currentColor"/></svg>
+    </button>
+    <button class="tool" id="b-sound" aria-pressed="false">Sound off</button>
+    <button class="tool found" id="found" aria-label="Secrets found"><span>L<span class="wide">e</span>v<span class="wide">el</span> <span id="cnt">1</span></span></button>
+    <button class="tool" id="b-term" title="Ctrl + K">Terminal</button>
+  </div>
+  <div class="prog" aria-hidden="true"></div>
+</header>
+
+<main id="main" tabindex="-1">
+
+  <section class="hero hot" id="hero">
+    <div class="meta">
+      <span class="live">Available for work</span>
+      <span><a href="https://www.google.com/maps?q=15.2993,74.1240&amp;z=9" target="_blank" rel="noopener noreferrer">Goa, India</a> <span id="clock"></span></span>
+    </div>
+    <h1><span class="sr">Sitesh Madkaikar</span><span class="ln" aria-hidden="true">Sitesh</span><span class="ln" aria-hidden="true">Madkaikar</span></h1>
+    <p class="po">madkaikarsitesh@gmail.com | github.com/siteshnaik | Goa, India</p>
+    <div class="pitch">
+      <p>Full-stack developer building reliable backends, clean databases &amp; self-hosted infrastructure.</p>
+      <div class="row">
+        <a class="btn dark" href="#work">See my work</a>
+        <a class="btn" href="mailto:madkaikarsitesh@gmail.com">Get in touch</a>
+        <button class="btn shake" id="shake">Shake it</button>
+      </div>
+    </div>
+    <ul class="balls" id="balls" aria-label="Tools I use">
+      <li>Laravel</li><li>PHP</li><li>MySQL</li><li>Docker</li><li>Linux</li><li>SQLite</li><li>JavaScript</li><li>C++</li><li>DNS</li><li>Git</li><li>Pi</li>
+    </ul>
+  </section>
+
+  <div class="tape" aria-hidden="true" data-t="Available for work|Reliable backends|Goa, India|Clean databases|Self-hosted everything|Grab a sticker and throw it"></div>
+
+  <section class="band" id="about">
+    <div class="in">
+      <h2 class="sr">About</h2>
+      <p class="big up">I engineer <mark>monolithic backends</mark> built for raw execution speed, clean relational databases, and <mark>modern UI</mark> implementation.</p>
+      <div class="split">
+        <p>My core expertise lies within the Laravel/PHP ecosystem, alongside low-level hardware setups like Raspberry Pi network administration. I write code that doesn't just work. It scales cleanly.</p>
+        <dl>
+          <div><dt>Based in</dt><dd>Goa, India</dd></div>
+          <div><dt>Degree</dt><dd>B.E. Information Technology</dd></div>
+          <div><dt>Status</dt><dd>Available for work</dd></div>
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <section class="band pop" id="stack">
+    <div class="in">
+      <h2 class="up">What I build with</h2>
+      <ul class="stack">
+        <li class="r"><h3>Backend &amp; core</h3><div class="chips" data-c="PHP|Laravel|C/C++"></div></li>
+        <li class="r"><h3>Data &amp; storage</h3><div class="chips" data-c="MySQL|SQLite|Relational design"></div></li>
+        <li class="r"><h3>Frontend</h3><div class="chips" data-c="JavaScript|HTML5 / CSS3|Bootstrap|Blade"></div></li>
+        <li class="r"><h3>Infrastructure &amp; ops</h3><div class="chips" data-c="Linux CLI|Docker|Raspberry Pi|Git|DNS"></div></li>
+      </ul>
+      <noscript><p>PHP, Laravel, C/C++, MySQL, SQLite, relational design, JavaScript, HTML5/CSS3, Bootstrap, Blade, Linux CLI, Docker, Raspberry Pi, Git, DNS</p></noscript>
+      <div class="toy slot up">
+        <h3>Can't pick a stack? Spin one.</h3>
+        <button class="btn" id="spin">Spin</button>
+        <div class="reels" id="reels" aria-hidden="true"><div class="reel"><div><div>Laravel</div></div></div><div class="reel"><div><div>MySQL</div></div></div><div class="reel"><div><div>Docker</div></div></div></div>
+        <p id="s-msg" aria-live="polite">Match three for the jackpot.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="work">
+    <h2 class="sr">Selected work</h2>
+    <article class="band">
+      <div class="in work">
+        <div>
+          <h3 class="up">DigiPet</h3>
+          <p class="tech">Laravel, SQLite, Python, role-based access</p>
+          <p class="lede">My final-year project. It connects pet owners with nearby vets.</p>
+          <ul class="pts">
+            <li>A rule-based symptom checker in Python that suggests what might be wrong with a pet</li>
+            <li>Separate access for owners, clinics and admins</li>
+            <li>Finds vets near the pet owner</li>
+            <li>An indexed relational schema in SQLite</li>
+          </ul>
+        </div>
+        <div class="toy up">
+          <h4>Try the roles: who can do what?</h4>
+          <div class="roles" id="roles" role="group" aria-label="Role">
+            <button aria-pressed="true">Owner</button><button aria-pressed="false">Clinic</button><button aria-pressed="false">Admin</button>
+          </div>
+          <div id="perms" aria-live="polite"></div>
+          <small>A simplified illustration of role-based access, not DigiPet's actual rule set.</small>
+        </div>
+      </div>
+    </article>
+
+    <article class="band zing">
+      <div class="in work">
+        <div>
+          <h3 class="up">Pi sinkhole</h3>
+          <p class="tech">Pi-hole, Raspberry Pi, Linux, DNS</p>
+          <p class="lede">A college project. I set up Pi-hole, the open-source ad blocker, on a Raspberry Pi running Linux.</p>
+          <ul class="pts">
+            <li>Answers DNS for the whole network</li>
+            <li>Lookups for ads and trackers go nowhere</li>
+          </ul>
+        </div>
+        <div class="toy up">
+          <h4>Be the sinkhole</h4>
+          <div class="hud"><span id="g-score">Score 0</span><span id="g-combo">Combo x1</span><span id="g-time">20s</span></div>
+          <div class="board" id="board">
+            <div class="cover" id="cover">
+              <p id="g-msg" aria-live="polite">Tap the bright trackers before they reach the network. Let the normal traffic through.</p>
+              <button class="btn" id="g-start">Start filtering</button>
+            </div>
+          </div>
+          <small>A Raspberry Pi can do this all day without getting tired. You get 20 seconds.</small>
+        </div>
+      </div>
+    </article>
+  </section>
+
+  <section class="band" id="experience">
+    <div class="in cv">
+      <div>
+        <h2 class="up">Experience</h2>
+        <h3>Junior Developer Intern</h3>
+        <p class="org">Cruising Club India</p>
+        <p>Built full-stack features in a production environment: Laravel business logic, database schemas and refactored role-based authentication. My work went through code review, and I worked directly with senior engineers.</p>
+        <p class="tags">Laravel, MySQL, RBAC, Git, code review</p>
+      </div>
+      <div id="education">
+        <h2 class="up">Education</h2>
+        <h3>Bachelor of Engineering, IT</h3>
+        <p class="org">Goa College of Engineering, Ponda</p>
+        <p>A four-year degree covering data structures, algorithms, relational databases and networking.</p>
+        <p class="tags">Data structures, algorithms, RDBMS, networking</p>
+      </div>
+    </div>
+  </section>
+
+  <div class="tape b" aria-hidden="true" data-t="You made it this far|Might as well say hi|There is a button down there|Hold it"></div>
+
+  <section class="band hot" id="contact">
+    <div class="in">
+      <h2 class="up">Let's talk</h2>
+      <a class="mail" href="mailto:madkaikarsitesh@gmail.com">madkaikarsitesh@gmail.com</a>
+      <div><button class="btn hire" id="hire"><em></em><span>Hold to hire me</span></button></div>
+      <div class="row">
+        <button class="btn dark" id="copy">Copy email</button>
+        <a class="btn" href="https://github.com/siteshnaik" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <button class="btn" id="pdf">Save resume as PDF</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="in"><span>&copy; <span id="year">2026</span> Sitesh Madkaikar</span><span>No frameworks. No trackers. My Pi would have blocked them.</span><button class="link" id="b-calm">Pause animations</button><a href="#main">Back to top</a></div>
+</footer>
+
+<div class="toast" id="toast" role="status" popover="manual"></div>
+
+<dialog id="secrets" aria-labelledby="s-t">
+  <div class="dh"><span id="s-t">Your progress</span><button class="tool" data-close>Close</button></div>
+  <div class="lvl"><p id="l-t"></p><div><i></i></div></div>
+  <ul id="s-list"></ul>
+</dialog>
+
+<dialog id="term" aria-labelledby="t-t">
+  <div class="dh"><span id="t-t">guest@sitesh</span><button class="tool" data-close>Close</button></div>
+  <div id="log" role="log" tabindex="0" aria-label="Terminal output"></div>
+  <form id="t-form"><label for="t-in">$<span class="sr"> command</span></label><input id="t-in" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="type help"></form>
+  <div class="quick" id="quick"></div>
+</dialog>

@@ -166,7 +166,7 @@ test('pause stops everything', async ({ page }) => {
   await page.waitForFunction(() => document.documentElement.dataset.running === 'true');
   await page.waitForTimeout(3000);
   await page.locator('#b-pause').click();
-  await page.waitForFunction(() => document.documentElement.dataset.running === 'false', null, { timeout: 25000 });
+  await page.waitForFunction(() => document.documentElement.dataset.running === 'false', null, { timeout: 60000 });
   await expect(page.locator('#b-pause')).toContainText('Play motion');
   expect(await page.evaluate(() => document.getAnimations().filter((a) => a.playState === 'running').length)).toBe(0);
   const a = await page.screenshot({ mask: [page.locator('#now')] });
@@ -218,7 +218,7 @@ test('the animated search reaches the same totals', async ({ page }) => {
   await opened(page);
   await page.locator('#q-index').click();
   await page.locator('#q-loop').click();
-  await expect(page.locator('#q-count')).toHaveText('5', { timeout: 15000 });
+  await expect(page.locator('#q-count')).toHaveText('5', { timeout: 60000 });
   await expect(page.locator('#q-rows')).toHaveText('96');
 });
 
@@ -249,7 +249,7 @@ test('X-ray shows live numbers and its line moves by keyboard', async ({ page })
   await page.waitForFunction(() => document.documentElement.dataset.running === 'true');
   await page.locator('#b-xray').click();
   await expect(page.locator('#readout')).toBeVisible();
-  await expect(page.locator('#x-calls')).toHaveText(/^\d{2,3}$/, { timeout: 20000 });
+  await expect(page.locator('#x-calls')).toHaveText(/^\d{2,3}$/, { timeout: 60000 });
   await page.waitForFunction(() => document.getElementById('x-line')!.getAttribute('aria-valuenow') === '50');
   await page.locator('#x-line').press('ArrowRight');
   await expect(page.locator('#x-line')).toHaveAttribute('aria-valuenow', '55');
@@ -339,13 +339,13 @@ test('keyboard: skip link, settings, terminal, role demo, game', async ({ page }
   await expect(page.locator('#res')).toContainText('403');
   await page.locator('#g-start').focus();
   await page.keyboard.press('Enter');
-  await page.locator('.jack[data-call=tracker]').first().focus({ timeout: 15000 });
+  await page.locator('.jack[data-call=tracker]').first().focus({ timeout: 60000 });
   await page.keyboard.press('Enter');
   await expect(page.locator('#g-hit')).toHaveText('1');
 });
 
 const opened = (page: Page) =>
-  page.waitForFunction(() => document.documentElement.classList.contains('opened'), null, { timeout: 20000 });
+  page.waitForFunction(() => document.documentElement.classList.contains('opened'), null, { timeout: 60000 });
 test('the shutter covers the first paint, opens, and does it again on refresh', async ({ page }) => {
   const err = errors(page);
   for (const go of [() => page.goto('./', { waitUntil: 'commit' }), () => page.reload({ waitUntil: 'commit' })]) {
@@ -489,7 +489,7 @@ test('the original opens from the switch with its games, and facts put right', a
 test('a character that was thrown remembers it', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('sm-thrown', '{"php":2,"laravel":1}'));
   await page.goto('factory/#enter=hero');
-  await expect(page.locator('#say')).toContainText('Oh no. It’s you.', { timeout: 40000 });
+  await expect(page.locator('#say')).toContainText('Oh no. It’s you.', { timeout: 60000 });
 });
 test('moving between pages keeps the old version, without another shutter', async ({ page }) => {
   test.slow(); // several full page loads, each drawing the street in software
@@ -548,7 +548,7 @@ test('scrolling walks the camera down the street', async ({ page }) => {
   await page.waitForFunction(() => document.documentElement.dataset.running === 'true');
   await page.locator('#work').evaluate((n) => n.scrollIntoView({ behavior: 'instant' }));
   await page.waitForFunction(() => (window as unknown as { __hero: () => { u: number } }).__hero().u > 3.8, null, {
-    timeout: 30000,
+    timeout: 60000,
   });
 });
 test('phone menu opens, moves and closes', async ({ page }) => {

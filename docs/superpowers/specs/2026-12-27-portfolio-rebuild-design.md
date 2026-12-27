@@ -1,6 +1,40 @@
 # Portfolio rebuild: design
 
-Status: waiting for Sitesh's approval. Nothing is built yet.
+Status: reviewed by four agents; Sitesh asked for the build to start after that review.
+
+## Changes after the final review
+These override anything below that disagrees.
+
+**Stronger idea**
+- **The crew holds up the name.** The factory runs full width directly under SITESH MADKAIKAR, and workers push the letters up from below. The HTML name never moves. Replaces the 3D stage at the side.
+- **Your parcel.** One parcel starts in the hero, is stamped at DigiPet (role checked), scanned at the sinkhole (trackers removed) and opened at Contact to show the email and resume. Replaces the three unrelated chute props. It leaves the canvas edge and a separate CSS parcel lands; no 3D-to-HTML handoff.
+- **Clock out.** Pause makes the workers sit down and nap; play clocks them back in.
+- Attract mode moves the toy itself, labelled "Demo". No ghost cursor.
+- Sky, seasons and night shift are one system. Plasters and the return wave are one "workers remember you" system.
+- Five workers get full acting (Laravel, MySQL, Docker, Pi, DNS); the rest get a name tag, a line and a simple loop.
+
+**Technical fixes**
+- Pages source must switch to GitHub Actions **before** this branch is merged, or the live site breaks.
+- `site` and `base: '/sitesh-dev'`, one URL helper, and an absolute-path 404 that works at any depth. The 404 moves to phase 1.
+- Phase 1 keeps the features the current site already has (role demo, game, terminal, hold to hire).
+- Case studies stay on the homepage; no page morph.
+- One canvas moves between scenes and leaves a still behind. Workers are instanced; labels share one atlas. A 3D scene counts as one mover.
+- Self-hosted fonts. A pre-rendered still of the factory covers loading, no WebGL and no JavaScript.
+
+**Accessibility fixes**
+- Pause is always reachable, remembered, and stops CSS, JS, 3D, ticker, incidents, sound and demos.
+- Hold to hire also works with one click or Enter. "Email me" is always a plain link.
+- Text on palette colours uses a fixed ink in both themes. Dark accent text uses the palette's hot colour.
+- Menus use native `<dialog>`. Canvases are `aria-hidden`; every worker is reachable as an HTML button in Skills.
+- No camera shake or full-screen zoom. Rendering stops when hidden or off screen and slows after 60s idle.
+
+**Content fixes**
+- "Available for work" stays in hero, contact and resume. Resume is a header link.
+- Real canonical and share-image tags, sitemap, structured data.
+- The 404 leads with "Page not found", then the joke.
+- Cut "protecting an entire network", "malicious telemetry", "high-performance deployments" and "No frameworks".
+
+**Kept despite a suggestion to cut:** four palettes, sound, terminal games, chai meter, footer bug and secrets. Sitesh asked for more, not less. They come last and must not slow the site.
 
 ## Why
 Get Sitesh hired as a developer (assumed; not confirmed). The site must be memorable, always look alive, and still tell a recruiter what they need in 30 seconds.

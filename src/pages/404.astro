@@ -1,0 +1,22 @@
+---
+import Base from '../layouts/Base.astro';
+import Header from '../components/Header.astro';
+import { url } from '../lib/url';
+---
+<Base title="Page not found, Sitesh Madkaikar" noindex>
+  <Header home={false} />
+  <main id="main" tabindex="-1" class="on-colour">
+    <svg viewBox="0 0 320 220" aria-hidden="true"><ellipse cx="160" cy="176" rx="130" ry="34" fill="var(--zing)" stroke="#17130f" stroke-width="6" /><ellipse cx="160" cy="174" rx="98" ry="22" fill="#17130f" /><g class="fall"><rect x="112" y="50" width="96" height="88" rx="18" fill="#fff" stroke="#17130f" stroke-width="6" /><circle cx="143" cy="86" r="13" fill="#fff" stroke="#17130f" stroke-width="5" /><circle cx="177" cy="86" r="13" fill="#fff" stroke="#17130f" stroke-width="5" /><circle cx="145" cy="92" r="5" fill="#17130f" /><circle cx="179" cy="92" r="5" fill="#17130f" /><path d="M148 116q12-8 24 0" fill="none" stroke="#17130f" stroke-width="5" stroke-linecap="round" /></g></svg>
+    <h1>Page not found</h1>
+    <p class="lead">This address went down the sinkhole. Nobody is getting it back.</p>
+    <a class="btn main" href={url()}>Back to the homepage</a>
+  </main>
+</Base>
+<script>import '../scripts/shell';</script>
+<style>
+  main { display: grid; place-content: center; justify-items: center; gap: 20px; min-height: calc(100svh - var(--bar)); padding: 40px var(--gut); background: var(--hot); text-align: center; }
+  svg { width: min(360px, 80vw); overflow: visible; }
+  h1 { font-size: clamp(2.5rem, 8vw, 6rem); font-weight: 900; line-height: .9; }
+  :global(html:not(.calm)) .fall { animation: teeter 3.2s ease-in-out infinite; transform-origin: 160px 140px; }
+  @keyframes teeter { 0%, 100% { transform: rotate(-5deg); } 50% { transform: translateY(8px) rotate(6deg); } }
+</style>

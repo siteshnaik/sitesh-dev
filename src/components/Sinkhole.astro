@@ -1,0 +1,55 @@
+---
+import { sinkhole } from '../data/site';
+---
+<section class="band on-ink" id="sinkhole">
+  <div class="pair">
+    <div class="game stage rise">
+      <div class="hud" aria-hidden="true"><span id="g-score">Score 0</span><span id="g-combo">Combo x1</span><span id="g-time">20s</span></div>
+      <div class="board" id="board">
+        <div class="wire" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+        <div class="cover" id="cover">
+          <p id="g-msg" aria-live="polite">Tap the bright trackers before they reach the network. Let normal traffic through.</p>
+          <button class="btn zing" type="button" id="g-start">Start filtering</button>
+        </div>
+      </div>
+      <p class="keys">Keyboard: Tab to a packet, Enter to block it.</p>
+    </div>
+    <div class="txt">
+      <p class="note">Case study</p>
+      <h2 class="head">{sinkhole.name}</h2>
+      <p class="lead">{sinkhole.line}</p>
+      <p>{sinkhole.text}</p>
+      <ul class="tags" aria-label="Built with">{sinkhole.tech.map((t) => <li>{t}</li>)}</ul>
+      <p class="note">The game is a toy. My Pi does the real thing all day without getting tired.</p>
+    </div>
+  </div>
+</section>
+
+<style>
+  .pair { display: grid; gap: 40px; align-items: center; }
+  .txt { display: grid; gap: 16px; order: -1; } .note { color: #b9afa4; }
+  .game { border-color: #5d5249; background: #241f1a; padding: 16px; }
+  .hud { display: flex; justify-content: space-between; padding: 0 4px 12px; font-weight: 650; font-variant-numeric: tabular-nums; }
+  .board { position: relative; height: 330px; overflow: hidden; border-radius: 16px; background: var(--k); }
+  .board::after { content: ''; position: absolute; inset: 0 0 0 auto; width: 10px; background: var(--hot); }
+  .keys { padding: 12px 4px 0; font-size: .875rem; color: #b9afa4; }
+  .cover { position: absolute; inset: 0; z-index: 2; display: grid; place-content: center; justify-items: center; gap: 18px; padding: 20px; text-align: center; }
+  .cover p { max-width: 26em; padding: 6px 14px; background: var(--k); border-radius: 14px; }
+  .cover :global(b) { display: block; font: 900 3rem/1 var(--display); color: var(--zing); margin-bottom: 8px; }
+  .board :global(.pk) { position: absolute; left: 0; min-height: 46px; padding: 4px 14px; border: 0; border-radius: 12px; font: 700 .875rem/1 var(--mono); white-space: nowrap; touch-action: manipulation; }
+  .board :global(.bad) { background: var(--zing); color: var(--k); }
+  .board :global(.ok) { background: #453d36; color: #fff; }
+  .board :global(.gold) { background: #fff; color: var(--k); box-shadow: 0 0 0 4px var(--hot); }
+  /* Idle preview: packets run along the top and bottom lanes, clear of the message */
+  .wire i { position: absolute; left: 0; width: 34px; height: 22px; border-radius: 7px; background: #453d36; opacity: 0; }
+  .wire i:nth-child(1), .wire i:nth-child(3) { top: 22px; } .wire i:nth-child(2), .wire i:nth-child(4), .wire i:nth-child(5) { bottom: 22px; }
+  .wire i:nth-child(even) { background: var(--zing); }
+  :global(html:not(.calm)) .wire i { animation: pass 7s linear infinite; }
+  :global(html:not(.calm)) .wire i:nth-child(even) { animation-name: sink; }
+  .wire i:nth-child(2) { animation-delay: -1.4s !important; } .wire i:nth-child(3) { animation-delay: -3.5s !important; } .wire i:nth-child(4) { animation-delay: -4.9s !important; } .wire i:nth-child(5) { animation-delay: -3s !important; }
+  .cover[hidden] ~ .wire, .board:has(.cover[hidden]) .wire { display: none; }
+  @keyframes pass { from { transform: translateX(-40px); opacity: 1; } to { transform: translateX(900px); opacity: 1; } }
+  @keyframes sink { from { transform: translateX(-40px); opacity: 1; } 24% { transform: translateX(150px); opacity: 1; } 30%, to { transform: translate(176px, 70px) scale(.1) rotate(90deg); opacity: 0; } }
+  @media (min-width: 1024px) { .pair { grid-template-columns: 7fr 5fr; gap: 64px; } .txt { order: 0; } }
+  @media (min-width: 768px) and (max-width: 1023px) { .txt { grid-template-columns: 5fr 7fr; column-gap: 40px; } .txt > .note:first-child { grid-column: 1 / -1; margin-bottom: -12px; } .txt > :nth-child(n + 4) { grid-column: 2; } }
+</style>

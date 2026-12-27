@@ -1,0 +1,26 @@
+---
+import Base from '../layouts/Base.astro';
+import Header from '../components/Header.astro';
+import Hero from '../components/Hero.astro';
+import Work from '../components/Work.astro';
+import DigiPet from '../components/DigiPet.astro';
+import Sinkhole from '../components/Sinkhole.astro';
+import Rest from '../components/Rest.astro';
+import Dialogs from '../components/Dialogs.astro';
+---
+<Base title="Sitesh Madkaikar, full-stack developer">
+  <Header />
+  <main id="main" tabindex="-1">
+    <Hero />
+    <Work />
+    <DigiPet />
+    <Sinkhole />
+    <Rest />
+  </main>
+  <Dialogs />
+</Base>
+<script>
+  import '../scripts/shell';
+  import '../scripts/home';
+</script>
+<style is:global>main:focus { outline: 0; }</style>

@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { $, blip, calm, note, root } from '../lib';
 import { goaHour, HOURS, phase, raining, skyChoice } from '../sky';
 import { engine } from './engine';
-import { dog, festoon, glow, gulls, palms, rainfall } from './extras';
+import { dog, festoon, glow, gulls, palms, pigeons, rainfall } from './extras';
 import { lightAt, sea, skyDome } from './light';
 import { materials, world } from './materials';
 import { town, workshop } from './town';
@@ -17,7 +17,7 @@ function poses(aspect: number, short: boolean): Pose[] {
   const tall = aspect < 1, fov = tall ? 46 : 37, wide = tall ? 10.6 : clamp(9.5 * aspect, 13, 21), d = wide / (2 * Math.tan((fov * Math.PI) / 360) * aspect), side = tall ? -8.55 : -9.1 + wide * 0.23;
   const hero: Pose = { p: V(side + (tall ? 1.6 : 1.2), 1.8, -8 + d), t: V(side, tall ? 3.6 : 3.5, -8), fov, ox: 0, oy: tall ? (aspect < 0.62 ? 0.13 : 0.06) : short ? 0 : 0.07 };
   const f = tall ? 56 : 42;
-  return [hero, { p: V(-1.3, 1.75, -1.5), t: V(-1.9, 2.5, -22), fov: f + 4, ox: 0, oy: 0 }, { p: V(0.5, 1.7, -14), t: V(-1.8, 2.3, -36), fov: f + 4, ox: 0, oy: 0 }, { p: V(1.9, 1.7, -23.6), t: V(-4.6, 1.9, -30.6), fov: f + 2, ox: tall ? 0 : 0.1, oy: tall ? 0.1 : 0 }, { p: tall ? V(2.6, 1.7, -29.2) : V(2.1, 1.6, -28.3), t: V(-6.6, 1.95, -29.95), fov: tall ? 54 : 43, ox: tall ? 0 : 0.19, oy: tall ? (aspect < 0.62 ? 0.2 : 0.12) : 0 }];
+  return [hero, { p: V(-1.5, 1.5, -3.2), t: V(-4.1, tall ? 3 : 2.5, -15), fov: f + 4, ox: 0, oy: 0 }, { p: V(-1, 1.45, -13.2), t: V(-4.3, tall ? 3 : 2.45, -24.5), fov: f + 4, ox: 0, oy: 0 }, { p: V(1.9, 1.7, -23.6), t: V(-4.6, 1.9, -30.6), fov: f + 2, ox: tall ? 0 : 0.1, oy: tall ? 0.1 : 0 }, { p: tall ? V(2.8, 1.7, -29.4) : V(2.1, 1.6, -28.3), t: V(-6.6, 1.95, -29.95), fov: tall ? (aspect < 0.62 ? 62 : 55) : 43, ox: tall ? 0 : 0.19, oy: tall ? (aspect < 0.62 ? 0.2 : 0.12) : 0 }];
 }
 
 export async function start(canvas: HTMLCanvasElement, walk: HTMLElement) {
@@ -29,7 +29,7 @@ export async function start(canvas: HTMLCanvasElement, walk: HTMLElement) {
   /* Build the place */
   const road = new THREE.Mesh(new THREE.PlaneGeometry(6.3, 150).rotateX(-Math.PI / 2).translate(0.1, 0, -48), tar); { const p = road.geometry.attributes.position, uv = road.geometry.attributes.uv; for (let i = 0; i < p.count; i++) uv.setXY(i, p.getX(i) / 2.6, p.getZ(i) / 2.6); } road.receiveShadow = true; scene.add(road);
   const { faces, swing } = town(mats, scene); await breathe(); const shop = workshop(mats, scene), v8 = engine(mats); v8.group.position.copy(shop.stand); v8.group.rotation.y = Math.PI / 2 - 0.98; v8.group.scale.setScalar(1.22); v8.group.position.y += 0.23; scene.add(v8.group); await breathe();
-  const sway = palms(mats, scene), flags = festoon(mats, scene), birds = gulls(scene), lights = glow(scene), rain = rainfall(scene, lite ? 900 : 2200), sleeper = dog(mats, scene); await breathe();
+  const sway = palms(mats, scene), flags = festoon(mats, scene), birds = gulls(scene), lights = glow(scene), rain = rainfall(scene, lite ? 900 : 2200), sleeper = dog(mats, scene), flock = pigeons(mats, scene); await breathe();
   const dome = skyDome(), water = sea(); scene.add(dome.mesh, water.mesh);
 
   /* Light it */
@@ -40,8 +40,8 @@ export async function start(canvas: HTMLCanvasElement, walk: HTMLElement) {
   const target = () => (skyChoice() === 'live' ? goaHour() : HOURS[phase()]); let dusk = 0, hour = target(), wet = raining() ? 1 : 0, lit = lightAt(hour, wet), envKey = '';
   function relight() {
     lit = lightAt(hour, wet); const u = [dome.u, envDome.u]; for (const s of u) { (['zenith', 'horizon', 'glow', 'cloud'] as const).forEach((k) => s[k].value.copy(lit[k])); s.disc.value.copy(lit.disc); s.stars.value = lit.stars; s.night.value = lit.lamp; s.cover.value = wet; } envDome.u.sharp.value = 0; envDome.u.stars.value = 0;
-    water.u.deep.value.copy(lit.sea); (['zenith', 'horizon', 'glow'] as const).forEach((k) => water.u[k].value.copy(lit[k])); water.u.disc.value.copy(lit.disc); water.u.spark.value = (1 - wet * 0.9) * (1 - lit.lamp * 0.6);
-    fog.color.copy(lit.horizon); fog.density = 0.0045 + wet * 0.011; sun.color.copy(lit.sun); sun.intensity = lit.power; renderer.toneMappingExposure = lit.exposure; scene.environmentIntensity = lit.sky; fill.intensity = 0.35 * lit.sky; fill.color.copy(lit.zenith).lerp(lit.horizon, 0.6);
+    water.u.deep.value.copy(lit.sea); (['zenith', 'horizon', 'glow'] as const).forEach((k) => water.u[k].value.copy(lit[k])); water.u.disc.value.copy(lit.disc).setY(lit.disc.y * 0.42).normalize(); water.u.spark.value = (1 - wet * 0.9) * (1 - lit.lamp * 0.6);
+    fog.color.copy(lit.horizon); fog.density = 0.0062 + wet * 0.0095; sun.color.copy(lit.sun); sun.intensity = lit.power; renderer.toneMappingExposure = lit.exposure; scene.environmentIntensity = lit.sky; fill.intensity = 0.35 * lit.sky; fill.color.copy(lit.zenith).lerp(lit.horizon, 0.6);
     world.wet.value = wet; world.lamp.value = lit.lamp; (mats.bulb as THREE.MeshStandardMaterial).emissiveIntensity = 0.12 + lit.lamp * 5; wallLamp.intensity = lit.lamp * 74; bulb.intensity = 11 + lit.lamp * 11; dusk = lit.lamp; faces.forEach((f) => (f.emissiveIntensity = lit.lamp * 0.42)); lights(lit.lamp, clamp(lit.power / 6));
     const key = `${hour.toFixed(1)}|${wet.toFixed(1)}`; if (key !== envKey) { envKey = key; const next = pmrem.fromScene(skyOnly, 0.02, 0.1, 10); scene.environment = next.texture; env?.dispose(); env = next; }
   }
@@ -63,7 +63,7 @@ export async function start(canvas: HTMLCanvasElement, walk: HTMLElement) {
   const progress = () => { const top = walk.getBoundingClientRect().top + scrollY - (parseFloat(getComputedStyle(canvas).top) || 0), y = scrollY - top; return y < stopAt ? clamp(y / stopAt) * 4 : 4 + clamp((y - stopAt) / tail) * 0.35; };
   const mouse = { x: 0, y: 0, sx: 0, sy: 0 }; walk.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') { mouse.x = (e.clientX / innerWidth) * 2 - 1; mouse.y = (e.clientY / innerHeight) * 2 - 1; } }, { passive: true });
 
-  const A = V(0, 0, 0), B = V(0, 0, 0), ray = new THREE.Raycaster(), nudge = swing.map(() => 0); let u = 0, turn = 0.6, revs = 0, wantRev = 0, awake = 0;
+  const A = V(0, 0, 0), B = V(0, 0, 0), ray = new THREE.Raycaster(), nudge = swing.map(() => 0); let u = 0, turn = 0.6, revs = 0, wantRev = 0;
   const spline = (get: (p: Pose) => THREE.Vector3, k: number, f: number, out: THREE.Vector3) => { const at = (i: number) => get(path[clamp(i, 0, 4)]), [a, b, c, d] = [at(k - 1), at(k), at(k + 1), at(k + 2)], f2 = f * f, f3 = f2 * f; for (const x of ['x', 'y', 'z'] as const) out[x] = 0.5 * (2 * b[x] + (c[x] - a[x]) * f + (2 * a[x] - 5 * b[x] + 4 * c[x] - d[x]) * f2 + (3 * b[x] - a[x] - 3 * c[x] + d[x]) * f3); return out; };
   function look(t: number) {
     const k = Math.min(3, Math.floor(u)), f = Math.min(1, u - k), push = Math.max(0, u - 4), a = path[k], b = path[k + 1], e = ease(f);
@@ -72,12 +72,12 @@ export async function start(canvas: HTMLCanvasElement, walk: HTMLElement) {
     camera.position.copy(A); camera.lookAt(B); camera.fov = a.fov + (b.fov - a.fov) * e; camera.aspect = W / H; const ox = a.ox + (b.ox - a.ox) * e, oy = a.oy + (b.oy - a.oy) * e; camera.setViewOffset(W, H, ox * W, oy * H, W, H); camera.updateMatrixWorld();
     // The sun's shadow covers only what is near, so it stays sharp. It moves in whole steps to stop the edges crawling
     const cx = A.x + (B.x - A.x) * 0.35 - 2, cz = A.z + (B.z - A.z) * (u < 1 ? 0.62 : 0.5), g = 0.5; sun.target.position.set(Math.round(cx / g) * g, 2, Math.round(cz / g) * g); sun.position.copy(sun.target.position).addScaledVector(lit.dir, 45); sun.target.updateMatrixWorld();
-    near.position.set(-2.9, 3.4, u < 1.2 ? -5.2 : u < 2.6 ? -15 : -24.6); if (u > 1.2 && u < 2.6) near.position.x = 3;
+    near.position.set(-2.9, 3.4, u < 1.2 ? -5.2 : u < 2.6 ? -15 : -21); if (u > 1.2 && u < 2.6) near.position.x = 3;
     // At the workshop the same light becomes the daylight that bounces in from the road
     const inside = clamp((u - 2.7) * 3); near.intensity = dusk * 34 * (1 - inside * 0.2) + inside * (1 - dusk) * 32; near.color.set('#ffd6a4').lerp(DAYLIGHT, inside * (1 - dusk)); if (inside) near.position.set(-2.7, 2.5, -28);
   }
   function pose(t: number, dt: number) {
-    world.t.value = dome.u.t.value = water.u.t.value = t; const wind = 1 + wet * 1.1; sway(t, wind, lit.dir); flags(t, wind); birds(t, lit.cloud); rain(t, wet, camera.position, lit.horizon); awake += ((u > 3 ? 1 : 0) - awake) * Math.min(1, dt ? dt * 1.6 : 1); sleeper(t, awake); shop.fan.rotation.y = t * 2.4;
+    world.t.value = dome.u.t.value = water.u.t.value = t; const wind = 1 + wet * 1.1; sway(t, wind, lit.dir); flags(t, wind); birds(t, lit.cloud); rain(t, wet, camera.position, lit.horizon); sleeper(t); flock(t, dt, u > 1.45); shop.fan.rotation.y = t * 2.4;
     revs += ((u > 3 ? 1 : 0.35) + wantRev - revs) * Math.min(1, dt * 2.4); wantRev = Math.max(0, wantRev - dt * 2.2); turn += dt * revs * 3.1; v8.set(turn); swing.forEach(({ g, k }, i) => { nudge[i] *= Math.exp(-dt * 1.1); g.rotation.x = Math.sin(t * 1.4 + k) * 0.035 * wind + Math.sin(t * 6) * nudge[i]; });
   }
 
@@ -98,6 +98,7 @@ export async function start(canvas: HTMLCanvasElement, walk: HTMLElement) {
 
   new IntersectionObserver(([e]) => { seen = e.isIntersecting; update(); }).observe(canvas); new ResizeObserver(() => { size(); if (!running) { look(clock); draw(); } }).observe(canvas); document.addEventListener('visibilitychange', update); for (const t of ['sm:motion', 'sm:dialog'] as const) addEventListener(t, update); addEventListener('sm:sky', () => { if (!running) still(); }); addEventListener('scroll', () => { if (calm() && seen) { const n = progress() < 2 ? 0 : 4; if (n !== u) still(); } }, { passive: true });
   canvas.addEventListener('click', (e) => { const r = canvas.getBoundingClientRect(); ray.setFromCamera(new THREE.Vector2(((e.clientX - r.left) / W) * 2 - 1, 1 - ((e.clientY - r.top) / H) * 2), camera); const i = swing.findIndex(({ g }) => ray.intersectObject(g, true).length); if (i >= 0) { nudge[i] = 0.5; blip(note(i), 0.18); } else if (u > 3.4) { wantRev = 4; blip(90, 0.4, 'sawtooth'); } });
+  for (const e of ['pointerenter', 'focus']) stop.querySelector('.btn')!.addEventListener(e, () => { wantRev = 4; });
   canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); running = false; root.dataset.hero = 'off'; });
 
   size(); relight(); u = calm() ? (progress() < 2 ? 0 : 4) : progress(); pose(clock, 0); look(clock); await renderer.compileAsync(scene, camera); draw();

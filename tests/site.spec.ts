@@ -31,7 +31,7 @@ for (const [w, h] of [[320, 640], [360, 640], [390, 844], [480, 900], [768, 1024
     await page.setViewportSize({ width: w, height: h }); const err = errors(page);
     await page.goto('./'); await page.waitForFunction(() => document.documentElement.dataset.hero === 'on');
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
-    for (const s of ['h1', '.plate p', '.plate .btn.main', '.plate .btn:last-child']) { const [b] = await boxes(page, s); expect(b.top, s).toBeGreaterThanOrEqual(0); expect(b.bottom, s).toBeLessThanOrEqual(h); expect(b.right, s).toBeLessThanOrEqual(w); }
+    for (const s of ['h1', '.plate p', '.plate .btn.main', '.plate .quiet']) { const [b] = await boxes(page, s); expect(b.top, s).toBeGreaterThanOrEqual(0); expect(b.bottom, s).toBeLessThanOrEqual(h); expect(b.right, s).toBeLessThanOrEqual(w); }
     const cover = await page.evaluate(() => { const c = document.getElementById('street')!.getBoundingClientRect(), t = document.querySelector('.top')!.getBoundingClientRect(); return [Math.abs(c.top - t.bottom), innerHeight - c.bottom]; }); expect(cover[0], 'gap under the header').toBeLessThanOrEqual(1); if (h > 372) expect(cover[1], 'street reaches the bottom').toBeLessThanOrEqual(1);
     await page.evaluate(() => scrollTo({ top: document.getElementById('work')!.getBoundingClientRect().top + scrollY - document.querySelector<HTMLElement>('.top')!.offsetHeight + 4, behavior: 'instant' })); const [panel] = await boxes(page, '.panel'); expect(panel.top, 'panel').toBeGreaterThanOrEqual(0); expect(panel.bottom, 'panel').toBeLessThanOrEqual(h);
     const small = await page.locator('header button, main button, main .btn, footer a').evaluateAll((n) => n.filter((e) => { const r = e.getBoundingClientRect(); return r.width && (r.height < 44 || r.width < 24); }).map((e) => e.textContent));
@@ -185,7 +185,7 @@ test.describe('without JavaScript', () => {
   test.use({ javaScriptEnabled: false });
   test('content and still are there', async ({ page }) => {
     await page.goto('./'); await expect(page.locator('h1')).toBeVisible(); await expect(page.locator('.poster')).toBeVisible();
-    await expect(page.locator('#work .btn')).toHaveCount(2); await expect(page.locator('#more .btn')).toHaveCount(6); await expect(page.locator('#contact .mail')).toBeVisible();
+    await expect(page.locator('#work :is(.btn, .quiet)')).toHaveCount(2); await expect(page.locator('#more .btn')).toHaveCount(6); await expect(page.locator('#contact .mail')).toBeVisible();
   });
 });
 

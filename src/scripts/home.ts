@@ -152,6 +152,9 @@ $('b-sky').onclick = nextSky;
   addEventListener('sm:sky', sync); sync();
   setInterval(() => { if (raining() && !document.hidden) hush('rain'); }, 1900);
 }
+// The plate leaves as the walk starts, so nothing stands between the visitor and the street
+const plate = $('plate'); const hang = () => { const h = innerHeight, f = root.dataset.hero === 'off' ? 0 : Math.min(1, Math.max(0, (scrollY - h * 0.03) / (h * 0.13))); plate.style.opacity = f ? String(1 - f) : ''; plate.style.translate = f && !calm() ? `0 ${f * 40}px` : ''; plate.style.pointerEvents = f > 0.8 ? 'none' : ''; };
+addEventListener('scroll', hang, { passive: true }); hang();
 let glasses = 0;
 function refill() { glasses++; tune(note(0), note(2), note(4)); return ['One cutting chai. No charge.', 'Another one? Long page.', 'Third glass. We should talk business.', 'You may not sleep tonight. Good, more code.'][Math.min(glasses, 4) - 1]; }
 $('b-close').onclick = () => void closeShutter();

@@ -6,7 +6,7 @@ const crewOf: Record<string, string> = { PHP: 'php', Laravel: 'laravel', MySQL: 
 const line = (id: string) => crew.find((c) => c.id === id)!.says;
 ---
 <section class="band" id="experience">
-  <h2>How I got here</h2>
+  <h2>Where I learned it</h2>
   <div class="plaques">
     <article class="plaque"><div><p class="kind">Internship</p><h3>{experience.title}</h3><p class="org">{experience.org}</p><p>{experience.text}</p><ul class="tags muted" aria-label="Used">{experience.tech.map((t) => <li>{t}</li>)}</ul></div></article>
     <article class="plaque"><div><p class="kind">Degree</p><h3>{education.title}</h3><p class="org">{education.org}</p><p>{education.text}</p></div></article>
@@ -33,7 +33,7 @@ const line = (id: string) => crew.find((c) => c.id === id)!.says;
 <section class="band contact" id="contact">
   <div>
     <h2>Write to me</h2>
-    <p class="lead">{person.status}. A short email is plenty.</p>
+    <p class="lead">{person.status}. Tell me what you’re building.</p>
     <a class="mail" href={`mailto:${person.email}`}>{person.email}</a>
     <div class="row">
       <a class="btn main" href={`mailto:${person.email}`}>Email me</a>
@@ -51,7 +51,7 @@ const line = (id: string) => crew.find((c) => c.id === id)!.says;
 <Tiles rows={2} seed={3} />
 <footer class="on-ink">
   <span>© {new Date().getFullYear()} {person.name}</span>
-  <span>Built with Astro and Three.js. No trackers. The Pi would have blocked them.</span>
+  <span>Built with Astro and Three.js. No trackers, no cookies.</span>
   <a href="#main">Back to top</a>
   <button class="btn" type="button" data-open="d-worlds" aria-haspopup="dialog">See the old versions</button>
   <button class="btn" type="button" id="b-close">Close the shop</button>

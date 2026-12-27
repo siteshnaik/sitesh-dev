@@ -9,12 +9,12 @@ const lab = projects[0];
   <div class="view" aria-hidden="true"><div class="hold"><div class="poster"></div><canvas id="street"></canvas></div></div>
 
   <section class="hero" id="hero" aria-label="Introduction">
-    <div class="plate">
+    <div class="plate enamel" id="plate">
       <h1><span class="sr">Sitesh Madkaikar. </span>{person.pitch}</h1>
       <p><strong>{person.role}</strong> in {person.place}. {person.status}.</p>
       <div class="row">
-        <a class="btn main" href="#work">See my work</a>
-        <button class="btn" type="button" data-open="d-quick" aria-haspopup="dialog">30-second version</button>
+        <a class="btn main" href="#work">Walk to my work</a>
+        <button class="quiet" type="button" data-open="d-quick" aria-haspopup="dialog">30-second version</button>
       </div>
     </div>
     <button class="now" type="button" id="b-sky"><span id="now">Goa time</span><small>Change the light</small></button>
@@ -23,17 +23,15 @@ const lab = projects[0];
   <div class="way" aria-hidden="true"></div>
 
   <section class="stop" id="work" aria-labelledby="lab-t">
-    <article class="panel">
-      <a class="shot" href={lab.live} target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><Image src={shot} alt={lab.alt} widths={[480, 800, 1120]} sizes="(min-width: 900px) 440px, 92vw" format="avif" quality={62} loading="lazy" /></a>
-      <div class="txt">
-        <h2 id="lab-t">{lab.name}</h2>
-        <p class="line">{lab.line}</p>
-        {lab.detail && <p class="muted more">{lab.detail}</p>}
-        <ul class="tags muted" aria-label="Built with">{lab.tech.map((t) => <li>{t}</li>)}</ul>
-        <div class="row">
-          <a class="btn main" href={lab.live} target="_blank" rel="noopener">Play it<span class="sr"> ({lab.name}, new tab)</span></a>
-          <a class="btn" href={lab.code} target="_blank" rel="noopener">Code<span class="sr"> for {lab.name} (new tab)</span></a>
-        </div>
+    <article class="panel enamel">
+      <h2 id="lab-t">{lab.name}</h2>
+      <a class="shot" href={lab.live} target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><Image src={shot} alt={lab.alt} widths={[240, 480]} sizes="150px" format="avif" quality={62} loading="lazy" /></a>
+      <p class="line">{lab.line}</p>
+      {lab.detail && <p class="more">{lab.detail}</p>}
+      <ul class="tags" aria-label="Built with">{lab.tech.map((t) => <li>{t}</li>)}</ul>
+      <div class="row">
+        <a class="btn main" href={lab.live} target="_blank" rel="noopener">Start the engine<span class="sr"> ({lab.name}, new tab)</span></a>
+        <a class="quiet" href={lab.code} target="_blank" rel="noopener">Read the code<span class="sr"> of {lab.name} (new tab)</span></a>
       </div>
     </article>
   </section>
@@ -51,27 +49,31 @@ const lab = projects[0];
   .hero { position: relative; display: grid; align-items: end; min-height: max(var(--view), 300px); padding: 0 var(--gut) clamp(14px, 3svh, 32px); pointer-events: none; }
   .plate .row { margin-top: 8px; } @media (min-width: 900px) { .plate .row { margin: 0; } }
   .hero :is(a, button, .plate), .panel { pointer-events: auto; }
-  .plate { display: grid; gap: 6px 40px; padding: 18px 24px 20px; border-radius: 6px; background: var(--page); box-shadow: 0 18px 50px -16px rgb(10 20 48 / .55); }
-  h1 { color: var(--blue); font-size: clamp(1.375rem, 1.1rem + .9vw, 1.75rem); line-height: 1.18; letter-spacing: 0; text-wrap: balance; max-width: 22em; }
+  .plate { display: grid; gap: 6px 40px; padding: 22px 28px 22px; }
+  /* The plate is hung once the shutter is up, and taken down as the walk starts. If a script fails it shows by itself */
+  :global(.js:not(.calm):not(.opened)) :is(.plate, .now) { animation: held 5s; } :global(.js.opened:not(.calm)) :is(.plate, .now) { animation: hang 520ms cubic-bezier(.2, 1.3, .4, 1) backwards; }
+  @keyframes held { from, to { opacity: 0; } } @keyframes hang { from { opacity: 0; translate: 0 26px; } }
+  .plate:focus-within { opacity: 1 !important; }
+  h1 { color: inherit; font-size: clamp(1.375rem, 1.1rem + .9vw, 1.75rem); line-height: 1.18; letter-spacing: 0; text-wrap: balance; max-width: 22em; }
   .plate p { max-width: 58em; font-size: clamp(1rem, .95rem + .2vw, 1.125rem); line-height: 1.45; }
-  @media (min-width: 900px) and (min-aspect-ratio: 1/1) { .plate { grid-template-columns: auto auto; align-items: center; padding: 16px 20px 18px 28px; } .plate h1 { grid-column: 1; } .plate p { grid-column: 1; } .plate { width: fit-content; } .plate .row { grid-column: 2; grid-row: 1 / 3; } }
+  @media (min-width: 900px) and (min-aspect-ratio: 1/1) { .plate { grid-template-columns: auto auto; align-items: center; padding: 20px 26px 21px 30px; } .plate h1 { grid-column: 1; } .plate p { grid-column: 1; } .plate { width: fit-content; } .plate .row { grid-column: 2; grid-row: 1 / 3; } }
   .way { height: 150svh; }
   .stop { position: relative; min-height: calc(max(var(--view), 300px) + 45svh); padding: 0 var(--gut); pointer-events: none; } #work { scroll-margin-top: calc(var(--bar) + 12px); }
-  .panel { position: sticky; top: calc(var(--bar) + 12px + var(--view) / 2); translate: 0 -50%; width: min(440px, 38vw); margin-left: auto; overflow: hidden; border-radius: 6px; background: var(--page); box-shadow: 0 18px 50px -16px rgb(10 20 48 / .6); }
-  .shot { display: block; overflow: hidden; } .shot img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; transition: transform 700ms cubic-bezier(.2, .8, .2, 1); }
+  .panel { position: sticky; top: calc(var(--bar) + 12px + var(--view) / 2); translate: 0 -50%; display: grid; grid-template-columns: 1fr 132px; gap: 10px 18px; width: min(430px, 36vw); margin-left: auto; padding: 28px 30px 26px; --e: #1f5a4c; }
+  .panel > * { grid-column: 1 / -1; } .panel h2 { color: inherit; font: 400 2.125rem/1.1 var(--sign); letter-spacing: 0; } .panel .line { grid-column: 1; } .panel .shot { grid-column: 2; grid-row: 2 / 3; }
+  .shot { display: block; overflow: hidden; border-radius: 4px; align-self: start; box-shadow: 0 0 0 1.5px rgb(246 244 236 / .85); } .shot img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; transition: transform 700ms cubic-bezier(.2, .8, .2, 1); }
   @media (hover: hover) and (pointer: fine) { .panel:hover img { transform: scale(1.04); } }
-  .txt { display: grid; gap: 10px; padding: 20px 24px 26px; } .txt h2 { font-size: 2rem; } .txt .row { margin-top: 8px; } .line { font-size: 1.125rem; font-weight: 600; line-height: 1.4; } .more { font-size: 1rem; line-height: 1.5; }
+  .panel .row { margin-top: 8px; gap: 10px 18px; } .line { font-size: 1.125rem; font-weight: 600; line-height: 1.4; } .more { font-size: 1rem; line-height: 1.5; }
 
   .now { position: absolute; right: var(--gut); top: 16px; display: grid; min-height: 48px; padding: 6px 14px 7px; border: 0; border-radius: 6px; background: var(--page); color: var(--text); text-align: left; font-weight: 700; line-height: 1.25; font-variant-numeric: tabular-nums; box-shadow: 0 10px 28px -10px rgb(10 20 48 / .5); transition: transform var(--t-pop); } .now small { font-size: .875rem; font-weight: 500; text-decoration: underline; text-underline-offset: .2em; } .now:active { transform: scale(.97); } :global(html:not(.js)) .now { display: none; }
   @media (max-aspect-ratio: 1/1) {
-    .plate { padding: 16px 18px 18px; } .plate .row { gap: 10px; }
+    .plate { padding: 20px 22px 18px; } .plate .row { gap: 10px; }
     .way { height: 120svh; }
-    .panel { position: sticky; top: auto; bottom: 14px; translate: none; width: min(100%, 640px); margin: 0 auto; } .stop { display: grid; align-items: end; padding-bottom: 14px; }
-    .panel { display: grid; grid-template-columns: 38% 1fr; } .shot img { height: 100%; aspect-ratio: auto; }
+    .panel { position: sticky; top: auto; bottom: 14px; translate: none; width: min(100%, 560px); margin: 0 auto; } .stop { display: grid; align-items: end; padding-bottom: 14px; }
   }
-  @media (max-width: 599px) { .panel { grid-template-columns: 1fr; } .shot img { aspect-ratio: 21 / 7; } .txt { padding: 14px 18px 18px; gap: 7px; } .line { font-size: 1.0625rem; } .more { display: none; } .btn { flex: 1; padding-inline: 12px; white-space: nowrap; } }
+  @media (max-width: 599px) { .panel { grid-template-columns: 1fr 96px; gap: 7px 14px; padding: 20px 20px 16px; } .panel h2 { font-size: 1.75rem; } .line { font-size: 1.0625rem; } .more { display: none; } .plate .row { gap: 4px 12px; } .plate .btn, .panel .btn { padding-inline: 16px; white-space: nowrap; } .quiet { white-space: nowrap; } }
   /* Phone on its side */
-  @media (orientation: landscape) and (max-height: 500px) { .hero { justify-items: end; } .plate { width: min(46%, 380px); padding: 12px 16px 14px; gap: 7px; grid-template-columns: 1fr; } .plate .row { grid-column: 1; grid-row: auto; gap: 8px; flex-wrap: nowrap; } .plate .btn { min-height: 44px; padding-inline: 14px; font-size: .9375rem; white-space: nowrap; } h1 { font-size: 1.5rem; } .plate p { font-size: .9375rem; line-height: 1.35; } .shot, .more, .now { display: none; } .panel { width: 44%; } }
+  @media (orientation: landscape) and (max-height: 500px) { .hero { justify-items: end; } .plate { width: min(48%, 400px); padding: 16px 20px 12px; gap: 7px; grid-template-columns: 1fr; } .plate .row { grid-column: 1; grid-row: auto; gap: 8px; flex-wrap: nowrap; } .plate .btn { min-height: 44px; padding-inline: 14px; font-size: .9375rem; white-space: nowrap; } .quiet { min-height: 44px; white-space: nowrap; font-size: .9375rem; } .panel { grid-template-columns: 1fr; padding: 18px 22px 14px; gap: 6px; } .panel h2 { font-size: 1.5rem; } h1 { font-size: 1.25rem; } .plate p { font-size: .9375rem; line-height: 1.35; } .shot, .more, .now { display: none; } .panel { width: 44%; } }
   /* Without 3D the walk folds up: the still, then the project */
   :global(html:not(.js)) .way, :global([data-hero=off]) .way { display: none; } :global(html:not(.js)) canvas { display: none; }
 </style>

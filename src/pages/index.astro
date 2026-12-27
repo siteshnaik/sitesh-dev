@@ -2,6 +2,7 @@
 import Base from '../layouts/Base.astro';
 import Header from '../components/Header.astro';
 import Hero from '../components/Hero.astro';
+import Tiles from '../components/Tiles.astro';
 import Work from '../components/Work.astro';
 import DigiPet from '../components/DigiPet.astro';
 import Sinkhole from '../components/Sinkhole.astro';
@@ -15,6 +16,7 @@ import Shutter from '../components/Shutter.astro';
   <Header />
   <main id="main" tabindex="-1">
     <Hero />
+    <Tiles seed={5} rows={1} />
     <Work />
     <DigiPet />
     <Sinkhole />

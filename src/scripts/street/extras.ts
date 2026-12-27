@@ -4,7 +4,7 @@ import { falloff, rng } from './surfaces';
 import { LAMPS, PALMS } from './town';
 
 /** Everything that moves a little: palms, feast-day flags, gulls, lights, rain and a sleeping dog */
-const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(), ONE = V(1, 1, 1);
+const FOLD = V(1.1, 1, 0.42), M = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(), ONE = V(1, 1, 1);
 
 export function palms(mats: Record<string, THREE.Material>, scene: THREE.Scene) {
   const b = new Bag(), tops: THREE.Vector3[] = [];
@@ -62,22 +62,42 @@ export function rainfall(scene: THREE.Scene, n: number) {
 }
 
 /** A soft tube with a different width and height at every point: enough to model an animal without a model file */
-function limb(b: Bag, hex: string, path: [number, number, number, number, number][], seg = 14) {
+function limb(b: Bag, hex: string, path: [number, number, number, number, number][], seg = 14, back = '') {
   const c = new THREE.CatmullRomCurve3(path.map(([x, y, z]) => V(x, y, z))), n = path.length * 5, pos: number[] = [], idx: number[] = [], up = V(0, 1, 0);
   for (let i = 0; i <= n; i++) {
     const t = i / n, p = c.getPoint(t), d = c.getTangent(t), side = d.clone().cross(up).normalize(), top = side.clone().cross(d).normalize(), k = t * (path.length - 1), a = path[Math.floor(k)], q = path[Math.min(path.length - 1, Math.floor(k) + 1)], f = k % 1, s = f * f * (3 - 2 * f), cap = Math.sqrt(Math.max(0.0004, 1 - Math.max(0, 1 - i / 2.5) ** 2)) * Math.sqrt(Math.max(0.0004, 1 - Math.max(0, 1 - (n - i) / 2.5) ** 2)), w = (a[3] + (q[3] - a[3]) * s) * cap, h = (a[4] + (q[4] - a[4]) * s) * cap;
     for (let j = 0; j < seg; j++) { const r = (j / seg) * 6.2832, v = p.clone().addScaledVector(side, Math.cos(r) * w).addScaledVector(top, Math.sin(r) * h); pos.push(v.x, v.y, v.z); if (i < n) { const o = i * seg + j, o2 = i * seg + ((j + 1) % seg); idx.push(o, o2, o + seg, o2, o2 + seg, o + seg); } }
   }
-  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); b.add('cloth', g, hex);
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
+  // Fur: darker along the back, paler underneath, uneven all over
+  if (back) { const n = g.attributes.normal, a = new THREE.Color(hex), d = new THREE.Color(back), col: number[] = [], c = new THREE.Color(); for (let i = 0; i < n.count; i++) { const x = pos[i * 3], y = pos[i * 3 + 1], z = pos[i * 3 + 2], m = Math.sin(x * 90 + z * 40) * Math.sin(z * 110 - x * 30 + y * 70); c.copy(a).lerp(d, Math.min(1, Math.max(0, -n.getY(i) * 0.85 + 0.12 + m * 0.2))).multiplyScalar(0.94 + m * 0.1); col.push(c.r, c.g, c.b); } g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); }
+  b.add('cloth', g, hex);
 }
-/** The dog outside my shop. It lies there all day and raises its head when someone walks up */
+/** The workshop dog, asleep in the shade. One continuous body from rump to nose, curled round on itself */
 export function dog(mats: Record<string, THREE.Material>, scene: THREE.Scene) {
-  const g = new THREE.Group(), head = new THREE.Group(), b = new Bag(), fur = '#a88560', pale = '#dcc19a', dark = '#7d5a3a';
-  limb(b, fur, [[-0.36, 0.13, 0, 0.1, 0.1], [-0.24, 0.15, 0, 0.145, 0.135], [-0.02, 0.15, 0, 0.13, 0.13], [0.16, 0.17, 0, 0.125, 0.15], [0.26, 0.24, 0, 0.09, 0.11], [0.31, 0.33, 0, 0.068, 0.078]]);
-  for (const s of [-1, 1]) { limb(b, fur, [[-0.3, 0.15, s * 0.09, 0.07, 0.1], [-0.18, 0.12, s * 0.15, 0.06, 0.09], [-0.1, 0.05, s * 0.16, 0.04, 0.045], [0.02, 0.035, s * 0.16, 0.034, 0.03], [0.08, 0.035, s * 0.155, 0.036, 0.03]]); limb(b, fur, [[0.17, 0.16, s * 0.08, 0.05, 0.08], [0.2, 0.06, s * 0.095, 0.04, 0.045], [0.34, 0.036, s * 0.09, 0.031, 0.032]]); limb(b, pale, [[0.32, 0.036, s * 0.09, 0.033, 0.033], [0.44, 0.034, s * 0.085, 0.036, 0.03]]); }
-  limb(b, fur, [[-0.38, 0.1, 0, 0.035, 0.035], [-0.5, 0.05, 0.06, 0.028, 0.028], [-0.54, 0.04, 0.2, 0.022, 0.022], [-0.46, 0.035, 0.3, 0.014, 0.014]]); b.build(mats, g);
-  limb(b, fur, [[-0.07, 0.0, 0, 0.066, 0.068], [0.0, 0.025, 0, 0.076, 0.074], [0.07, 0.01, 0, 0.056, 0.054], [0.13, -0.012, 0, 0.036, 0.034]]); limb(b, pale, [[0.09, -0.018, 0, 0.038, 0.03], [0.175, -0.018, 0, 0.03, 0.026]]);
-  b.add('rubber', new THREE.SphereGeometry(0.016, 10, 8).scale(0.8, 0.8, 1.2).translate(0.185, 0.0, 0), '#241f1c'); for (const s of [-1, 1]) { b.add('rubber', new THREE.SphereGeometry(0.0105, 10, 8).translate(0.066, 0.043, s * 0.045), '#1c1715'); limb(b, dark, [[-0.03, 0.07, s * 0.05, 0.03, 0.012], [-0.02, 0.115, s * 0.075, 0.03, 0.01], [0.01, 0.105, s * 0.1, 0.016, 0.008]], 8); } b.build(mats, head); head.position.set(0.33, 0.39, 0); g.add(head);
-  g.position.set(-4.05, 0.14, -30.95); g.rotation.y = 0.55; g.scale.setScalar(1.35); scene.add(g);
-  return (t: number, near: number) => { g.scale.y = 1.35 * (1 + Math.sin(t * 1.9) * 0.012); head.rotation.z = -0.75 * (1 - near) + Math.sin(t * 0.6) * 0.05; head.position.y = 0.39 - 0.16 * (1 - near); head.rotation.y = near * Math.max(-0.4, Math.sin(t * 0.37) * 0.55); };
+  const g = new THREE.Group(), b = new Bag(), fur = '#93826c', back = '#4c4037', pale = '#cdb898', dark = '#3d2e23', ring = (a: number, r: number, y: number, w: number, h: number): [number, number, number, number, number] => [Math.cos(a) * r, y, Math.sin(a) * r, w, h];
+  limb(b, fur, [ring(-0.5, 0.17, 0.11, 0.09, 0.1), ring(0, 0.19, 0.14, 0.14, 0.145), ring(0.7, 0.21, 0.15, 0.125, 0.14), ring(1.5, 0.22, 0.155, 0.125, 0.145), ring(2.3, 0.22, 0.16, 0.13, 0.15), ring(3, 0.23, 0.15, 0.115, 0.13), ring(3.5, 0.27, 0.13, 0.07, 0.078), ring(3.95, 0.31, 0.125, 0.084, 0.088), ring(4.3, 0.32, 0.105, 0.072, 0.07), ring(4.62, 0.33, 0.07, 0.04, 0.038), ring(4.92, 0.34, 0.058, 0.032, 0.03)], 20, back);
+  limb(b, fur, [ring(-0.3, 0.27, 0.06, 0.036, 0.036), ring(-0.6, 0.26, 0.035, 0.03, 0.03), ring(-1, 0.22, 0.03, 0.026, 0.026), ring(-1.4, 0.2, 0.026, 0.014, 0.014)], 10, back);
+  for (const [a, r] of [[-0.95, 0.13], [3.1, 0.06], [3.7, 0.08]] as const) limb(b, pale, [ring(a, r + 0.07, 0.05, 0.034, 0.03), ring(a - 0.7, r + 0.06, 0.034, 0.03, 0.026), ring(a - 1.3, r + 0.07, 0.03, 0.03, 0.024)], 10);
+  for (const k of [-1, 1]) { const e = (a: number, r: number, y: number, w: number): [number, number, number, number, number] => { const [x, , z] = ring(a, r, 0, 0, 0); return [x, y, z, w, 0.012]; }; limb(b, dark, [e(3.86, 0.31 + k * 0.05, 0.185, 0.03), e(3.93, 0.31 + k * 0.085, 0.18, 0.034), e(4.05, 0.31 + k * 0.105, 0.13, 0.026), e(4.1, 0.31 + k * 0.105, 0.09, 0.012)], 8); { const [x, , z] = ring(4.4, 0.32 + k * 0.045, 0, 0, 0); b.add('rubber', new THREE.SphereGeometry(0.012, 8, 6).scale(1.5, 0.35, 1.5).translate(x, 0.112, z), '#1c1512'); } }
+  { const [x, y, z] = ring(5.0, 0.342, 0.066, 0, 0); b.add('rubber', new THREE.SphereGeometry(0.015, 10, 8).translate(x, y, z), '#1c1715'); } b.build(mats, g);
+  g.position.set(-5.35, 0.14, -31.55); g.rotation.y = -1.15; g.scale.setScalar(1.3); scene.add(g);
+  return (t: number) => { const breath = Math.sin(t * 1.5); g.scale.set(1.3 + breath * 0.006, 1.3 + breath * 0.026, 1.3 + breath * 0.006); };
+}
+
+/** Pigeons pick at the road until you walk up to them, then the whole flock leaves */
+export function pigeons(mats: Record<string, THREE.Material>, scene: THREE.Scene) {
+  const n = 9, r = rng(33), at = Array.from({ length: n }, () => ({ x: -2.2 + r() * 3, z: -17.2 - r() * 4.2, a: r() * 6.28, f: 0, late: r() * 0.35, side: 2 + r() * 5 }));
+  const parts = new THREE.Group(), b = new Bag(); limb(b, '#8d98a3', [[-0.19, 0.12, 0, 0.03, 0.01], [-0.1, 0.13, 0, 0.045, 0.035], [0.02, 0.14, 0, 0.058, 0.06], [0.085, 0.19, 0, 0.032, 0.036], [0.115, 0.235, 0, 0.026, 0.027], [0.16, 0.228, 0, 0.007, 0.006]], 10, '#4d5a68'); for (const s of [-0.02, 0.02]) b.rod('clay', '#a4574a', V(0.02, 0, s), V(0.02, 0.09, s), 0.005); b.build(mats, parts);
+  const bodies = parts.children.map((c) => { const m = c as THREE.Mesh, i = new THREE.InstancedMesh(m.geometry, m.material, n); i.castShadow = true; i.frustumCulled = false; scene.add(i); return i; });
+  const wing = new THREE.BufferGeometry(); wing.setAttribute('position', new THREE.Float32BufferAttribute([0.07, 0, 0, -0.08, 0, 0, 0, 0, 0.17, 0, 0, 0.17, -0.08, 0, 0, -0.1, 0, 0.3], 3)); wing.computeVertexNormals(); const wings = new THREE.InstancedMesh(wing, new THREE.MeshStandardMaterial({ color: '#75818d', side: THREE.DoubleSide, roughness: 0.9 }), n * 2); wings.castShadow = true; wings.frustumCulled = false; scene.add(wings);
+  const own = new THREE.Matrix4(), side = new THREE.Matrix4();
+  return (t: number, dt: number, scared: boolean) => {
+    at.forEach((p, i) => {
+      p.f = dt ? Math.min(1 + p.late, Math.max(0, p.f + (scared ? dt : -dt) / 2)) : scared ? 1 + p.late : 0; const f = Math.max(0, Math.min(1, p.f - (scared ? p.late : 0))), up = f > 0 && f < 1, peck = up || f ? 0 : -0.55 * Math.max(0, Math.sin(t * (1.3 + p.late) + i * 2)) ** 6;
+      M.compose(V(p.x + p.side * f * 1.6, 0.02 + 9 * f ** 1.35, p.z - 9 * f), Q.setFromEuler(E.set(0, p.a * (1 - Math.min(1, f * 6)) + 0.9 * Math.min(1, f * 6), up ? 0.4 : peck)), f >= 1 ? V(0, 0, 0) : ONE); bodies.forEach((m) => m.setMatrixAt(i, M));
+      for (const s of [0, 1]) { const beat = up ? Math.sin(t * 34 + i) * 0.95 : -1.42; own.makeRotationX(-beat).setPosition(-0.02, 0.175, 0.045); if (!up) own.scale(FOLD); if (s) own.premultiply(side.makeScale(1, 1, -1)); wings.setMatrixAt(i * 2 + s, own.premultiply(M)); }
+    });
+    for (const m of [...bodies, wings]) m.instanceMatrix.needsUpdate = true;
+  };
 }

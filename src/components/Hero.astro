@@ -44,7 +44,7 @@ const lab = projects[0];
   canvas, .poster { position: absolute; inset: 0; width: 100%; height: 100%; }
   canvas { touch-action: pan-y; opacity: 0; } :global([data-hero=on]) canvas { opacity: 1; }
   /* A still of the same street at the same hour stands in until the 3D is ready */
-  .poster { background: center / cover no-repeat; }
+  .poster { background-position: center; background-size: cover; background-repeat: no-repeat; }
 
   .hero { position: relative; display: grid; align-items: end; min-height: max(var(--view), 300px); padding: 0 var(--gut) clamp(14px, 3svh, 32px); pointer-events: none; }
   .plate .row { margin-top: 8px; } @media (min-width: 900px) { .plate .row { margin: 0; } }

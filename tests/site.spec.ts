@@ -178,7 +178,7 @@ test('scrolling walks the camera down the street', async ({ page }) => {
 });
 test('phone menu opens, moves and closes', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 }); await page.goto('./'); await page.locator('#b-menu').click();
-  await page.locator('#d-menu a', { hasText: 'Skills' }).click(); await expect(page.locator('#d-menu')).toBeHidden(); await expect(page).toHaveURL(/#skills/);
+  await page.locator('#d-menu a', { hasText: 'Tools' }).click(); await expect(page.locator('#d-menu')).toBeHidden(); await expect(page).toHaveURL(/#skills/);
 });
 
 test.describe('without JavaScript', () => {

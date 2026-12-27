@@ -9,7 +9,7 @@ const steps = [
   ['Database', 'Eloquent writes one row, with its foreign keys.', '$request->user()->appointments()->create($data);'],
 ];
 ---
-<section class="band on-cob" id="digipet">
+<section class="band lime" id="digipet">
   <div class="top">
     <h2>{digipet.name}</h2>
     <div class="sum"><p class="lead">{digipet.line}</p><p>{digipet.text}</p><ul class="tags muted" aria-label="Built with">{digipet.tech.map((t) => <li>{t}</li>)}</ul></div>
@@ -36,6 +36,7 @@ const steps = [
 </section>
 
 <style>
+  .lime { background: radial-gradient(90% 60% at 12% 0%, light-dark(#f2f7f1, #213c50), transparent), light-dark(#dcebe4, #172c40); } .demo { box-shadow: 0 30px 60px -34px rgb(10 26 60 / .5); }
   .doors { grid-column: 1 / -1; background: linear-gradient(#cfe8f6, #f4fafc); color: #16264f; }
   .doors .mini { height: clamp(250px, 30vw, 430px); }
   .doors p { max-width: none; padding: 0 20px 16px; font-weight: 600; text-align: center; min-height: 3.6em; }

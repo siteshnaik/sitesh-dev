@@ -12,13 +12,12 @@ const { stop, text } = Astro.props;
   .parcel { --s: clamp(46px, 4.6vw, 68px); flex: none; display: grid; justify-items: center; gap: calc(var(--s) * .34); width: 112px; perspective: 700px; }
   .note { font-weight: 600; text-align: center; text-wrap: balance; line-height: 1.25; }
   .cube { position: relative; width: var(--s); height: var(--s); margin-top: calc(var(--s) * .3); transform-style: preserve-3d; transform: rotateX(-24deg) rotateY(-32deg); }
-  .cube i { position: absolute; inset: 0; display: grid; place-items: center; border: 3px solid var(--k); border-radius: 7px; background: var(--zing); color: var(--k); font: 850 calc(var(--s) * .3)/1 var(--display); }
+  .cube i { position: absolute; inset: 0; display: grid; place-items: center; border-radius: 4px; background: #dfb487; color: var(--k); font: 400 calc(var(--s) * .3)/1 var(--display); }
   .f { transform: translateZ(calc(var(--s) / 2)); }
-  .cube .r { transform: rotateY(90deg) translateZ(calc(var(--s) / 2)); background: color-mix(in srgb, var(--zing) 78%, #17130f); }
-  .cube .t { transform: rotateX(90deg) translateZ(calc(var(--s) / 2)); background: linear-gradient(90deg, transparent 38%, var(--hot) 38% 62%, transparent 62%) var(--zing); }
-  :global(.on-ink) .note { color: #d8cfc5; }
-  :global(.on-ink) .cube i { border-color: #5d5249; }
-  .cube b { position: absolute; font: 800 .8125rem/1 var(--display); padding: 5px 7px; border-radius: 7px; border: 2px solid var(--k); color: var(--k); }
+  .cube .r { transform: rotateY(90deg) translateZ(calc(var(--s) / 2)); background: #b98a5c; }
+  .cube .t { transform: rotateX(90deg) translateZ(calc(var(--s) / 2)); background: linear-gradient(90deg, transparent 38%, var(--hot) 38% 62%, transparent 62%) #efcfa6; }
+  :global(.on-cob) .note { color: #fff; }
+  .cube b { position: absolute; font: 400 .875rem/1 var(--display); padding: 5px 7px; border-radius: 5px; box-shadow: 0 2px 5px rgb(8 24 40 / .35); color: var(--k); }
   .mark { left: -14px; bottom: -8px; background: #fff; transform: translateZ(calc(var(--s) * .62)) rotate(-14deg); }
   .bugged { right: -18px; top: -18px; background: #fff; transform: translateZ(calc(var(--s) * .6)) rotate(14deg); }
   /* Once, when it scrolls into view: drop, land, then the stop's own event */

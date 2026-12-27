@@ -27,17 +27,17 @@ import { digipet, education, experience, person, projects, sinkhole, skills, sun
 </script>
 <style>
   main { padding: 32px var(--gut) 80px; }
-  .tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; max-width: 860px; margin: 0 auto 28px; } .btn { --sh: var(--lift); }
+  .tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; max-width: 860px; margin: 0 auto 28px; }
   article { max-width: 860px; margin: auto; }
-  h1 { font-size: var(--h2); line-height: 1; margin-bottom: 12px; }
-  h2 { font-size: 1.5rem; margin: 32px 0 12px; padding-top: 14px; border-top: 3px solid var(--edge); }
+  h1 { color: var(--blue); font-size: var(--h2); line-height: 1; margin-bottom: 12px; }
+  h2 { color: var(--blue); font-size: 1.625rem; margin: 32px 0 12px; padding-top: 14px; border-top: 1.5px solid var(--edge); }
   h3 { font: 650 1.0625rem/1.4 var(--body); letter-spacing: 0; margin-top: 14px; } h3 span { font-weight: 450; color: var(--muted); }
   p { max-width: none; overflow-wrap: anywhere; } dl div { display: grid; grid-template-columns: 130px 1fr; padding: 3px 0; } dt { font-weight: 650; }
   @media print {
     @page { margin: 13mm 15mm; }
     :global(html) { color-scheme: light !important; } :global(body) { background: #fff; color: #000; font-size: 10pt; line-height: 1.36; }
     :global(.top), .tools, :global(.skip), :global(dialog) { display: none !important; }
-    main { padding: 0; } h1 { font-size: 23pt; margin-bottom: 4pt; } h2 { font-size: 12.5pt; margin: 9pt 0 3pt; padding-top: 6pt; border-top: 1pt solid #000; } h3 { font-size: 10.5pt; margin-top: 5pt; } h3 span { color: #333; }
+    h1, h2 { color: #000; } main { padding: 0; } h1 { font-size: 23pt; margin-bottom: 4pt; } h2 { font-size: 12.5pt; margin: 9pt 0 3pt; padding-top: 6pt; border-top: 1pt solid #000; } h3 { font-size: 10.5pt; margin-top: 5pt; } h3 span { color: #333; }
     dl div { grid-template-columns: 95pt 1fr; padding: 1pt 0; } section { break-inside: avoid; }
   }
 </style>

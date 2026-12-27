@@ -1,7 +1,7 @@
 ---
 import '../styles/global.css';
-import anybody from '@fontsource-variable/anybody/files/anybody-latin-wght-normal.woff2?url';
-import instrument from '@fontsource-variable/instrument-sans/files/instrument-sans-latin-wght-normal.woff2?url';
+import sign from '@fontsource/shrikhand/files/shrikhand-latin-400-normal.woff2?url';
+import text from '@fontsource-variable/hanken-grotesk/files/hanken-grotesk-latin-wght-normal.woff2?url';
 import { person, description as fallback } from '../data/site';
 import { url } from '../lib/url';
 
@@ -19,13 +19,13 @@ const ld = {
 };
 ---
 <!doctype html>
-<html lang="en" data-pal="0">
+<html lang="en" data-sky="day" data-rain="0">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    <meta name="theme-color" content="#17130f" />
+    <meta name="theme-color" content="#1f3fce" />
     {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
     <meta property="og:type" content="website" />
     <meta property="og:title" content={title} />
@@ -34,24 +34,27 @@ const ld = {
     <meta property="og:image" content={share} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="Cartoon tools with googly eyes holding up the name Sitesh Madkaikar" />
+    <meta property="og:image:alt" content="A small 3D street by the sea in Goa, with a shop for every skill, under the name Sitesh Madkaikar" />
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" href={url('favicon.svg')} type="image/svg+xml" />
     <link rel="sitemap" href={url('sitemap-index.xml')} />
-    <link rel="preload" href={anybody} as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href={instrument} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={sign} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={text} as="font" type="font/woff2" crossorigin />
     <script is:inline>
       // Before first paint, so saved settings never flash
       (function () {
-        var r = document.documentElement, calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+        var r = document.documentElement, sky, wet, calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
         r.classList.add('js');
         try {
-          var t = localStorage.getItem('sm-theme'), p = localStorage.getItem('sm-pal'), c = localStorage.getItem('sm-calm');
+          var t = localStorage.getItem('sm-theme'), c = localStorage.getItem('sm-calm'); sky = localStorage.getItem('sm-sky'); wet = localStorage.getItem('sm-rain');
           if (t === 'light' || t === 'dark') r.dataset.theme = t;
-          if (/^[0-3]$/.test(p)) r.dataset.pal = p;
           if (c === '1') calm = true;
           if (c === '0') calm = false;
         } catch (e) {}
+        // The sky follows the clock in Goa, and rain follows the monsoon months (June to September)
+        var d = new Date(Date.now() + 198e5), h = d.getUTCHours() + d.getUTCMinutes() / 60, m = d.getUTCMonth();
+        r.dataset.sky = /^(dawn|day|sunset|night)$/.test(sky) ? sky : h < 5.5 ? 'night' : h < 7.5 ? 'dawn' : h < 16.75 ? 'day' : h < 19 ? 'sunset' : 'night';
+        r.dataset.rain = wet === '1' || wet === '0' ? wet : m > 4 && m < 9 ? '1' : '0';
         if (calm) r.classList.add('calm');
       })();
     </script>

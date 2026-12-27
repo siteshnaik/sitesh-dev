@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { Batch, box, Labels, puck, solid, TONE, toon } from '../factory/toon';
+import { Batch, box, Labels, puck, solid, TONE, toon } from './toon';
 import { blip } from '../lib';
 import { ease, V, type Mini } from './stage';
 
@@ -14,7 +14,7 @@ export function query(narrow: boolean, start: Query, progress: (rows: number, qu
   const at = (i: number) => V(((i % cols) - (cols - 1) / 2) * 1.5, 0, (Math.floor(i / cols) - (rows - 1) / 2) * 1.5);
   const w = cols * 0.75 + 0.7, d = rows * 0.75 + 0.7, desk = V(0, 0, d + 1.9);
   solid([box(w * 2, 0.7, d * 2, TONE.ink, 0, -0.4, 0, 0.25), box(6.4, 0.7, 2.4, TONE.pop, desk.x, -0.4, desk.z, 0.25)], scene);
-  const cells = new Batch(box(1.12, 0.9, 1.12, 0, 0, 0.45, 0, 0.12), ROWS, toon, scene, true);
+  const cells = new Batch(box(1.12, 0.9, 1.12, 0, 0, 0.45, 0, 0.12), ROWS, toon, scene);
   const lift = new Float32Array(ROWS), heat = new Float32Array(ROWS), found = new Uint8Array(ROWS);
   const reader = new THREE.Group(); solid([puck(0.75, 0.5, TONE.hot, 0, 0, 0, 0.16, 20).rotateX(Math.PI / 2)], reader); scene.add(reader);
   const face = new Labels([{ text: 'SQL' }, { text: 'app' }], 2, scene);

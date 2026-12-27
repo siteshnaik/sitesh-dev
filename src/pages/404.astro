@@ -5,18 +5,19 @@ import { url } from '../lib/url';
 ---
 <Base title="Page not found, Sitesh Madkaikar" noindex>
   <Header home={false} />
-  <main id="main" tabindex="-1" class="on-colour">
-    <svg viewBox="0 0 320 220" aria-hidden="true"><ellipse cx="160" cy="176" rx="130" ry="34" fill="var(--zing)" stroke="#17130f" stroke-width="6" /><ellipse cx="160" cy="174" rx="98" ry="22" fill="#17130f" /><g class="fall"><rect x="112" y="50" width="96" height="88" rx="18" fill="#fff" stroke="#17130f" stroke-width="6" /><circle cx="143" cy="86" r="13" fill="#fff" stroke="#17130f" stroke-width="5" /><circle cx="177" cy="86" r="13" fill="#fff" stroke="#17130f" stroke-width="5" /><circle cx="145" cy="92" r="5" fill="#17130f" /><circle cx="179" cy="92" r="5" fill="#17130f" /><path d="M148 116q12-8 24 0" fill="none" stroke="#17130f" stroke-width="5" stroke-linecap="round" /></g></svg>
+  <main id="main" tabindex="-1">
+    <svg viewBox="0 0 320 240" aria-hidden="true"><path d="M154 44h12v196h-12z" fill="#0e2436" /><ellipse cx="160" cy="238" rx="54" ry="7" fill="#0e2436" opacity=".3" /><g class="arm"><path d="M60 56h180l26 24-26 24H60z" fill="#1f3fce" /><text x="150" y="91" text-anchor="middle" fill="#fff" font-family="Shrikhand" font-size="31">home?</text></g><g class="arm b"><path d="M250 124H92l-24 23 24 23h158z" fill="#ff5c8a" /><text x="172" y="157" text-anchor="middle" fill="#0e2436" font-family="Shrikhand" font-size="28">not here</text></g></svg>
     <h1>Page not found</h1>
-    <p class="lead">This address went down the sinkhole. Nobody is getting it back.</p>
-    <a class="btn main" href={url()}>Back to the homepage</a>
+    <p class="lead">You asked the DNS signpost for directions. This is on you.</p>
+    <a class="btn main" href={url()}>Back to the street</a>
   </main>
 </Base>
 <script>import '../scripts/shell';</script>
 <style>
-  main { display: grid; place-content: center; justify-items: center; gap: 20px; min-height: calc(100svh - var(--bar)); padding: 40px var(--gut); background: var(--hot); text-align: center; }
+  main { display: grid; place-content: center; justify-items: center; gap: 20px; min-height: calc(100svh - var(--bar)); padding: 60px var(--gut) 40px; background: linear-gradient(var(--s1), var(--s2) 85%, var(--s3)); color: var(--skyink); text-align: center; }
   svg { width: min(360px, 80vw); overflow: visible; }
-  h1 { font-size: clamp(2.5rem, 8vw, 6rem); font-weight: 900; line-height: .9; }
-  :global(html:not(.calm)) .fall { animation: teeter 3.2s ease-in-out infinite; transform-origin: 160px 140px; }
-  @keyframes teeter { 0%, 100% { transform: rotate(-5deg); } 50% { transform: translateY(8px) rotate(6deg); } }
+  h1 { font-size: clamp(2.75rem, 9vw, 7rem); line-height: .95; }
+  .arm { transform-origin: 160px 80px; }
+  :global(html:not(.calm)) .arm { animation: spin 4.5s ease-in-out infinite alternate; } :global(html:not(.calm)) .b { animation-delay: -2s; }
+  @keyframes spin { from { transform: scaleX(1) rotate(-3deg); } to { transform: scaleX(.62) rotate(3deg); } }
 </style>

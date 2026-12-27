@@ -30,7 +30,18 @@ export function blip(f = 440, t = 0.09, type: OscillatorType = 'triangle') {
   o.connect(g).connect(ac.destination);
   o.start(); o.stop(now + t);
 }
+/** Every sound on the street comes from one scale, so any mix of clicks still sounds like music */
+export const note = (i: number) => 261.6 * 2 ** ([0, 2, 4, 7, 9, 12, 14, 16][((i % 8) + 8) % 8] / 12);
 export const tune = (...f: number[]) => f.forEach((x, i) => setTimeout(() => blip(x, 0.16), i * 85));
+
+/** Soft filtered noise: the shutter's rattle, or a hush of rain */
+export function hush(kind: 'rattle' | 'rain') {
+  if (!on || !ac || calm()) return;
+  const n = kind === 'rattle' ? 0.9 : 2.2, b = ac.createBuffer(1, ac.sampleRate * n, ac.sampleRate), d = b.getChannelData(0);
+  for (let i = 0; i < d.length; i++) { const t = i / ac.sampleRate; d[i] = (Math.random() * 2 - 1) * (kind === 'rattle' ? Math.max(0, Math.sin(t * 150)) ** 6 * (1 - t / n) : Math.sin((t / n) * Math.PI)); }
+  const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = b; f.type = kind === 'rattle' ? 'bandpass' : 'lowpass'; f.frequency.value = kind === 'rattle' ? 1700 : 900; g.gain.value = kind === 'rattle' ? 0.35 : 0.05;
+  s.connect(f).connect(g).connect(ac.destination); s.start();
+}
 
 /** Confetti, only ever as a reward */
 export function burst(node: Element, n = 18, power = 170) {
@@ -38,7 +49,7 @@ export function burst(node: Element, n = 18, power = 170) {
   const r = node.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
   for (let i = 0; i < n; i++) {
     const b = el('span', 'bit'), a = rand(0, 6.28), d = rand(0.35, 1) * power, s = rand(-400, 400);
-    b.style.background = `var(--${['pop', 'zing', 'k', 'hot'][i % 4]})`;
+    b.style.background = `var(--${['pop', 'zing', 'cob', 'hot'][i % 4]})`;
     if (i % 2) b.style.borderRadius = '50%';
     document.body.append(b);
     const dx = x + Math.cos(a) * d, dy = y + Math.sin(a) * d;

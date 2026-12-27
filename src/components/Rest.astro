@@ -1,4 +1,5 @@
 ---
+import Tiles from './Tiles.astro';
 import { about, crew, education, experience, person, skills } from '../data/site';
 import { url } from '../lib/url';
 const crewOf: Record<string, string> = { PHP: 'php', Laravel: 'laravel', MySQL: 'mysql', SQLite: 'sqlite', JavaScript: 'js', Linux: 'linux', Docker: 'docker', Git: 'git', 'Raspberry Pi': 'pi', DNS: 'dns', 'C++': 'cpp' };
@@ -6,23 +7,22 @@ const line = (id: string) => crew.find((c) => c.id === id)!.says;
 ---
 <section class="band" id="experience">
   <h2 class="head">How I got here</h2>
-  <ol class="rail">
-    <li><div class="kind">Internship</div><div><h3>{experience.title}</h3><p class="org">{experience.org}</p><p>{experience.text}</p><ul class="tags muted" aria-label="Used">{experience.tech.map((t) => <li>{t}</li>)}</ul></div></li>
-    <li><div class="kind">Degree</div><div><h3>{education.title}</h3><p class="org">{education.org}</p><p>{education.text}</p></div></li>
-  </ol>
+  <div class="plaques">
+    <article class="plaque"><div><p class="kind">Internship</p><h3>{experience.title}</h3><p class="org">{experience.org}</p><p>{experience.text}</p><ul class="tags muted" aria-label="Used">{experience.tech.map((t) => <li>{t}</li>)}</ul></div></article>
+    <article class="plaque"><div><p class="kind">Degree</p><h3>{education.title}</h3><p class="org">{education.org}</p><p>{education.text}</p></div></article>
+  </div>
 </section>
 
 <section class="band skills" id="skills">
-  <div class="panel on-colour rise">
-    <h2 class="head">What I work with</h2>
-    <p class="lead">The bold ones have a job in the factory. Press one to meet them.</p>
-    <div class="groups">
-      {skills.map((g) => (
-        <div><h3>{g.group}</h3><ul>{g.items.map((s) => <li>{crewOf[s] ? <button class="chip" type="button" data-crew={crewOf[s]} data-says={line(crewOf[s])}>{s}</button> : <span>{s}</span>}</li>)}</ul></div>
-      ))}
+  <h2 class="head">What I work with</h2>
+  <p class="lead">The hanging signs belong to shops on the street up top. Press one to hear from its keeper.</p>
+  {skills.map((g) => (
+    <div class="line">
+      <h3>{g.group}</h3>
+      <ul>{g.items.map((s, i) => <li class:list={{ sign: crewOf[s] }} style={`--i:${i}`}>{crewOf[s] ? <button class="chip" type="button" data-crew={crewOf[s]} data-says={line(crewOf[s])}>{s}</button> : <span>{s}</span>}</li>)}</ul>
     </div>
-    <p class="meet" id="meet" role="status">Laravel runs the floor. DNS gives the directions, which explains a lot.</p>
-  </div>
+  ))}
+  <p class="meet" id="meet" role="status">Laravel runs the café. DNS gives directions, which explains a lot.</p>
 </section>
 
 <section class="band about" id="about">
@@ -30,7 +30,7 @@ const line = (id: string) => crew.find((c) => c.id === id)!.says;
   <p class="big">{about}</p>
 </section>
 
-<section class="band on-colour contact" id="contact">
+<section class="band contact" id="contact">
   <div>
     <h2>Let’s talk</h2>
     <p class="lead">{person.status}. A short email is plenty.</p>
@@ -52,74 +52,69 @@ const line = (id: string) => crew.find((c) => c.id === id)!.says;
   </div>
 </section>
 
+<Tiles rows={2} seed={3} />
 <footer class="on-ink">
   <span>© {new Date().getFullYear()} {person.name}</span>
   <span>Built with Astro and Three.js. No trackers. The Pi would have blocked them.</span>
   <a href="#main">Back to top</a>
-  <div class="bug" aria-hidden="true"><svg viewBox="0 0 60 60"><g stroke="var(--zing)" stroke-width="4" stroke-linecap="round" fill="none"><path d="M20 22 10 13M18 31H6M20 40 10 49M40 22l10-9M42 31h12M40 40l10 9" /></g><ellipse cx="30" cy="33" rx="14" ry="17" fill="var(--zing)" /><path d="M17 27a13 13 0 0 1 26 0z" fill="var(--hot)" /><path d="M30 28v21" stroke="#17130f" stroke-width="3" /></svg></div>
+  <button class="btn" type="button" id="b-close">Close the shop</button>
 </footer>
 
 <style>
-  .rail { position: relative; margin-top: clamp(32px, 4vw, 56px); padding-left: 40px; }
-  .rail::before { content: ''; position: absolute; left: 8px; top: 12px; bottom: 0; width: 4px; border-radius: 4px; background: var(--line); }
-  .rail::after { content: ''; position: absolute; left: 4px; top: 8px; bottom: 0; width: 12px; background: radial-gradient(circle 6px at 6px 6px, var(--text) 95%, transparent) no-repeat; }
-  :global(html:not(.calm)) .rail::after { animation: commit 8s ease-in-out infinite; }
-  @keyframes commit { 0%, 12%, 100% { transform: none; opacity: 1; } 50%, 62% { transform: translateY(54%); } 92% { transform: translateY(calc(100% - 12px)); opacity: 1; } 96% { transform: translateY(calc(100% - 12px)); opacity: 0; } 97% { transform: none; opacity: 0; } }
-  .rail li { position: relative; }
-  .rail > li { display: grid; gap: 6px 40px; padding-bottom: 48px; }
-  .rail > li:last-child { padding-bottom: 8px; }
-  .rail > li::before { content: ''; position: absolute; left: -40px; top: 4px; width: 20px; height: 20px; border: 4px solid var(--edge); border-radius: 50%; background: var(--hot); }
-  .kind { font-weight: 650; color: var(--accent); }
-  .org { margin: 6px 0 12px; font-weight: 650; } .rail .tags { margin-top: 14px; }
-  @media (min-width: 768px) { .rail > li { grid-template-columns: 150px 1fr; } .kind { padding-top: .3em; } }
+  /* Name plaques framed in tile, the way houses here wear them */
+  .plaques { display: grid; gap: clamp(20px, 3vw, 40px); margin-top: clamp(32px, 4vw, 56px); }
+  .plaque { --z: clamp(24px, 2.6vw, 40px); padding: var(--z); border-radius: 6px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath fill='%23fbfdff' d='M0 0h40v40H0z'/%3E%3Cg fill='%231f3fce'%3E%3Cpath d='M20 3c5 6 5 11 0 17-5-6-5-11 0-17zM20 37c5-6 5-11 0-17-5 6-5 11 0 17zM3 20c6-5 11-5 17 0-6 5-11 5-17 0zM37 20c-6-5-11-5-17 0 6 5 11 5 17 0z'/%3E%3Cpath d='M0 0h7a7 7 0 0 1-7 7zM40 0v7a7 7 0 0 1-7-7zM0 40v-7a7 7 0 0 1 7 7zM40 40h-7a7 7 0 0 1 7-7z'/%3E%3C/g%3E%3Ccircle cx='20' cy='20' r='3.5' fill='%23ff5c8a'/%3E%3Cpath fill='none' stroke='%23c3d3e6' d='M0 0h40v40H0z'/%3E%3C/svg%3E") 0 0 / var(--z) var(--z) round; }
+  .plaque > div { height: 100%; padding: clamp(22px, 3vw, 44px); background: var(--page); }
+  .plaque h3 { font: 400 clamp(1.75rem, 1.3rem + 1.6vw, 2.75rem)/1.08 var(--display); letter-spacing: 0; color: var(--blue); }
+  .kind { margin-bottom: 8px; font-weight: 700; color: var(--accent); }
+  .org { margin: 10px 0 14px; font-weight: 700; } .plaque .tags { margin-top: 16px; }
+  @media (min-width: 900px) { .plaques { grid-template-columns: 7fr 5fr; } }
 
-  .skills { padding-top: 0; }
-  .panel { padding: clamp(28px, 5vw, 72px); border: 3px solid var(--edge); border-radius: 32px; background: var(--pop); box-shadow: 0 8px 0 var(--lift); }
-  .panel .lead { margin-top: 16px; }
-  .panel .head::after { background: var(--k); }
-  .groups { display: grid; gap: 28px 32px; margin-top: 36px; }
-  .groups h3 { font: 650 1rem/1.3 var(--body); letter-spacing: 0; padding-bottom: 10px; border-bottom: 3px solid var(--k); }
-  .groups ul { display: flex; flex-wrap: wrap; gap: 0 18px; padding-top: 8px; }
-  .groups li { display: flex; align-items: center; min-height: 48px; }
-  .groups span { font-weight: 550; font-size: 1.125rem; }
-  .chip { min-height: 44px; padding: 0; border: 0; background: none; font: 800 1.5rem/1 var(--display); letter-spacing: -.02em; transition: transform var(--t-pop); }
-  .chip:active { transform: translateY(3px); }
-  .chip.hop { transform: translateY(-5px); transition: transform var(--t-pop); }
-  @media (hover: hover) and (pointer: fine) { .chip:hover { transform: translateY(-3px); text-decoration: underline; text-decoration-thickness: 4px; text-underline-offset: 5px; } }
-  .meet { margin-top: 28px; min-height: 3.2em; font-weight: 600; }
-  @media (min-width: 640px) { .groups { grid-template-columns: 1fr 1fr; } }
-  @media (min-width: 1280px) { .groups { grid-template-columns: repeat(4, 1fr); } .groups ul { flex-direction: column; } }
+  .skills { padding-top: 0; } .skills > .lead { margin-top: 18px; max-width: 40em; }
+  /* Each group hangs from its own line */
+  .line { display: grid; gap: 6px 32px; margin-top: 36px; }
+  .line h3 { font: 700 1.125rem/1.3 var(--body); }
+  .line ul { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 0 22px; border-top: 3px solid var(--text); }
+  .line li { display: flex; align-items: center; min-height: 82px; font-size: 1.125rem; font-weight: 600; } .line li:not(.sign) { padding-top: 24px; }
+  .sign { position: relative; padding-top: 24px; transform-origin: 50% 0; }
+  .sign::before { content: ''; position: absolute; left: 18px; right: 18px; top: 0; height: 26px; border-inline: 2px solid var(--muted); }
+  :global(html:not(.calm)) .sign { animation: swing calc(3.4s + var(--i) * .37s) ease-in-out calc(var(--i) * -.9s) infinite alternate; }
+  @keyframes swing { from { transform: rotate(-1.6deg); } to { transform: rotate(1.6deg); } }
+  .chip { position: relative; min-height: 56px; padding: 6px 22px 8px; border: 0; border-radius: 8px; background: #1f3fce; color: #fff; font: 400 1.5rem/1 var(--display); box-shadow: inset 0 0 0 3px #1f3fce, inset 0 0 0 4px rgb(255 255 255 / .6), 0 8px 14px -6px rgb(8 24 40 / .4); transition: transform var(--t-pop); }
+  .line:nth-of-type(even) .chip { background: #7fdcc4; color: #0e2436; box-shadow: inset 0 0 0 3px #7fdcc4, inset 0 0 0 4px rgb(14 36 54 / .5), 0 8px 14px -6px rgb(8 24 40 / .4); }
+  .line:nth-of-type(3n) .chip { background: #ff5c8a; color: #0e2436; box-shadow: inset 0 0 0 3px #ff5c8a, inset 0 0 0 4px rgb(14 36 54 / .5), 0 8px 14px -6px rgb(8 24 40 / .4); }
+  .chip:active { transform: scale(.94); } .chip.hop { transform: rotate(-5deg) translateY(-3px); }
+  @media (hover: hover) and (pointer: fine) { .chip:hover { transform: rotate(-3deg) scale(1.04); } }
+  .meet { margin-top: 28px; min-height: 3.2em; font-size: 1.125rem; font-weight: 600; }
+  @media (min-width: 900px) { .line { grid-template-columns: 180px 1fr; } .line h3 { padding-top: 0; margin-top: -.6em; } }
 
   .about { padding-top: 0; }
-  .big { max-width: 26em; font: 700 clamp(1.625rem, 1.1rem + 2.4vw, 3.25rem)/1.14 var(--display); letter-spacing: -.02em; }
+  .big { max-width: 30em; font: 600 clamp(1.5rem, 1.1rem + 1.9vw, 2.75rem)/1.28 var(--body); letter-spacing: -.02em; text-wrap: pretty; }
 
-  .contact { display: grid; gap: 48px; background: var(--hot); }
-  .contact h2 { font-size: clamp(3.5rem, 12.5vw, 11rem); font-weight: 900; line-height: .86; letter-spacing: -.035em; }
+  .contact { display: grid; gap: 48px; background: linear-gradient(var(--s1), var(--s2)); color: var(--skyink); }
+  .contact :focus-visible { outline-color: var(--skyink); }
+  .contact h2 { font-size: clamp(3.75rem, 14vw, 13rem); line-height: .9; }
   .contact .lead { margin-top: 24px; font-weight: 500; }
   .mail { display: inline-block; margin: 16px 0 24px; padding: 8px 0; font-size: clamp(1.125rem, 1rem + 1.6vw, 2.25rem); font-weight: 650; overflow-wrap: anywhere; }
-  .press { display: grid; gap: 16px; } .press .note { color: var(--k); font-size: 1rem; min-height: 1.5em; }
+  .press { display: grid; gap: 16px; } .press .note { color: inherit; font-size: 1rem; min-height: 1.5em; }
   .gift { position: relative; display: grid; justify-items: center; padding-top: 30px; margin-bottom: 12px; }
-  .crate { position: relative; width: 210px; height: 124px; padding: 0; border: 0; background: none; perspective: 700px; font: 800 1.125rem/1.15 var(--display); }
-  .tub { position: absolute; inset: 14px 8px 0; display: grid; place-items: center; padding: 16px 40px 0; border: 3px solid var(--k); border-radius: 0 0 16px 16px; background: var(--zing); box-shadow: 0 7px 0 rgb(0 0 0 / .32); }
-  .lid { position: absolute; z-index: 1; inset: 0 0 auto; height: 34px; border: 3px solid var(--k); border-radius: 10px; background: linear-gradient(90deg, transparent 43%, var(--pop) 43% 57%, transparent 57%) var(--zing); transform-origin: 0 100%; transition: transform var(--t-pop); }
+  .crate { position: relative; width: 210px; height: 124px; padding: 0; border: 0; background: none; perspective: 700px; color: #0e2436; font: 400 1.1875rem/1.15 var(--display); }
+  .tub { position: absolute; inset: 14px 8px 0; display: grid; place-items: center; padding: 16px 40px 0; border-radius: 0 0 8px 8px; background: linear-gradient(#c99768, #dfb487 30%); box-shadow: 0 16px 24px -10px rgb(8 24 40 / .5); }
+  .lid { position: absolute; z-index: 1; inset: 0 0 auto; height: 34px; border-radius: 6px; background: linear-gradient(90deg, transparent 43%, var(--hot) 43% 57%, transparent 57%) #efcfa6; box-shadow: 0 3px 5px rgb(8 24 40 / .25); transform-origin: 0 100%; transition: transform var(--t-pop); }
   :global(html:not(.calm)) .crate:not([aria-expanded=true]) .lid { animation: rattle 4s infinite; }
   @keyframes rattle { 0%, 80%, 100% { transform: none; } 84% { transform: translateY(-9px) rotate(-4deg); } 88% { transform: none; } 92% { transform: translateY(-6px) rotate(3deg); } }
   .crate[aria-expanded=true] .lid { transform: translate(9px, -9px) rotate(7deg); }
-  .letter { max-width: 330px; margin-top: 22px; padding: 16px 20px; border: 3px solid var(--k); border-radius: 16px; background: #fff; font-weight: 550; }
+  .letter { max-width: 330px; margin-top: 22px; padding: 16px 20px; border-radius: 4px; background: #fff; color: #0e2436; font-weight: 550; box-shadow: 0 14px 28px -10px rgb(8 24 40 / .45); }
   :global(html:not(.calm)) .letter { animation: pop var(--t-pop); } @keyframes pop { from { transform: translateY(-60px) scale(.4); } }
   :global(html:not(.js)) .gift { display: none; }
-  .hire { position: relative; overflow: hidden; min-height: 108px; border: 3px solid var(--k); border-radius: 24px; background: var(--k); color: #fff; box-shadow: 0 8px 0 rgb(0 0 0 / .32); font: 850 clamp(1.5rem, 1.2rem + 1.6vw, 2.5rem)/1.1 var(--display); touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; transition: transform var(--t-pop), box-shadow var(--t-pop); }
-  .hire:active, .hire.go { transform: translateY(8px); box-shadow: 0 0 0 rgb(0 0 0 / .32); transition: transform var(--t-press), box-shadow var(--t-press); }
+  .hire { position: relative; overflow: hidden; min-height: 108px; border: 0; border-radius: 14px; background: #1f3fce; color: #fff; box-shadow: inset 0 0 0 5px #1f3fce, inset 0 0 0 7px rgb(255 255 255 / .75), 0 18px 30px -12px rgb(8 24 40 / .55); font: 400 clamp(1.5rem, 1.2rem + 1.6vw, 2.5rem)/1.1 var(--display); touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; transition: transform var(--t-pop) ; }
+  .hire:active, .hire.go { transform: scale(.97); transition: transform var(--t-press); }
   .hire span { position: relative; }
-  .hire em { position: absolute; inset: 0; background: #5d5249; transform: scaleX(0); transform-origin: 0 50%; }
+  .hire em { position: absolute; inset: 0; background: #ff5c8a; transform: scaleX(0); transform-origin: 0 50%; }
   :global(html:not(.calm)) .hire:not(.go) em { animation: creep 6s ease-in-out infinite; }
   @keyframes creep { 0%, 60%, 100% { transform: scaleX(0); } 80% { transform: scaleX(.08); } }
   @media (min-width: 1024px) { .contact { grid-template-columns: 1.7fr 1fr; align-items: end; } }
 
   footer { position: relative; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 32px; padding: 44px var(--gut) calc(28px + env(safe-area-inset-bottom)); font-size: .9375rem; overflow: hidden; }
   footer a { display: inline-flex; align-items: center; min-height: 44px; }
-  .bug { position: absolute; left: 0; top: 2px; width: 34px; }
-  .bug svg { display: block; transform: rotate(90deg); }
-  :global(html:not(.calm)) .bug { animation: walk 22s linear infinite; }
-  @keyframes walk { 0% { transform: translateX(-40px); } 42%, 52% { transform: translateX(46vw); } 100% { transform: translateX(102vw); } }
 </style>

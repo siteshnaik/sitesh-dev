@@ -35,7 +35,7 @@ export const projects = [
     detail: '',
     tech: ['WebGL2', 'No libraries'],
     alt: 'A blue 3D coupe on a reflective studio floor',
-    mat: 'pop',
+    mat: 'cob',
     ...demo('apex-garage-3d'),
   },
   {
@@ -68,7 +68,7 @@ export const digipet = {
 export const sinkhole = {
   name: 'Pi sinkhole',
   line: 'A Raspberry Pi that says no to trackers.',
-  text: 'A college project. I set up Pi-hole, the open-source ad blocker, on a Raspberry Pi running Linux. It answers DNS for the whole network, so lookups for ads and trackers go nowhere. The factory at the top of this page is a cartoon of it.',
+  text: 'A college project. I set up Pi-hole, the open-source ad blocker, on a Raspberry Pi running Linux. It answers DNS for the whole network, so lookups for ads and trackers go nowhere.',
   tech: ['Pi-hole', 'Raspberry Pi', 'Linux', 'DNS'],
 };
 
@@ -95,17 +95,17 @@ export const skills = [
   { group: 'Also', items: ['C', 'C++', 'Java', 'WebGL'] },
 ];
 
-/** The factory crew. Used by the 3D scene and by the buttons in Skills. */
+/** Every skill keeps a shop on the street. Used by the 3D scene and by the shopfronts in Skills. */
 export const crew = [
-  { id: 'laravel', name: 'Laravel', says: 'Foreman. There’s a facade for that.' },
-  { id: 'php', name: 'PHP', says: 'Has heard it’s dead. Has a shift tomorrow.' },
-  { id: 'mysql', name: 'MySQL', says: 'Who left this unindexed?' },
-  { id: 'docker', name: 'Docker', says: 'Works in my box.' },
-  { id: 'linux', name: 'Linux', says: 'Read the manual. Lovingly.' },
-  { id: 'sqlite', name: 'SQLite', says: 'I’m one file. I’m fine.' },
-  { id: 'js', name: 'JS', says: '[object Object]!' },
-  { id: 'cpp', name: 'C++', says: 'Lifts the most. Drops the hardest.' },
-  { id: 'dns', name: 'DNS', says: 'It was me. It’s always me.' },
-  { id: 'git', name: 'Git', says: 'I remember everything.' },
-  { id: 'pi', name: 'Pi', says: 'Small. Load-bearing.' },
+  { id: 'laravel', name: 'Laravel', shop: 'Laravel Café', says: 'Everything comes with a side of Eloquent.' },
+  { id: 'php', name: 'PHP', shop: 'PHP Stores', says: 'Declared dead yearly. Open daily.' },
+  { id: 'mysql', name: 'MySQL', shop: 'MySQL Records', says: 'All our records are indexed.' },
+  { id: 'sqlite', name: 'SQLite', shop: 'SQLite Cart', says: 'The whole business fits in one file.' },
+  { id: 'js', name: 'JavaScript', shop: 'JS Deliveries', says: 'Your parcel is undefined minutes away.' },
+  { id: 'linux', name: 'Linux', shop: 'Linux Repairs', says: 'I broke it myself, so I know how it works.' },
+  { id: 'docker', name: 'Docker', shop: 'Docker Yard', says: 'It worked in my container.' },
+  { id: 'git', name: 'Git', shop: 'The Git Tree', says: 'More branches every season.' },
+  { id: 'pi', name: 'Raspberry Pi', shop: 'Pi Bakery', says: 'Small oven. Runs all night.' },
+  { id: 'dns', name: 'DNS', shop: 'DNS Signpost', says: 'Lost? It’s always me.' },
+  { id: 'cpp', name: 'C++', shop: 'C++ Haulage', says: 'Heavy loads. Mind your fingers.' },
 ] as const;

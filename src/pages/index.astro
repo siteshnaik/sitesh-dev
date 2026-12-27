@@ -8,21 +8,29 @@ import Sinkhole from '../components/Sinkhole.astro';
 import Query from '../components/Query.astro';
 import Rest from '../components/Rest.astro';
 import Dialogs from '../components/Dialogs.astro';
+import Shutter from '../components/Shutter.astro';
+import Tiles from '../components/Tiles.astro';
 ---
 <Base title="Sitesh Madkaikar, full-stack developer">
+  <Shutter />
   <Header />
   <main id="main" tabindex="-1">
     <Hero />
     <Work />
     <DigiPet />
+    <Tiles rows={2} />
     <Sinkhole />
     <Query />
     <Rest />
   </main>
   <Dialogs />
+  <p class="toast" id="toast" role="status"></p>
 </Base>
 <script>
   import '../scripts/shell';
   import '../scripts/home';
 </script>
-<style is:global>main:focus { outline: 0; }</style>
+<style is:global>main:focus { outline: 0; }
+  .toast { position: fixed; z-index: 30; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom)); translate: -50% 0; width: max-content; max-width: calc(100vw - 32px); padding: 12px 20px; border-radius: 9px; background: #0e2436; color: #fff; font-weight: 650; box-shadow: 0 12px 30px -8px rgb(4 14 26 / .6); opacity: 0; transform: translateY(20px); transition: opacity var(--t-exit), transform var(--t-exit); pointer-events: none; }
+  .toast.on { opacity: 1; transform: none; transition: opacity var(--t-snap), transform var(--t-pop); }
+</style>

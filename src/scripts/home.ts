@@ -1,6 +1,12 @@
 import { person } from '../data/site';
-import { $, blip, burst, calm, el, pick, root, store, tune } from './lib';
-import { openDialog, setPalette, setTheme, toggleCalm, toggleSound } from './shell';
+import { $, blip, burst, calm, el, hush, note, pick, root, store, tune } from './lib';
+import { openDialog, setTheme, toggleCalm, toggleSound } from './shell';
+import { closeShutter, openShutter } from './shutter';
+import { phase, PHASES, raining, setRain, setSky, skyChoice } from './sky';
+
+/* ---------- The shutter goes up as soon as the street is drawn ---------- */
+store.set('sm-visits', String((Number(store.get('sm-visits')) || 0) + 1));
+void openShutter(new Promise((r) => addEventListener('sm:hero', r, { once: true })));
 
 /* ---------- Arrivals: headings draw a line, media frames rise. Once each ---------- */
 const arrive = new IntersectionObserver((es) => es.forEach((e) => {
@@ -22,8 +28,8 @@ const spy = new IntersectionObserver((es) => es.forEach((e) => {
   if (e.isIntersecting) { links.forEach((a) => a.removeAttribute('aria-current')); l?.setAttribute('aria-current', 'true'); }
 }), { rootMargin: '-45% 0px -54% 0px' });
 document.querySelectorAll('main > section[id]').forEach((s) => spy.observe(s));
-const tick = () => { $('clock').textContent = `${new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Kolkata' })} IST`; };
-tick(); setInterval(tick, 5000);
+const tick = () => { $('now').textContent = skyChoice() !== 'live' ? `${phase()[0].toUpperCase()}${phase().slice(1)} in Goa` : `${new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Kolkata' })} in Goa`; };
+tick(); setInterval(tick, 5000); addEventListener('sm:sky', tick);
 
 /* ---------- DigiPet: roles and the request walk ---------- */
 {
@@ -105,7 +111,7 @@ tick(); setInterval(tick, 5000);
 /* ---------- Skills: press one to meet the worker; one hops now and then ---------- */
 {
   const chips = [...document.querySelectorAll<HTMLButtonElement>('.chip')];
-  chips.forEach((c) => (c.onclick = () => { $('meet').textContent = `${c.textContent}: “${c.dataset.says}”`; blip(300 + Math.random() * 300); dispatchEvent(new CustomEvent('sm:crew', { detail: c.dataset.crew })); }));
+  chips.forEach((c) => (c.onclick = () => { $('meet').textContent = `${c.textContent}: “${c.dataset.says}”`; blip(note(Math.floor(Math.random() * 8))); dispatchEvent(new CustomEvent('sm:crew', { detail: c.dataset.crew })); }));
   let vis = false;
   new IntersectionObserver(([e]) => (vis = e.isIntersecting)).observe($('skills'));
   setInterval(() => { if (!vis || calm() || document.hidden) return; const c = pick(chips); c.classList.add('hop'); setTimeout(() => c.classList.remove('hop'), 420); }, 2500);
@@ -126,6 +132,28 @@ tick(); setInterval(tick, 5000);
   b.onclick = () => { q.eager = !q.eager; b.setAttribute('aria-pressed', String(!q.eager)); go(); };
   $('q-run').onclick = go;
 }
+
+/* ---------- Sky, rain and chai ---------- */
+const nextSky = () => { setSky(PHASES[(PHASES.indexOf(phase()) + 1) % 4]); blip(note(PHASES.indexOf(phase()) + 2), 0.2); };
+$('b-sky').onclick = nextSky;
+{
+  const radios = [...document.querySelectorAll<HTMLInputElement>('input[name=sky]')], wet = $<HTMLInputElement>('c-rain');
+  const sync = () => { radios.forEach((r) => (r.checked = r.value === skyChoice())); wet.checked = raining(); if (raining()) hush('rain'); };
+  radios.forEach((r) => (r.onchange = () => { setSky(r.value); blip(note(3)); })); wet.onchange = () => setRain(wet.checked);
+  addEventListener('sm:sky', sync); sync();
+  setInterval(() => { if (raining() && !document.hidden) hush('rain'); }, 1900);
+}
+let sipped = 0, from = scrollY, glasses = 0;
+const cup = $('b-chai'), level = () => { sipped = Math.min(1, Math.abs(scrollY - from) / Math.max(1, document.body.scrollHeight - innerHeight) * 1.15); cup.style.setProperty('--drunk', sipped.toFixed(3)); };
+addEventListener('scroll', level, { passive: true });
+function refill() {
+  from = scrollY; level(); glasses++; tune(note(0), note(2), note(4)); burst(cup, 8, 60);
+  return ['One cutting chai. No charge.', 'Another one? Long page.', 'Third glass. We should talk business.', 'You may not sleep tonight. Good, more code.'][Math.min(glasses, 4) - 1];
+}
+cup.onclick = () => toast(refill());
+let toastT = 0;
+function toast(t: string) { const n = $('toast'); n.textContent = t; n.classList.add('on'); clearTimeout(toastT); toastT = window.setTimeout(() => n.classList.remove('on'), 3200); }
+$('b-close').onclick = () => void closeShutter();
 
 /* ---------- Contact ---------- */
 $('unbox').onclick = () => { const b = $('unbox'), open = $('letter').hidden; $('letter').hidden = !open; b.setAttribute('aria-expanded', String(open)); b.querySelector('.tub')!.textContent = open ? 'Delivered' : 'Open your parcel'; if (open) { burst(b, 26, 220); tune(392, 523, 659); } };
@@ -157,16 +185,24 @@ $('copy').onclick = async () => {
   const go = (id: string) => () => { term.close(); $(id).scrollIntoView(); return ''; };
   const quotes = ['Ship it, then sleep. In that order, unfortunately.', 'An index is just caring about future you.', 'It worked on the Pi.'];
   const cmds: Record<string, () => string> = {
-    help: () => 'about      who I am\nskills     what I use\nwork       jump to projects\ncontact    jump to contact\nresume     open the resume\ntheme      light or dark\ncolor      repaint the site\nsound      toggle sound\npause      clock the workers out\nshake      disturb the factory\nclear      clean up\n\nSome commands are not listed. Try things.',
+    help: () => 'about      who I am\nskills     what I use\nwork       jump to projects\ncontact    jump to contact\nresume     open the resume\ntheme      light or dark\nsound      toggle sound\npause      stop all motion\nsky        next time of day\nrain       start or stop the monsoon\nchai       refill the glass\nclose      pull the shutter down\nclear      clean up\n\nSome commands are not listed. Try things.',
     about: () => 'Sitesh Madkaikar, full-stack developer from Goa, India.\nB.E. in IT, Goa College of Engineering.\nLaravel, PHP, databases, Linux and a Raspberry Pi.',
     skills: () => 'PHP, Laravel, MySQL, SQLite\nJavaScript, HTML, CSS, Blade, Bootstrap\nLinux, Docker, Git, Bash, Raspberry Pi, DNS\nC, C++, Java',
     work: go('work'), contact: go('contact'),
     resume: () => { location.href = document.querySelector<HTMLAnchorElement>('.links a[href$="resume/"]')!.href; return 'Opening.'; },
     theme: () => { const dark = getComputedStyle(root).colorScheme === 'dark' || (!root.dataset.theme && matchMedia('(prefers-color-scheme: dark)').matches); setTheme(dark ? 'light' : 'dark'); return 'Theme switched.'; },
-    color: () => { setPalette((Number(root.dataset.pal) + 1) % 4); return 'Fresh paint.'; },
     sound: () => `Sound ${toggleSound() ? 'on' : 'off'}.`,
-    pause: () => (toggleCalm() ? 'Workers clocked out.' : 'Workers clocked in. Grumbling.'),
-    shake: () => { term.close(); $('hero').scrollIntoView(); $('shake').click(); return ''; },
+    pause: () => (toggleCalm() ? 'Everything stopped. Susegad.' : 'The street is moving again.'),
+    sky: () => { nextSky(); return `Now showing: ${phase()}.`; },
+    rain: () => { setRain(!raining()); return raining() ? 'Umbrellas up.' : 'It stopped. For now.'; },
+    chai: () => refill(),
+    close: () => { term.close(); void closeShutter(); return ''; },
+    susegad: () => { if (!calm()) toggleCalm(); return 'Goan for taking it easy. All motion is off. Type pause to start again.'; },
+    dog: () => `The shop dog has had ${Number(store.get('sm-pets')) || 0} pets from you. It is on the street, near my shop.`,
+    'php artisan migrate:fresh': () => 'Dropping all tables... only joking. The café tables are staying.',
+    'php artisan serve': () => 'Two chai, coming up.',
+    'git blame': () => 'Every line: Sitesh. Awkward.',
+    'forget me': () => { $('b-forget').click(); return 'Done. The dog is upset, but it will forgive you.'; },
     clear: () => { log.replaceChildren(); return ''; },
     whoami: () => 'guest. Possibly a recruiter. Hopefully a recruiter.',
     ls: () => 'about  skills  work  contact  resume  definitely_not_a_secret.sh',
@@ -186,7 +222,7 @@ $('copy').onclick = async () => {
   };
   const open = () => { openDialog('d-term'); if (!log.children.length) print('Welcome. Type help, or tap a command below.'); input.focus(); };
   $('t-form').onsubmit = (e) => { e.preventDefault(); run(input.value); input.value = ''; };
-  $('t-quick').append(...['help', 'about', 'skills', 'make chai', 'shake', 'pause'].map((c) => { const b = el('button', '', c) as HTMLButtonElement; b.type = 'button'; b.onclick = () => run(c); return b; }));
+  $('t-quick').append(...['help', 'about', 'skills', 'chai', 'sky', 'rain', 'close'].map((c) => { const b = el('button', '', c) as HTMLButtonElement; b.type = 'button'; b.onclick = () => run(c); return b; }));
   $('b-term').onclick = open;
   addEventListener('keydown', (e) => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); if (term.open) term.close(); else open(); } });
 }
@@ -197,7 +233,7 @@ $('copy').onclick = async () => {
   let ok: boolean | undefined, role = 0, q = { index: true, eager: true };
   addEventListener('sm:role', (e) => (role = (e as CustomEvent).detail)); addEventListener('sm:query', (e) => (q = (e as CustomEvent).detail));
   // The scenes draw their labels with this font, but must never wait for it forever
-  const font = () => Promise.race([document.fonts.load('850 40px Anybody'), new Promise((r) => setTimeout(r, 1500))]);
+  const font = () => Promise.race([document.fonts.load('40px Shrikhand'), new Promise((r) => setTimeout(r, 1500))]);
   const load: Record<string, (c: HTMLCanvasElement) => Promise<void>> = {
     'm-shelf': async (c) => {
       const [{ show }, { shelf, play }] = await Promise.all([import('./stage/stage'), import('./stage/shelf')]); await font(); show(c, shelf);
@@ -222,14 +258,14 @@ $('copy').onclick = async () => {
   document.querySelectorAll('canvas.mini').forEach((c) => near.observe(c));
 }
 
-/* ---------- The factory: loaded after the page is readable ---------- */
-const startFactory = async () => {
+/* ---------- The street: loaded after the page is readable ---------- */
+const startStreet = async () => {
   try {
     const gl = document.createElement('canvas').getContext('webgl2');
     if (!gl) throw new Error('no webgl2');
     gl.getExtension('WEBGL_lose_context')?.loseContext();
-    const { start } = await import('./factory/scene');
-    await start($<HTMLCanvasElement>('factory'), $('floor'));
-  } catch (e) { root.dataset.factory = 'off'; if (!(e instanceof Error && e.message === 'no webgl2')) console.error(e); }
+    const { start } = await import('./street/scene');
+    await start($<HTMLCanvasElement>('street'), $('hero'));
+  } catch (e) { root.dataset.hero = 'off'; dispatchEvent(new Event('sm:hero')); if (!(e instanceof Error && e.message === 'no webgl2')) console.error(e); }
 };
-if ('requestIdleCallback' in window) requestIdleCallback(startFactory, { timeout: 1200 }); else setTimeout(startFactory, 200);
+if ('requestIdleCallback' in window) requestIdleCallback(startStreet, { timeout: 1200 }); else setTimeout(startStreet, 200);

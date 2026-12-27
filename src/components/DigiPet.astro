@@ -10,16 +10,16 @@ const steps = [
   ['Database', 'Eloquent writes one row, with its foreign keys.', '$request->user()->appointments()->create($data);'],
 ];
 ---
-<section class="band" id="digipet">
+<section class="band on-cob" id="digipet">
   <div class="top">
     <div class="open"><div><p class="note">Case study</p><h2 class="head">{digipet.name}</h2></div><Parcel stop="stamped" text="Checked and stamped." /></div>
     <div class="sum"><p class="lead">{digipet.line}</p><p>{digipet.text}</p><ul class="tags muted" aria-label="Built with">{digipet.tech.map((t) => <li>{t}</li>)}</ul></div>
   </div>
   <div class="demo stage rise" id="roles">
-    <div class="doors on-colour"><canvas class="mini" id="m-doors" aria-hidden="true"></canvas><p id="d-say">Only the owner door opens for the owner pet.</p></div>
+    <div class="doors"><canvas class="mini" id="m-doors" aria-hidden="true"></canvas><p id="d-say">Only the owner door opens for the owner pet.</p></div>
     <div class="who">
       <h3>Who gets through?</h3>
-      <div class="seg on-colour" role="group" aria-label="Sign in as">
+      <div class="seg" role="group" aria-label="Sign in as">
         {['Owner', 'Clinic', 'Admin'].map((r, i) => <button type="button" aria-pressed={i === 0 ? 'true' : 'false'} data-role={r[0]}>{r}</button>)}
       </div>
       <ul class="perms">
@@ -38,7 +38,7 @@ const steps = [
 
 <style>
   .open { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; }
-  .doors { grid-column: 1 / -1; background: var(--pop); border-bottom: 3px solid var(--edge); }
+  .doors { grid-column: 1 / -1; background: linear-gradient(#cfe8f6, #f4fafc); color: #0e2436; }
   .doors .mini { height: clamp(250px, 30vw, 430px); }
   .doors p { max-width: none; padding: 0 20px 16px; font-weight: 600; text-align: center; min-height: 3.6em; }
   @media (min-width: 640px) { .doors p { min-height: 0; } }
@@ -46,31 +46,31 @@ const steps = [
   .sum { display: grid; gap: 14px; }
   .demo { display: grid; margin-top: clamp(32px, 4vw, 56px); }
   .who, .req { padding: clamp(20px, 3vw, 40px); }
-  .who { display: flex; flex-direction: column; background: var(--raised); }
+  .who { --muted: light-dark(#4b6072, #a5b9c8); display: flex; flex-direction: column; background: var(--page); color: var(--text); }
   h3 { margin-bottom: 18px; }
-  .seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 4px; border: 2px solid var(--k); border-radius: 16px; background: #fff; }
-  .seg button { min-height: 46px; border: 0; border-radius: 11px; background: none; font-weight: 650; transition: background var(--t-snap); }
-  .seg button[aria-pressed=true] { background: var(--zing); box-shadow: inset 0 0 0 2px var(--k); }
+  .seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 4px; border-radius: 12px; background: var(--raised); }
+  .seg button { min-height: 46px; border: 0; border-radius: 9px; background: none; font-weight: 650; transition: background var(--t-snap); }
+  .seg button[aria-pressed=true] { background: #1f3fce; color: #fff; }
   .perms { flex: 1; display: grid; margin-top: 10px; }
   .perms li { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 58px; border-bottom: 1px solid var(--line); font-weight: 550; }
   .perms li:last-child { border: 0; }
-  .tag { flex: none; min-width: 86px; padding: 5px 12px; border-radius: 9px; border: 2px dashed var(--edge); font-size: .875rem; text-align: center; font-weight: 650; }
-  .tag.ok { border: 2px solid var(--k); background: var(--zing); color: var(--k); }
+  .tag { flex: none; min-width: 86px; padding: 5px 12px; border-radius: 9px; border: 1.5px dashed var(--edge); color: var(--muted); font-size: .875rem; text-align: center; font-weight: 650; }
+  .tag.ok { border: 1.5px solid var(--zing); background: var(--zing); color: var(--k); }
   .req { display: flex; flex-direction: column; }
   .req-as { margin-bottom: 14px; } .req-as b { color: var(--zing); }
   .steps { position: relative; flex: 1; }
   .steps li { position: relative; }
-  .steps li:not(:last-child)::before { content: ''; position: absolute; left: 10px; top: 30px; bottom: -14px; width: 3px; background: #5d5249; }
+  .steps li:not(:last-child)::before { content: ''; position: absolute; left: 10px; top: 30px; bottom: -14px; width: 3px; background: #35536e; }
   .steps button { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 44px; padding: 0; border: 0; background: none; font-weight: 650; text-align: left; }
-  .steps i { position: relative; width: 23px; height: 23px; border: 3px solid #8d8176; border-radius: 8px; background: var(--k); }
+  .steps i { position: relative; width: 23px; height: 23px; border: 3px solid #7d97ad; border-radius: 50%; background: var(--k); }
   .steps .done i { background: var(--zing); border-color: var(--zing); }
   .steps .on i { background: var(--hot); border-color: #fff; transform: scale(1.2); transition: transform var(--t-pop); }
-  .steps .no i { background: var(--k); border-color: #ff9b8a; }
+  .steps .no i { background: var(--k); border-color: #ff8fb0; }
   .more { display: none; padding: 0 0 12px 37px; } .on .more { display: block; }
   .more p { font-size: .9375rem; }
-  pre { margin-top: 8px; padding: 12px 14px; border-radius: 12px; background: #2b2520; color: #f8f2eb; font: .8125rem/1.5 var(--mono); overflow-x: auto; }
+  pre { margin-top: 8px; padding: 12px 14px; border-radius: 12px; background: #1a3450; color: #eef5f9; font: .8125rem/1.5 var(--mono); overflow-x: auto; }
   .req .row { align-items: center; margin-top: 18px; } .res { flex: 1 1 200px; font-weight: 600; }
   .under { margin-top: 14px; }
-  @media (min-width: 768px) { .top { grid-template-columns: 5fr 7fr; gap: 40px; } }
+  @media (min-width: 1024px) { .top { grid-template-columns: 5fr 7fr; gap: 40px; } }
   @media (min-width: 900px) { .demo { grid-template-columns: 5fr 7fr; } .steps { min-height: 400px; } }
 </style>

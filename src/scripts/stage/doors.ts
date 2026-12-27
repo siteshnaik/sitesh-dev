@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { Batch, box, flat, Labels, puck, solid, TONE } from '../factory/toon';
+import { Batch, box, flat, Labels, puck, solid, TONE } from './toon';
 import { blip } from '../lib';
 import { ease, V, type Mini } from './stage';
 

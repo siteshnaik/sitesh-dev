@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { readPalette } from '../factory/toon';
+import { readPalette } from './toon';
 import { calm, root } from '../lib';
 
 /**
@@ -57,7 +57,7 @@ function size(s: Slot) {
 
 const frame = (now: number) => {
   raf = requestAnimationFrame(frame); if (!active?.mini) return;
-  const gap = now - last; last = now; slow += gap;
+  const gap = Math.max(0, now - last); last = now; // a frame's timestamp can be older than the clock slow += gap;
   if (++frames === 60) { if (slow / 60 > 34 && scale > 0.6) scale -= 0.2; slow = frames = 0; }
   active.mini.step(Math.min(0.05, gap / 1000)); paint(active);
 };
@@ -76,8 +76,7 @@ export function show(canvas: HTMLCanvasElement, build: Build) {
     gl.outputColorSpace = THREE.LinearSRGBColorSpace; readPalette();
     gl.domElement.addEventListener('webglcontextlost', (e) => { e.preventDefault(); dead = true; sync(); });
     gl.domElement.addEventListener('webglcontextrestored', () => { dead = false; slots.forEach(paint); sync(); });
-    // The palette is shared with the hero, which reads it on the same event
-    addEventListener('sm:theme', () => { readPalette(); slots.forEach(paint); });
+    addEventListener('sm:theme', () => slots.forEach(paint));
     addEventListener('sm:motion', () => { if (calm()) slots.forEach((s) => { s.mini?.settle(); paint(s); }); sync(); });
     addEventListener('sm:dialog', sync); document.addEventListener('visibilitychange', sync);
   }

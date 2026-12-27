@@ -57,7 +57,7 @@ const withTone = (g: THREE.BufferGeometry, tone: number) => {
   return g;
 };
 export const box = (w: number, h: number, d: number, tone: number, x = 0, y = 0, z = 0, r = 0.14, seg = r > 0.2 ? 3 : 1) =>
-  withTone(new RoundedBoxGeometry(w, h, d, seg, Math.min(r, w / 2.01, h / 2.01, d / 2.01)).translate(x, y, z).toNonIndexed(), tone);
+  withTone(new RoundedBoxGeometry(w, h, d, seg, Math.min(r, w / 2.01, h / 2.01, d / 2.01)).translate(x, y, z), tone);
 /** A coin with rounded edges, standing on its flat side */
 export const puck = (r: number, h: number, tone: number, x = 0, y = 0, z = 0, b = Math.min(0.12, h / 2), seg = 32) => {
   const p: THREE.Vector2[] = [new THREE.Vector2(0.0001, -h / 2)];

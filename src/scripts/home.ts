@@ -196,18 +196,20 @@ $('copy').onclick = async () => {
   const hasGl = () => { try { const g = document.createElement('canvas').getContext('webgl2'); g?.getExtension('WEBGL_lose_context')?.loseContext(); return !!g; } catch { return false; } };
   let ok: boolean | undefined, role = 0, q = { index: true, eager: true };
   addEventListener('sm:role', (e) => (role = (e as CustomEvent).detail)); addEventListener('sm:query', (e) => (q = (e as CustomEvent).detail));
+  // The scenes draw their labels with this font, but must never wait for it forever
+  const font = () => Promise.race([document.fonts.load('850 40px Anybody'), new Promise((r) => setTimeout(r, 1500))]);
   const load: Record<string, (c: HTMLCanvasElement) => Promise<void>> = {
     'm-shelf': async (c) => {
-      const [{ show }, { shelf, play }] = await Promise.all([import('./stage/stage'), import('./stage/shelf')]); await document.fonts.load('850 40px Anybody'); show(c, shelf);
+      const [{ show }, { shelf, play }] = await Promise.all([import('./stage/stage'), import('./stage/shelf')]); await font(); show(c, shelf);
       document.querySelectorAll<HTMLElement>('[data-toy]').forEach((n) => n.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse' && !calm()) play(+n.dataset.toy!); }));
     },
     'm-doors': async (c) => {
-      const [{ show }, { doors, setRole }] = await Promise.all([import('./stage/stage'), import('./stage/doors')]); await document.fonts.load('850 40px Anybody'); setRole(role);
+      const [{ show }, { doors, setRole }] = await Promise.all([import('./stage/stage'), import('./stage/doors')]); await font(); setRole(role);
       const { repaint } = show(c, (n) => doors(n, (t) => { $('d-say').textContent = t; }));
       addEventListener('sm:role', () => { setRole(role); if (calm()) repaint(); });
     },
     'm-query': async (c) => {
-      const [{ show }, { query, runQuery }] = await Promise.all([import('./stage/stage'), import('./stage/query')]); await document.fonts.load('850 40px Anybody');
+      const [{ show }, { query, runQuery }] = await Promise.all([import('./stage/stage'), import('./stage/query')]); await font();
       const { repaint } = show(c, (n) => query(n, q, (rows, count) => { $('q-rows').textContent = String(rows); $('q-count').textContent = String(count); }));
       addEventListener('sm:query', () => { runQuery(q); if (calm()) repaint(); });
     },

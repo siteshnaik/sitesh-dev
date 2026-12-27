@@ -72,6 +72,82 @@ XP, levels and toasts, click combos, slot machine, floating shapes, cursor ring,
 - LCP 2.0s, CLS 0.05, INP 200ms.
 - 30fps on an AMD A6-7310 laptop, which can only be confirmed on the real machine.
 
+## Visual system
+Values are starting points; contrast ratios are computed, layouts are not yet tested in a browser.
+
+- **Type:** Anybody for display, Instrument Sans for body. Hero `min(13.2vw, 20svh, 11.5rem)`; h2 `clamp(2.25rem, 1.5rem + 3.2vw, 4.5rem)`; h3 `clamp(1.5rem, 1.25rem + 1.1vw, 2.25rem)`; body `clamp(1rem, .96rem + .2vw, 1.125rem)`, 64ch at most; nothing under 14px.
+- **Space:** 4, 8, 12, 16, 24, 32, 48, 64, 96, 128px. **Radius:** 8 chip, 14 control, 24 card, 32 stage.
+- **Outline:** 2px controls, 3px cards. **Shadow:** solid, straight down, 4px controls, 8px cards, no blur.
+- **Light:** page `#ffffff`, raised `#f5f0ea`, text `#17130f`, muted `#5c544c`. **Dark:** page `#15120f`, raised `#241f1a`, text `#f8f2eb`, muted `#b9afa4`, control outline `#7d7267`, card shadow in the palette's hot colour.
+- **Text on colour is always ink** (at least 5.9:1). White on orange is 3.1:1 and fails.
+- **Accent text, light mode:** `#c23a0c`, `#2f5fd0`, `#b8326f`, `#4f6f00` for the four palettes.
+- **Layout:** no two neighbouring sections share a layout. Only hero and contact are full-bleed hot colour.
+- **Hero:** name full width; pitch and buttons at left, 3D stage at right (stacked on phones and portrait tablets).
+- **Projects:** Combustion Lab large, Apex Garage and Nonet beside it, "They think you're the sun" as a full-width strip.
+- **DigiPet:** heading beside summary, wide door stage, then role table and request steps. **Sinkhole:** ink section led by the game.
+- **Screenshots:** one shell for all (3px outline, 24px radius, coloured mat, 16:10), cropped to the car, engine or keypad. No fake browser bars, no recolouring.
+- **States:** every control has hover, focus, press and disabled. Focus is a 3px ring.
+- One straight ticker at most; no tilted, cropped text.
+
+## Motion system: weight, snap, settle
+| Token | Value | Use |
+|---|---|---|
+| press | 90ms `cubic-bezier(.3,0,.8,.15)` | Button down |
+| snap | 180ms `cubic-bezier(.2,.8,.2,1)` | Hover, focus |
+| pop | 320ms `cubic-bezier(.34,1.4,.64,1)` | Release, small arrivals |
+| move | 420ms `cubic-bezier(.2,.9,.25,1)` | Panels, pages |
+| exit | 160ms `cubic-bezier(.4,0,1,1)` | Departures |
+
+- **3D springs (stiffness/damping, mass 1):** light 420/26, heavy 180/22. Stagger 40ms, five items at most.
+- **Load:** text and buttons are final at 0ms. Once 3D is ready: Pi lands by 350ms, squashes by 470ms, workers climb out from 500ms, idle by 1.5s.
+- **Headings:** always readable; an ink underline draws once. No letter splitting.
+- **Sections:** text stays still; only the media frame rises 24px, once.
+- **Project cards:** lift 4px while the shadow stays grounded; the matching 3D toy turns. Opening a case study morphs the screenshot and title into the next page.
+- **Theme and palette:** the old look peels away like a sticker sheet; 3D recolours on the same frame.
+- **Rules:** feedback within 100ms, UI done within 420ms, exits faster than entrances, everything interruptible, entrances never replay, no bouncing text, no generic fade-ups.
+- **Technology:** CSS, View Transitions, WAAPI and Three.js. No GSAP or Lenis; scrolling stays native.
+- **Prototype first:** the parcel chute's 3D-to-HTML handoff. If it is off by more than 2px, the parcel lands beside the HTML instead.
+
+## Devices
+Each range has its own composition. Tablets are neither stretched phones nor squeezed desktops.
+
+| Range | Grid / gutter | Header |
+|---|---|---|
+| 320-479 | 4 / 16px | Logo, pause, menu |
+| 480-767 | 6 / 24px | Same |
+| Phone landscape (max-height 500px) | 12 / 24px plus safe area | 48px, not sticky |
+| 768-1023, and portrait to 1024 | 8 / 40px | Logo, 3 links, pause, menu |
+| 1024-1279 | 12 / 48px | All links; tools in settings |
+| 1280-1919 | 12 / 64px, max 1360px | Full |
+| 1920+ | 12, max 1680px | Full, larger type |
+
+| Section | Phone | iPad portrait | iPad landscape | Desktop |
+|---|---|---|---|---|
+| Hero | Text, then scene | Text top 45%, tall factory bottom 55% | Side by side | Side by side, long belts |
+| 3D workers | 5 | 8 | 9 | 11 |
+| Projects | One column | Lead card full width, others in pairs | Shelf beside list | Shelf beside cards |
+| Case studies | One column | Copy beside doors; table full width | 5/7 split | 5/7 split |
+| Skills | One column | 2x2 | 2x2 | 4 across |
+| Contact | Actions, then plunger | Side by side | Side by side | Side by side |
+
+Phone landscape uses a side-by-side hero with 4 workers.
+
+- **Touch:** vertical swipes always scroll, even over 3D; horizontal drags move objects; taps select. Every hover effect has a touch version. Targets at least 44x44px.
+- **Menu:** bottom sheet with links within thumb reach.
+- **iPad:** finger, trackpad and keyboard all work. Rotation reframes the scene without restarting it.
+- **iOS:** safe areas, `svh`/`dvh`, no camera jolt when Safari's toolbar moves, still image if WebGL is lost.
+
+### Must pass
+1. No sideways scroll from 320 to 2560px or at 200% zoom.
+2. Name, role and "See my work" fully visible on load at every size, including 360x640 and 844x390.
+3. Scene fills at least 35% of the hero on phones and 45% on tablets; no empty band over 160px.
+4. Navigation reachable at every width.
+5. Nothing moving touches text or controls.
+6. All 8 theme and palette pairs pass contrast.
+7. Everything works by touch alone and by keyboard alone.
+8. Paused, the page still looks composed.
+9. 30fps for 60 seconds on a real phone, a real iPad and the A6 laptop. Reported as "untested" until run.
+
 ## Phases, each publishable
 1. **Solid base:** all content, design, phone menu, 30-second version, resume, share image, accessibility, tests, deploy workflow.
 2. **Hero:** renderer, Pi, workers, incidents, pause, fallback. Show Sitesh; check speed on the laptop.
@@ -82,7 +158,7 @@ XP, levels and toasts, click combos, slot machine, floating shapes, cursor ring,
 If speed suffers, first to go: secrets, sound, attract mode, copy and resize reactions. Never cut: 30-second version, resume, hero, both case studies, accessibility.
 
 ## Tests
-Type check, lint and build; Playwright at 360, 768 and 1440 wide in Chromium, Firefox and WebKit where available; axe in both themes; keyboard path; reduced motion; WebGL off; JavaScript off; off-screen scenes stop; size limits; link check; no LinkedIn, placeholder or photo in the build.
+Type check, lint and build; Playwright at 320, 360, 390, 480, 768, 820, 1024x1366, 1180, 1280, 1440, 1920, 2560 and 844x390 in Chromium, Firefox and WebKit where available; axe in both themes; keyboard path; reduced motion; WebGL off; JavaScript off; off-screen scenes stop; size limits; link check; no LinkedIn, placeholder or photo in the build.
 
 ## Skipped
 Loading screen, full-page weather, scroll-driven camera flight, worker following the visitor, embedded Dead Cat Bounce, a second 3D renderer.

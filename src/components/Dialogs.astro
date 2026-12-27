@@ -2,7 +2,7 @@
 import { digipet, education, experience, person, projects, sinkhole } from '../data/site';
 import { url } from '../lib/url';
 ---
-<dialog id="d-quick" aria-labelledby="q-t">
+<dialog id="d-quick" class="visiting" aria-labelledby="q-t">
   <div class="dh"><h2 id="q-t">30-second version</h2><button class="x" type="button" data-close aria-label="Close"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M2 2l14 14M16 2L2 16" stroke="currentColor" stroke-width="3" stroke-linecap="round" /></svg></button></div>
   <dl>
     <div><dt>Who</dt><dd>{person.name}, {person.role.toLowerCase()}, {person.place}</dd></div>
@@ -13,21 +13,23 @@ import { url } from '../lib/url';
     <div><dt>Backend work</dt><dd>{digipet.name}: {digipet.line.toLowerCase()} {sinkhole.name}: network-wide ad blocking with Pi-hole.</dd></div>
     <div><dt>See it run</dt><dd>{projects.map((p, i) => <>{i > 0 && ', '}<a href={p.live} target="_blank" rel="noopener">{p.name}</a></>)}</dd></div>
   </dl>
-  <div class="row end"><a class="btn zing" href={`mailto:${person.email}`}>Email me</a><a class="btn" href={url('resume/')}>Resume</a><a class="btn" href={person.github} target="_blank" rel="noopener">GitHub</a></div>
+  <div class="row end"><a class="btn main" href={`mailto:${person.email}`}>Email me</a><a class="btn" href={url('resume/')}>Resume</a><a class="btn" href={person.github} target="_blank" rel="noopener">GitHub</a></div>
 </dialog>
 
 <dialog id="d-worlds" aria-labelledby="w-t">
   <div class="dh"><h2 id="w-t">Old versions of this site</h2><button class="x" type="button" data-close aria-label="Close"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M2 2l14 14M16 2L2 16" stroke="currentColor" stroke-width="3" stroke-linecap="round" /></svg></button></div>
   <div class="old">
     <a href={url('factory/')} data-world="factory"><img src={url('factory-wide.webp')} alt="Cartoon tools with googly eyes on a conveyor belt" width="1600" height="700" loading="lazy" /><span><b>The factory</b>An orange workshop run by googly-eyed tools.</span></a>
+    <a href={url('original/')} data-world="original"><img src={url('original-wide.webp')} alt="Sitesh’s name in giant black letters above a row of round cartoon characters" width="1600" height="700" loading="lazy" /><span><b>The original</b>My first site, with the bugs you squash, the levels and the slot machine.</span></a>
     <p class="note">Same facts, different place. A button there brings you back, and so does a refresh.</p>
   </div>
 </dialog>
 
-<dialog id="d-term" class="on-ink" aria-labelledby="t-t">
-  <div class="dh"><h2 id="t-t">guest@sitesh</h2><button class="x" type="button" data-close aria-label="Close terminal"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M2 2l14 14M16 2L2 16" stroke="currentColor" stroke-width="3" stroke-linecap="round" /></svg></button></div>
-  <div id="log" role="log" tabindex="0" aria-label="Terminal output"></div>
-  <form id="t-form"><label for="t-in">$<span class="sr"> command</span></label><input id="t-in" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="type help" /></form>
+<dialog id="d-term" class="receipt" aria-labelledby="t-t">
+  <div class="dh"><h2 id="t-t">The counter</h2><button class="x" type="button" data-close aria-label="Close the counter"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M2 2l14 14M16 2L2 16" stroke="currentColor" stroke-width="3" stroke-linecap="round" /></svg></button></div>
+  <p class="slogan">No returns. Questions welcome.</p>
+  <div id="log" role="log" tabindex="0" aria-label="Receipt"></div>
+  <form id="t-form"><label for="t-in">Order:</label><input id="t-in" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="help" /></form>
   <div class="quick" id="t-quick"></div>
 </dialog>
 
@@ -37,12 +39,13 @@ import { url } from '../lib/url';
   dt { color: var(--muted); } dd { font-weight: 600; }
   @media (min-width: 560px) { dl div { grid-template-columns: 120px 1fr; } }
   .end { padding: 16px 24px 28px; } .end .btn { --sh: var(--lift); }
-  #d-term .x { background: #263a6b; }
-  #log { height: min(320px, 40dvh); overflow-y: auto; padding: 4px 24px; font: .9375rem/1.55 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; }
-  #log :global(.c) { color: #8fd8cc; }
-  form { display: flex; align-items: center; gap: 10px; margin: 12px 24px; padding: 0 14px; border-radius: 14px; background: #263a6b; font-family: var(--mono); }
-  form:focus-within { outline: 3px solid #8fd8cc; }
-  #t-in { flex: 1; height: 48px; border: 0; outline: 0; background: none; font-size: 16px; }
-  .quick { display: flex; flex-wrap: wrap; gap: 8px; padding: 4px 24px 24px; }
-  .quick :global(button) { min-height: 44px; padding: 0 14px; border: 0; border-radius: 12px; background: #263a6b; font: 600 .875rem/1 var(--mono); }
+/* A till receipt: thermal paper, torn along the bottom */
+  .receipt { width: min(440px, calc(100vw - 24px)); background: #f8f6ee; color: #23273a; border-radius: 2px 2px 0 0; --cut: radial-gradient(circle at 50% 100%, #0000 5px, #000 5.5px) 50% 100% / 14px 100% repeat-x; -webkit-mask: var(--cut); mask: var(--cut); }
+  .receipt :global(:focus-visible) { outline-color: #16264f; } .receipt h2 { color: #23273a; } .receipt .x { background: #e4dfcf; color: #23273a; }
+  .slogan { margin: 0 24px; padding-bottom: 14px; border-bottom: 2px dashed #a7a08a; }
+  #log { height: min(330px, 40dvh); overflow-y: auto; padding: 14px 24px; font: .9375rem/1.55 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+  #log :global(div + .c) { margin-top: 12px; padding-top: 12px; border-top: 1px dashed #c4bda8; } #log :global(.c) { color: #27479a; font-weight: 700; }
+  form { display: flex; align-items: center; gap: 10px; margin: 0 24px; border-block: 2px dashed #a7a08a; font-family: var(--mono); } form:focus-within { background: #ece7d8; }
+  #t-in { flex: 1; min-width: 0; height: 52px; border: 0; outline: 0; background: none; color: inherit; font-size: 16px; } #t-in::placeholder { color: #66644f; opacity: 1; }
+  .quick { display: flex; flex-wrap: wrap; gap: 0 18px; padding: 10px 24px 26px; } .quick :global(button) { min-height: 44px; padding: 0; border: 0; background: none; color: #23273a; font: 600 .9375rem/1 var(--mono); text-decoration: underline; text-underline-offset: .3em; }
 </style>

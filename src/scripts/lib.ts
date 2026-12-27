@@ -42,21 +42,3 @@ export function hush(kind: 'rattle' | 'rain') {
   const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = b; f.type = kind === 'rattle' ? 'bandpass' : 'lowpass'; f.frequency.value = kind === 'rattle' ? 1700 : 900; g.gain.value = kind === 'rattle' ? 0.35 : 0.05;
   s.connect(f).connect(g).connect(ac.destination); s.start();
 }
-
-/** Confetti, only ever as a reward */
-export function burst(node: Element, n = 18, power = 170) {
-  if (calm()) return;
-  const r = node.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
-  for (let i = 0; i < n; i++) {
-    const b = el('span', 'bit'), a = rand(0, 6.28), d = rand(0.35, 1) * power, s = rand(-400, 400);
-    b.style.background = `var(--${['pop', 'zing', 'cob', 'hot'][i % 4]})`;
-    if (i % 2) b.style.borderRadius = '50%';
-    document.body.append(b);
-    const dx = x + Math.cos(a) * d, dy = y + Math.sin(a) * d;
-    b.animate([
-      { transform: `translate(${x}px,${y}px) scale(1.2)` },
-      { transform: `translate(${dx}px,${dy}px) rotate(${s}deg)`, offset: 0.45, easing: 'ease-in' },
-      { transform: `translate(${dx}px,${dy + 220}px) rotate(${s * 2}deg) scale(0)` },
-    ], { duration: rand(650, 1150), easing: 'cubic-bezier(.1,.8,.3,1)' }).onfinish = () => b.remove();
-  }
-}

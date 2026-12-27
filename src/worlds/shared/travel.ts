@@ -3,8 +3,9 @@ const PLACES = ['hero', 'work', 'digipet', 'sinkhole', 'query', 'experience', 's
 const root = document.documentElement;
 
 export function placeNow() {
-  const line = innerHeight * 0.4; let id = 'hero', at = 0;
-  for (const p of PLACES) { const r = document.getElementById(p)?.getBoundingClientRect(); if (r && r.top <= line) { id = p; at = Math.max(0, Math.min(1, -r.top / r.height)); } }
+  // The versions put their sections in different orders, so the current one is whichever started last
+  const line = innerHeight * 0.4; let id = 'hero', at = 0, best = -Infinity;
+  for (const p of PLACES) { const r = document.getElementById(p)?.getBoundingClientRect(); if (r && r.top <= line && r.top > best) { best = r.top; id = p; at = Math.max(0, Math.min(1, -r.top / r.height)); } }
   return id === 'hero' && scrollY < 40 ? 'hero:0' : `${id}:${at.toFixed(3)}`;
 }
 export async function travel(to: string) {

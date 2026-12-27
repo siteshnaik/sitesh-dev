@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { Bag, crown, FRONT, V } from './build';
+import { limb } from './animals';
 import { falloff, rng } from './surfaces';
 import { LAMPS, PALMS } from './town';
 
@@ -45,11 +46,11 @@ export function glow(scene: THREE.Scene) {
   const map = falloff(), add = { map, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false } as const, pool = new THREE.MeshBasicMaterial({ ...add, color: '#ffb866' }), halo = new THREE.SpriteMaterial({ ...add, color: '#ffc37a' }), pools = new THREE.Group(), halos = new THREE.Group();
   const lay = (x: number, y: number, z: number, w: number, d: number) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d).rotateX(-Math.PI / 2), pool); m.position.set(x, y, z); pools.add(m); };
   for (const [x, z] of LAMPS) { const d = x < 0 ? 1 : -1; lay(x + d * 0.7, 0.165, z, 6.5, 6.5); const s = new THREE.Sprite(halo); s.position.set(x + d * 0.72, 3.74, z); s.scale.setScalar(2.4); halos.add(s); }
-  for (const z of [-11.4, -21.2, -39.4, -47.8, -56.4, -65.5, -75]) lay(-3.1, 0.17, z, 4.6, 5.6); lay(-2.6, 0.168, -29.8, 7.5, 8); scene.add(pools, halos);
+  for (const z of [-11.4, -21.2, -40, -47.2, -57.2, -66.7, -74.8, -84]) lay(-3.1, 0.17, z, 4.6, 5.6); lay(-2.6, 0.168, -29.8, 7.5, 8);
   // Contact shadow under anything that stands on the ground, where the sun's shadow is too coarse to help
   const shade = new THREE.MeshBasicMaterial({ map, transparent: true, depthWrite: false, color: '#0d1420', opacity: 0.5 }), under = (x: number, y: number, z: number, w: number, d: number, a = 0) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d).rotateX(-Math.PI / 2), shade); m.position.set(x, y, z); m.rotation.y = a; scene.add(m); };
   under(-3.9, 0.155, -5.6, 2.6, 1.1, -0.62); under(-6.6, 0.15, -29.95, 2.3, 2.6); under(-5.15, 0.15, -7.45, 0.9, 0.9); under(-1.9, 0.02, 60, 1, 1);
-  return (lamp: number, sun: number) => { pool.opacity = lamp * 0.42; halo.opacity = lamp * 0.75; pools.visible = halos.visible = lamp > 0.02; shade.opacity = 0.28 + 0.3 * (1 - sun); };
+  const group = new THREE.Group(); group.add(pools, halos); scene.add(group); return Object.assign((lamp: number, sun: number) => { pool.opacity = lamp * 0.42; halo.opacity = lamp * 0.75; pools.visible = halos.visible = lamp > 0.02; shade.opacity = 0.28 + 0.3 * (1 - sun); }, { group });
 }
 
 export function rainfall(scene: THREE.Scene, n: number) {
@@ -58,21 +59,9 @@ export function rainfall(scene: THREE.Scene, n: number) {
   const u = { t: { value: 0 }, eye: { value: V() }, amount: { value: 0 }, ink: { value: new THREE.Color() } }, m = new THREE.LineSegments(g, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: u,
     vertexShader: 'uniform float t; uniform vec3 eye; attribute float end; varying float a; void main(){ vec3 b = vec3(22., 13., 26.), p = position; float s = 13. + position.x * 5.; vec3 q = p * b; q.y -= t * s; q.x -= t * 1.4; q = mod(q - eye, b) + eye - b * vec3(.5, .4, .72); q += end * vec3(.05, .46, 0.); a = (1. - end) * smoothstep(.6, 2.5, distance(q, eye)); gl_Position = projectionMatrix * viewMatrix * vec4(q, 1.); }',
     fragmentShader: 'uniform vec3 ink; uniform float amount; varying float a; void main(){ gl_FragColor = vec4(ink, a * .5 * amount);\n#include <colorspace_fragment>\n }' })); m.frustumCulled = false; scene.add(m);
-  return (t: number, amount: number, eye: THREE.Vector3, tone: THREE.Color) => { m.visible = amount > 0.02; u.t.value = t; u.amount.value = amount; u.eye.value.copy(eye); u.ink.value.copy(tone).lerp(new THREE.Color('#ffffff'), 0.4); };
+  return Object.assign((t: number, amount: number, eye: THREE.Vector3, tone: THREE.Color) => { m.visible = amount > 0.02; u.t.value = t; u.amount.value = amount; u.eye.value.copy(eye); u.ink.value.copy(tone).lerp(new THREE.Color('#ffffff'), 0.4); }, { mesh: m });
 }
 
-/** A soft tube with a different width and height at every point: enough to model an animal without a model file */
-function limb(b: Bag, hex: string, path: [number, number, number, number, number][], seg = 14, back = '') {
-  const c = new THREE.CatmullRomCurve3(path.map(([x, y, z]) => V(x, y, z))), n = path.length * 5, pos: number[] = [], idx: number[] = [], up = V(0, 1, 0);
-  for (let i = 0; i <= n; i++) {
-    const t = i / n, p = c.getPoint(t), d = c.getTangent(t), side = d.clone().cross(up).normalize(), top = side.clone().cross(d).normalize(), k = t * (path.length - 1), a = path[Math.floor(k)], q = path[Math.min(path.length - 1, Math.floor(k) + 1)], f = k % 1, s = f * f * (3 - 2 * f), cap = Math.sqrt(Math.max(0.0004, 1 - Math.max(0, 1 - i / 2.5) ** 2)) * Math.sqrt(Math.max(0.0004, 1 - Math.max(0, 1 - (n - i) / 2.5) ** 2)), w = (a[3] + (q[3] - a[3]) * s) * cap, h = (a[4] + (q[4] - a[4]) * s) * cap;
-    for (let j = 0; j < seg; j++) { const r = (j / seg) * 6.2832, v = p.clone().addScaledVector(side, Math.cos(r) * w).addScaledVector(top, Math.sin(r) * h); pos.push(v.x, v.y, v.z); if (i < n) { const o = i * seg + j, o2 = i * seg + ((j + 1) % seg); idx.push(o, o2, o + seg, o2, o2 + seg, o + seg); } }
-  }
-  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
-  // Fur: darker along the back, paler underneath, uneven all over
-  if (back) { const n = g.attributes.normal, a = new THREE.Color(hex), d = new THREE.Color(back), col: number[] = [], c = new THREE.Color(); for (let i = 0; i < n.count; i++) { const x = pos[i * 3], y = pos[i * 3 + 1], z = pos[i * 3 + 2], m = Math.sin(x * 90 + z * 40) * Math.sin(z * 110 - x * 30 + y * 70); c.copy(a).lerp(d, Math.min(1, Math.max(0, -n.getY(i) * 0.85 + 0.12 + m * 0.2))).multiplyScalar(0.94 + m * 0.1); col.push(c.r, c.g, c.b); } g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); }
-  b.add('cloth', g, hex);
-}
 /** The workshop dog, asleep in the shade. One continuous body from rump to nose, curled round on itself */
 export function dog(mats: Record<string, THREE.Material>, scene: THREE.Scene) {
   const g = new THREE.Group(), b = new Bag(), fur = '#93826c', back = '#4c4037', pale = '#cdb898', dark = '#3d2e23', ring = (a: number, r: number, y: number, w: number, h: number): [number, number, number, number, number] => [Math.cos(a) * r, y, Math.sin(a) * r, w, h];

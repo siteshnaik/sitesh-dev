@@ -1,0 +1,46 @@
+---
+import { person } from '../data/site';
+import { url } from '../lib/url';
+import Tiles from './Tiles.astro';
+---
+<section class="band post" id="contact" aria-labelledby="contact-t">
+  <div class="intro"><h2 id="contact-t">Send me a postcard</h2><p class="lead">{person.status}. Tell me what you’re building.</p></div>
+  <div class="wallside">
+    <form class="card" id="card">
+      <div class="left"><label for="note-to-me">Your message</label><textarea id="note-to-me" rows="6" placeholder="Dear Sitesh,"></textarea></div>
+      <div class="right">
+        <div class="stamp-box" aria-hidden="true"><img src={url('share.png')} alt="" width="1200" height="630" loading="lazy" /><svg class="mark" viewBox="0 0 120 120"><g fill="none" stroke="#2a2f45" stroke-width="2.500"><circle cx="50" cy="60" r="36" /><circle cx="50" cy="60" r="24" /><path d="M84 44c10-6 18 6 34 0M86 56c10-6 18 6 34 0M86 68c10-6 18 6 34 0M84 80c10-6 18 6 34 0" /></g><text x="50" y="66" text-anchor="middle" font-size="17" font-weight="700" fill="#2a2f45">GOA</text></svg></div>
+        <p class="to"><span>{person.name}</span><span>{person.place}</span><a href={`mailto:${person.email}`} id="mail">{person.email}</a></p>
+      </div>
+      <div class="send"><button class="btn main" type="submit" id="post">Post it</button><p class="note" id="post-note" role="status">Opens your email app with the message filled in.</p></div>
+    </form>
+    <div class="box" aria-hidden="true"><i></i><b>Letters</b></div>
+  </div>
+  <ul class="also"><li><button type="button" class="quiet" id="copy">Copy my email address</button></li><li><a class="quiet" href={person.github} target="_blank" rel="noopener">GitHub<span class="sr"> (new tab)</span></a></li><li><a class="quiet" href={url('resume/')}>Resume</a></li></ul>
+</section>
+
+<Tiles rows={2} seed={3} />
+<footer>
+  <span>© {new Date().getFullYear()} {person.name}</span>
+  <nav aria-label="More"><a href={url('built/')}>How this was built</a><button type="button" data-open="d-worlds" aria-haspopup="dialog">See the old versions</button><button type="button" id="b-close">Close the shop</button><a href="#main">Back to the start</a></nav>
+  <span class="note">No trackers, no cookies.</span>
+</footer>
+
+<style>
+  .post { padding-bottom: clamp(40px, 5vw, 72px); } .intro { display: grid; gap: 14px 40px; } @media (min-width: 1024px) { .intro { grid-template-columns: 5fr 7fr; align-items: end; } }
+  .wallside { position: relative; display: grid; justify-items: center; margin-top: clamp(28px, 4vw, 52px); }
+  .card { position: relative; display: grid; gap: 22px; width: min(100%, 940px); padding: clamp(20px, 3vw, 40px); background: linear-gradient(105deg, rgb(255 255 255 / .55), transparent 45%), #f6f1e2; color: #2a2f45; border-radius: 3px; box-shadow: 0 1px 2px rgb(8 16 42 / .3), 0 30px 60px -28px rgb(8 16 42 / .6); } .card :focus-visible { outline-color: #16264f; }
+  .left { display: grid; gap: 8px; align-content: start; } label { font-weight: 650; }
+  textarea { width: 100%; min-height: 216px; padding: 0 4px; border: 0; background: repeating-linear-gradient(transparent 0 34px, #b9ae92 34px 35px, transparent 35px 36px); color: inherit; font: 500 1.125rem/36px var(--body); resize: vertical; } textarea::placeholder { color: #6d6a5c; opacity: 1; }
+  .right { display: grid; gap: 20px; align-content: space-between; } .stamp-box { position: relative; justify-self: end; width: 132px; height: 158px; padding: 9px; background: #fff; }
+  .stamp-box { outline: 5px dotted #f6f1e2; outline-offset: -2.5px; box-shadow: 0 2px 5px rgb(8 16 42 / .35); } .stamp-box img { width: 100%; height: 100%; object-fit: cover; object-position: 40% 50%; } .mark { position: absolute; left: -74px; top: 34px; width: 130px; opacity: .72; rotate: -12deg; }
+  .to { display: grid; max-width: none; } .to > * { display: block; padding: 8px 2px 6px; border-bottom: 1px solid #b9ae92; font-weight: 600; } .to a { overflow-wrap: anywhere; line-height: 1.4; min-height: 44px; padding-top: 12px; }
+  .send { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; } .send .note { color: #4d5068; }
+  @media (min-width: 700px) { .card { grid-template-columns: 1fr 1fr; gap: 28px 0; } .left { padding-right: clamp(20px, 3vw, 40px); border-right: 1.5px solid #b9ae92; } .right { padding-left: clamp(20px, 3vw, 40px); } .send { grid-column: 1 / -1; } }
+  /* The slot the card drops into */
+  .box { position: relative; z-index: 1; display: grid; justify-items: center; gap: 12px; width: min(86%, 560px); margin-top: 34px; padding: 18px 24px 16px; border-radius: 9px; background: linear-gradient(172deg, rgb(255 255 255 / .22), transparent 40%, rgb(0 0 0 / .22)), #a93226; color: #f6f4ec; box-shadow: inset 0 0 0 5px #a93226, inset 0 0 0 6.5px rgb(246 244 236 / .8), 0 14px 30px -12px rgb(8 16 42 / .6); } .box i { width: 78%; height: 18px; border-radius: 4px; background: linear-gradient(#120504, #3b0f0a); box-shadow: inset 0 3px 5px #000, 0 1px 0 rgb(255 255 255 / .35); } .box b { font: 400 1.375rem/1 var(--sign); }
+  .also { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 32px; margin-top: 26px; }
+  footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 32px; padding: 28px var(--gut) calc(28px + env(safe-area-inset-bottom)); font-size: .9375rem; } footer nav { display: flex; flex-wrap: wrap; gap: 0 28px; } footer :is(a, button) { display: inline-flex; align-items: center; min-height: 44px; padding: 0; border: 0; background: none; font: inherit; color: inherit; text-decoration: underline; text-underline-offset: .22em; }
+  :global(html:not(.js)) :is(.left, .send, #copy, footer button) { display: none; }
+</style>
+<script>import '../scripts/demos/postcard';</script>

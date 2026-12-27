@@ -36,14 +36,6 @@ const links = [['Projects', at('work')], ['Demos', at('digipet')], ['Path', at('
 <dialog id="d-settings" aria-labelledby="s-t">
   <div class="dh"><h2 id="s-t">Settings</h2><button class="x" type="button" data-close aria-label="Close settings"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M2 2l14 14M16 2L2 16" stroke="currentColor" stroke-width="3" stroke-linecap="round" /></svg></button></div>
   <div class="set">
-    {home && <fieldset>
-      <legend>Light over Goa</legend>
-      <div class="skies">
-        {[['live', 'Live'], ['dawn', 'Dawn'], ['day', 'Day'], ['sunset', 'Sunset'], ['night', 'Night']].map(([v, n]) => <label><input type="radio" name="sky" value={v} /><span class={`sw ${v}`}></span>{n}</label>)}
-      </div>
-      <label class="wet"><input type="checkbox" id="c-rain" /><span>Rain</span></label>
-      <p class="note">Live follows the clock in Goa. Rain starts on its own in the monsoon, June to September. It’s the season, not a weather report.</p>
-    </fieldset>}
     <fieldset>
       <legend>Page</legend>
       <div class="seg">

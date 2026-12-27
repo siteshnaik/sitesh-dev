@@ -55,6 +55,7 @@ const ld = {
         } catch (e) {}
         // The sky follows the clock in Goa, and rain follows the monsoon months (June to September)
         var d = new Date(Date.now() + 198e5), h = d.getUTCHours() + d.getUTCMinutes() / 60, m = d.getUTCMonth();
+        if (sky > 0) h = +sky; // an hour picked on the slider
         r.dataset.sky = /^(dawn|day|sunset|night)$/.test(sky) ? sky : h < 5.5 ? 'night' : h < 7.5 ? 'dawn' : h < 16.75 ? 'day' : h < 19 ? 'sunset' : 'night';
         r.dataset.rain = wet === '1' || wet === '0' ? wet : m > 4 && m < 9 ? '1' : '0';
         if (calm) r.classList.add('calm');

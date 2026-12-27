@@ -95,9 +95,6 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .tags { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: .9375rem; font-weight: 600; }
 .row { display: flex; flex-wrap: wrap; gap: 14px; }
 
-/* Media frames rise once. Text never moves. */
-.js .rise:not(.in) { transform: translateY(24px); }
-.rise.in { transition: transform var(--t-move); }
 
 /* Buttons are enamel plates, like Goan house numbers: a fired colour with a fine inner line */
 .btn {
@@ -119,9 +116,6 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .on-cob { --muted: #dbe4ff; --accent: #fff; background: var(--cob); color: #fff; }
 .on-cob :focus-visible { outline-color: #fff; }
 
-.mini { display: block; width: 100%; touch-action: manipulation; }
-html:not(.js) :is(.mini, .shelf), [data-mini=off] :is(.mini, .shelf) { display: none; }
-.stage { border-radius: 22px; overflow: hidden; }
 
 dialog { width: min(640px, 100vw - 32px); max-height: min(84dvh, 760px); margin: auto; padding: 0; overflow: auto; overscroll-behavior: contain; border: 0; border-radius: 20px; background: var(--page); color: var(--text); box-shadow: 0 30px 80px -20px rgb(4 14 26 / .7); }
 dialog::backdrop { background: rgb(6 17 30 / .66); }
@@ -132,7 +126,6 @@ html:not(.calm) dialog[open] { animation: arrive var(--t-move); }
 .x { width: 48px; height: 48px; border: 0; border-radius: 14px; background: var(--raised); display: grid; place-items: center; }
 .x svg { width: 18px; }
 
-.bit { position: fixed; left: 0; top: 0; z-index: 70; width: 12px; height: 12px; pointer-events: none; }
 
 /* Theme change rolls the old look up like the shutter */
 ::view-transition-old(root) { z-index: 2; animation: roll var(--t-move) both; }

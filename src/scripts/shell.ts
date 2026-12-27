@@ -74,7 +74,6 @@ document.querySelectorAll<HTMLInputElement>('input[name=theme]').forEach((i) => 
 export function toggleSound() {
   setSound(!soundOn());
   const b = $('b-sound');
-  b.textContent = `Sound: ${soundOn() ? 'on' : 'off'}`;
   b.setAttribute('aria-pressed', String(soundOn()));
   blip(520);
   dispatchEvent(new Event('sm:sound'));

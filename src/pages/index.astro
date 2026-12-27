@@ -19,8 +19,15 @@ import Shutter from '../components/Shutter.astro';
   <main id="main" tabindex="-1">
     <Hero />
     <Tiles seed={5} rows={1} />
-    <Path />
-    <Directory />
+    <div class="wall">
+      <div class="bunting" aria-hidden="true">
+        {Array.from({ length: 34 }, (_, i) => (
+          <i style={`--i:${i}`} />
+        ))}
+      </div>
+      <Path />
+      <Directory />
+    </div>
     <Tiles seed={2} rows={1} />
     <Clinic />
     <Switchboard />

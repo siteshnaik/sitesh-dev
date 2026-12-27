@@ -270,6 +270,7 @@ test('the shutter can be pulled down by hand and pushed up again', async ({ page
     await page.waitForTimeout(150);
     await page.mouse.up();
   };
+  await page.locator('#b-pull').evaluate((n) => Promise.all(n.getAnimations().map((a) => a.finished)));
   const [lip] = await boxes(page, '#b-pull');
   await pull(lip.top + lip.height / 2, 250); // a short tug springs back
   await expect(page.locator('#shutter')).toBeHidden();
@@ -290,7 +291,7 @@ test('sound stays off until asked for', async ({ page }) => {
   await page.locator('#b-sky').click();
   await page.locator('#c-sound').check();
   await expect.poll(() => asked.filter((u) => /ambience/.test(u)).length).toBe(1);
-  await expect(page.locator('#b-sound')).toHaveText('Sound: on');
+  await expect(page.locator('#b-sound')).toHaveAttribute('aria-pressed', 'true');
 });
 
 test('3D stops when it is off screen', async ({ page }) => {

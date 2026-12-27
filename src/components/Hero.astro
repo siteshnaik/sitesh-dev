@@ -2,6 +2,7 @@
 import { Image } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
 import { digipet, person, projects, sinkhole, sun } from '../data/site';
+import { url } from '../lib/url';
 import engine from '../assets/combustion-lab.jpg';
 import apex from '../assets/apex-garage.jpg';
 import nonet from '../assets/nonet.jpg';
@@ -62,7 +63,8 @@ const out = { target: '_blank', rel: 'noopener' };
   <div class="tools" id="tools">
     <div class="shelf-row">
       <button class="plaque-btn stops-btn" type="button" popovertarget="p-stops">
-        All stops
+        <span class="big-only">All stops</span>
+        <span class="small-only">Street</span>
       </button>
       <button class="plaque-btn" type="button" id="b-sky" popovertarget="p-light">
         <span id="now">Goa time</span>
@@ -89,7 +91,7 @@ const out = { target: '_blank', rel: 'noopener' };
         </div>
       </dl>
       <p id="x-note"></p>
-      <a href="/sitesh-dev/built/">How this was built</a>
+      <a href={url('built/')}>How this was built</a>
     </div>
     <button
       class="line"
@@ -139,6 +141,14 @@ const out = { target: '_blank', rel: 'noopener' };
     <a class="past" href="#experience">
       Skip the walk
     </a>
+    <div class="small-only extra">
+      <button class="quiet" type="button" data-press="b-sky">
+        Light, rain and sound
+      </button>
+      <button class="quiet" type="button" data-press="b-xray">
+        X-ray
+      </button>
+    </div>
   </nav>
 
   <section class="hero" id="hero" aria-label="Introduction">
@@ -272,6 +282,7 @@ const out = { target: '_blank', rel: 'noopener' };
   }
   .hero :is(a, button, .plate),
   .panel {
+    z-index: 4;
     pointer-events: auto;
   }
   .plate {
@@ -431,8 +442,23 @@ const out = { target: '_blank', rel: 'noopener' };
   .shelf-row > * {
     pointer-events: auto;
   }
-  .stops-btn {
-    margin-right: auto;
+  .small-only {
+    display: none;
+  }
+  @media (max-width: 767px) {
+    .big-only,
+    .shelf-row > :not(.stops-btn) {
+      display: none;
+    }
+    .small-only {
+      display: inline;
+    }
+    .extra {
+      display: grid;
+      justify-items: start;
+      margin-top: 8px;
+      border-top: 1px solid var(--line);
+    }
   }
   .plaque-btn {
     display: inline-grid;
@@ -737,7 +763,9 @@ const out = { target: '_blank', rel: 'noopener' };
   }
   @media (max-width: 767px) {
     .lip {
-      display: none;
+      height: 56px;
+      scale: 0.82;
+      transform-origin: 50% 0;
     }
   }
   @media (max-aspect-ratio: 1/1) {

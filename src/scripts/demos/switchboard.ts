@@ -1,14 +1,15 @@
 import { $, blip, calm, pick, store, tune } from '../lib';
 
 /** Twenty seconds at the switchboard. A call holds its line until it is answered, cut off, or gets through. */
-const TRACKERS = ['ad-tracker.net', 'telemetry.io', 'spy-pixel.com', 'popup-ads.biz', 'clickstats.co'],
-  FRIENDS = ['git push', 'email', 'cat video', 'homework', 'updates', 'weather', 'cricket score'];
+const TRACKERS = ['ads.net', 'spy-pixel', 'telemetry', 'pop-ups', 'clickstats'],
+  FRIENDS = ['git push', 'email', 'cat video', 'homework', 'updates', 'weather', 'cricket'];
 const board = $('board'),
   msg = $('g-msg'),
   start = $('g-start'),
   jacks = [...document.querySelectorAll<HTMLButtonElement>('.jack')],
   timers = new Map<HTMLButtonElement, number>();
 let on = false,
+  played = false,
   cut = 0,
   leaks = 0,
   wrong = 0,
@@ -95,13 +96,21 @@ function stop(done: boolean) {
     return;
   }
   const score = Math.max(0, cut * 10 - leaks * 5 - wrong * 10),
-    best = Math.max(score, Number(store.get('sm-best')) || 0);
-  store.set('sm-best', String(best));
-  msg.textContent = `${score} points${wrong ? `, and ${wrong} wrong ${wrong > 1 ? 'people' : 'person'} cut off` : ''}. Your best is ${best}.`;
+    best = Math.max(score, Number(store.get('sm-best-street')) || 0);
+  store.set('sm-best-street', String(best));
+  const verdict = !cut
+    ? 'The trackers send their thanks.'
+    : leaks + wrong === 0
+      ? 'Not one mistake. The Pi is worried.'
+      : cut > leaks
+        ? 'Good shift.'
+        : 'The Pi would like its job back.';
+  msg.textContent = `${verdict} ${cut} cut off, ${leaks} got through${wrong ? `, ${wrong} wrong number${wrong > 1 ? 's' : ''}` : ''}: ${score} points. Best: ${best}.`;
   tune(392, 523);
   start.focus({ preventScroll: true });
 }
 start.onclick = () => {
+  played = true;
   jacks.forEach(clear);
   on = true;
   cut = leaks = wrong = 0;
@@ -133,5 +142,5 @@ new IntersectionObserver(([e]) => {
 }).observe(board);
 // While nobody plays, the Pi handles a call now and then
 setInterval(() => {
-  if (!on && seen && !calm() && !document.hidden && !document.querySelector('dialog[open]')) call(true);
+  if (!on && !played && seen && !calm() && !document.hidden && !document.querySelector('dialog[open]')) call(true);
 }, 900);

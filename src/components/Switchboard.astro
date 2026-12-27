@@ -11,7 +11,7 @@
         else alone.
       </p>
       <p class="note">
-        My Raspberry Pi doesn’t get to press buttons. It checks each name against a blocklist. This part is a toy.
+        The real Pi doesn’t get to press buttons. It checks each name against a blocklist. This part is a toy.
       </p>
     </div>
     <div class="console" id="board">
@@ -151,7 +151,7 @@
     min-height: 28px;
     padding: 3px;
     font: 600 0.875rem/1.15 var(--mono);
-    overflow-wrap: anywhere;
+    white-space: nowrap;
   }
   .jack[data-call] span {
     background: #f3ecd9;
@@ -192,6 +192,33 @@
   }
   :global(html:not(.js)) .console {
     display: none;
+  }
+  @media (max-width: 599px) {
+    .console {
+      gap: 12px;
+    }
+    .top-plate {
+      padding: 10px 14px;
+    }
+    .top-plate p {
+      min-height: 4.1em;
+    }
+    dd {
+      font-size: 1.375rem;
+    }
+    .jack {
+      min-height: 84px;
+      padding: 8px 3px 5px;
+      gap: 5px;
+    }
+    .jack i {
+      width: 34px;
+      height: 34px;
+    }
+    .jack span {
+      padding: 2px;
+      font-size: 0.8125rem;
+    }
   }
   @media (min-width: 600px) {
     .lines {

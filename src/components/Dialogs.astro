@@ -1,5 +1,5 @@
 ---
-import { digipet, education, experience, person, projects, sinkhole } from '../data/site';
+import { digipet, education, experience, person, projects } from '../data/site';
 import { url } from '../lib/url';
 ---
 
@@ -7,68 +7,42 @@ import { url } from '../lib/url';
   <div class="dh">
     <h2 id="q-t">30-second version</h2>
     <button class="x" type="button" data-close aria-label="Close">
-      <svg viewBox="0 0 18 18" aria-hidden="true">
-        <path d="M2 2l14 14M16 2L2 16" stroke="currentColor" stroke-width="3" stroke-linecap="round" />
-      </svg>
+      Close
     </button>
   </div>
-  <dl>
-    <div>
-      <dt>Who</dt>
-      <dd>
-        {person.name}, {person.role.toLowerCase()}, {person.place}
-      </dd>
+  <div class="card">
+    <p class="who">{person.name}</p>
+    <p class="lead">
+      {person.role} in {person.place}. {person.status}.
+    </p>
+    <p>I work mostly in PHP, Laravel and MySQL, with JavaScript in front and Linux behind.</p>
+    <p>
+      I was a {experience.title.toLowerCase()} at {experience.org}, and I have a {education.title} from {education.org}.
+      My final-year project, {digipet.name}, {digipet.line[0].toLowerCase() + digipet.line.slice(1)}
+    </p>
+    <p>
+      Three things to try:{' '}
+      {projects.map((p, i) => (
+        <>
+          {['', ', ', ' and '][i]}
+          <a href={p.live} target="_blank" rel="noopener">
+            {p.name}
+          </a>
+        </>
+      ))}
+      .
+    </p>
+    <div class="row">
+      <a class="btn main" href={`mailto:${person.email}`}>
+        Email me
+      </a>
+      <a class="quiet" href={url('resume/')}>
+        Resume
+      </a>
+      <a class="quiet" href={person.github} target="_blank" rel="noopener">
+        GitHub
+      </a>
     </div>
-    <div>
-      <dt>Status</dt>
-      <dd>{person.status}</dd>
-    </div>
-    <div>
-      <dt>Core stack</dt>
-      <dd>PHP, Laravel, MySQL, JavaScript, Linux</dd>
-    </div>
-    <div>
-      <dt>Worked at</dt>
-      <dd>
-        {experience.org}, {experience.title.toLowerCase()}
-      </dd>
-    </div>
-    <div>
-      <dt>Degree</dt>
-      <dd>
-        {education.title}, {education.org}
-      </dd>
-    </div>
-    <div>
-      <dt>Backend work</dt>
-      <dd>
-        {digipet.name}: {digipet.line.toLowerCase()} {sinkhole.name}: network-wide ad blocking with Pi-hole.
-      </dd>
-    </div>
-    <div>
-      <dt>See it run</dt>
-      <dd>
-        {projects.map((p, i) => (
-          <>
-            {i > 0 && ', '}
-            <a href={p.live} target="_blank" rel="noopener">
-              {p.name}
-            </a>
-          </>
-        ))}
-      </dd>
-    </div>
-  </dl>
-  <div class="row end">
-    <a class="btn main" href={`mailto:${person.email}`}>
-      Email me
-    </a>
-    <a class="btn" href={url('resume/')}>
-      Resume
-    </a>
-    <a class="btn" href={person.github} target="_blank" rel="noopener">
-      GitHub
-    </a>
   </div>
 </dialog>
 
@@ -76,9 +50,7 @@ import { url } from '../lib/url';
   <div class="dh">
     <h2 id="w-t">Old versions of this site</h2>
     <button class="x" type="button" data-close aria-label="Close">
-      <svg viewBox="0 0 18 18" aria-hidden="true">
-        <path d="M2 2l14 14M16 2L2 16" stroke="currentColor" stroke-width="3" stroke-linecap="round" />
-      </svg>
+      Close
     </button>
   </div>
   <div class="old">
@@ -114,9 +86,7 @@ import { url } from '../lib/url';
   <div class="dh">
     <h2 id="t-t">The counter</h2>
     <button class="x" type="button" data-close aria-label="Close the counter">
-      <svg viewBox="0 0 18 18" aria-hidden="true">
-        <path d="M2 2l14 14M16 2L2 16" stroke="currentColor" stroke-width="3" stroke-linecap="round" />
-      </svg>
+      Close
     </button>
   </div>
   <p class="slogan">No returns. Questions welcome.</p>
@@ -156,31 +126,18 @@ import { url } from '../lib/url';
   .old b {
     font-size: 1.125rem;
   }
-  dl {
-    padding: 0 24px;
-  }
-  dl div {
+  .card {
     display: grid;
-    gap: 2px 20px;
-    padding: 12px 0;
-    border-top: 1px solid var(--line);
+    gap: 14px;
+    padding: 4px 24px 28px;
+    line-height: 1.55;
   }
-  dt {
-    color: var(--muted);
+  .who {
+    color: var(--blue);
+    font: 400 clamp(1.875rem, 1.5rem + 2vw, 2.75rem)/1.1 var(--sign);
   }
-  dd {
-    font-weight: 600;
-  }
-  @media (min-width: 560px) {
-    dl div {
-      grid-template-columns: 120px 1fr;
-    }
-  }
-  .end {
-    padding: 16px 24px 28px;
-  }
-  .end .btn {
-    --sh: var(--lift);
+  .card .row {
+    margin-top: 8px;
   }
   /* A till receipt: thermal paper, torn along the bottom */
   .receipt {
@@ -198,8 +155,10 @@ import { url } from '../lib/url';
   .receipt h2 {
     color: #23273a;
   }
+  .receipt .dh {
+    background: #f8f6ee;
+  }
   .receipt .x {
-    background: #e4dfcf;
     color: #23273a;
   }
   .slogan {

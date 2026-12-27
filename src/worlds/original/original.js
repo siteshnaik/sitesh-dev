@@ -541,7 +541,7 @@ $('pdf').onclick = () => print();
   const cmds = {
     help: () => 'about      who I am\nskills     what I use\nwork       jump to projects\ncontact    jump to contact\nresume     save as PDF\ntheme      light or dark\ncolor      repaint the site\nsound      toggle sound effects\ncalm       toggle animations\ngravity    flip it\nparty      you know what this does\nclear      clean up\n\nThere may also be one that needs sudo.',
     about: () => 'Sitesh Madkaikar, full-stack developer from Goa, India.\nB.E. Information Technology, Goa College of Engineering.\nLaravel/PHP backends, relational databases, Linux and Raspberry Pi.',
-    skills: () => 'PHP, Laravel, C/C++\nMySQL, SQLite, relational design\nJavaScript, HTML5/CSS3, Bootstrap, Blade\nLinux CLI, Docker, Raspberry Pi, Git, DNS',
+    skills: () => 'PHP, Laravel, C/C++\nMySQL, SQLite\nJavaScript, HTML5/CSS3, Bootstrap, Blade\nLinux, Docker, Raspberry Pi, Git, DNS',
     work: go('work'), contact: go('contact'),
     resume: () => { $('term').close(); setTimeout(() => print(), 50); return ''; },
     theme: () => { toggleTheme(); return 'Theme switched.'; },

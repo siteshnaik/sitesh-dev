@@ -184,3 +184,20 @@ const seen = new IntersectionObserver(
 $('p-stops').addEventListener('click', (e) => {
   if ((e.target as Element).closest('a')) $('p-stops').hidePopover();
 });
+
+/* ---------- Phones keep the other controls inside the Street menu ---------- */
+document.querySelectorAll<HTMLElement>('[data-press]').forEach(
+  (b) =>
+    (b.onclick = () => {
+      $('p-stops').hidePopover();
+      if (b.dataset.press === 'b-xray') xray();
+      else $('p-light').showPopover();
+    }),
+);
+/* Touch has no hover, so say once that things here answer a tap */
+let told = !matchMedia('(hover: none)').matches;
+new MutationObserver(() => {
+  if (told || root.dataset.stop !== 'work') return;
+  told = true;
+  setTimeout(() => hear('Things on this street answer a tap. Try the dog.'), 1200);
+}).observe(root, { attributeFilter: ['data-stop'] });

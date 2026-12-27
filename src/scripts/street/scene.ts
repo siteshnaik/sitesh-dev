@@ -54,17 +54,17 @@ function poses(aspect: number, short: boolean): Pose[] {
       t: V(-6.6, 1.95, -29.95),
       fov: tall ? (slim ? 62 : 55) : 43,
       ox,
-      oy,
+      oy: oy - 0.07,
     },
   ];
-  // Then, for every shop: a look down the road, and an arrival. Each row is the shop's place and how far to stand from it: [z, x, y, dz, look x, look y, lens]
+  // Then, for every shop: a look down the road, and an arrival. Each row is the shop's place and how far to stand from it: [z, x, y, dz, look x, look y, lens, extra step back on tall screens, how far to slide the picture down so the sign clears the header]
   let from = -29.95;
-  for (const [z, x, y, dz, tx, ty, lens, back] of [
-    [-39.95, 1.7, 1.6, 1.9, -7, 1.75, 42, 1.3],
-    [-50.45, -1.5, 1.5, 0.75, -4.6, 1.32, 40, 0.5],
-    [-57.15, 2.3, 1.45, 2.4, -7.2, 1.25, 45, 0.6],
-    [-66.75, -0.7, 1.8, 1, -5.6, 1.5, 42, 1.6],
-    [-74.75, -1.35, 1.7, 0.6, -5.6, 1.5, 44, 1.6],
+  for (const [z, x, y, dz, tx, ty, lens, back, drop] of [
+    [-39.95, 1.7, 1.6, 1.9, -7, 1.75, 42, 1.3, 0.07],
+    [-50.45, -1.5, 1.5, 0.75, -4.6, 1.32, 40, 0.5, 0],
+    [-57.15, 2.3, 1.45, 2.4, -7.2, 1.25, 45, 0.6, 0.13],
+    [-66.75, -0.7, 1.8, 1, -5.6, 1.5, 42, 1.6, 0],
+    [-74.75, -1.35, 1.7, 0.6, -5.6, 1.5, 44, 1.6, 0],
   ]) {
     list.push(
       { p: V(1.6, 1.6, (from + z) / 2 + 2.6), t: V(-2.3, tall ? 2.6 : 2.15, z - 7), fov: f + 5, ox: 0, oy: 0 },
@@ -73,7 +73,7 @@ function poses(aspect: number, short: boolean): Pose[] {
         t: V(tx, ty, z),
         fov: tall ? (slim ? 60 : 52) : lens,
         ox,
-        oy,
+        oy: oy - drop,
       },
     );
     from = z;
@@ -604,10 +604,33 @@ export async function start(canvas: HTMLCanvasElement, walk: HTMLElement) {
       k = (at - o[axis]) / d[axis];
     return k > 0 && Number.isFinite(k) ? hit.copy(o).addScaledVector(d, k) : null;
   };
+  /** Whatever answers a click under the pointer. The cursor turns into a hand over the same things */
+  const close = (p: THREE.Vector3, r: number) => ray.ray.distanceToPoint(p) < r && p.distanceTo(camera.position) < 16;
+  function under(): (() => void) | undefined {
+    const i = swing.findIndex(({ g }) => close(hit.set(g.position.x, g.position.y - 0.4, g.position.z), 0.42));
+    if (i >= 0)
+      return () => {
+        nudge[i] = 0.5;
+        blip(note(i), 0.18);
+        dispatchEvent(new CustomEvent('sm:sign', { detail: swing[i].t }));
+      };
+    if (u < 2 && close(hit.copy(cat.g.position).setY(1.4), 0.4))
+      return () => {
+        hear('The cat has seen your cursor. It isn’t impressed.');
+        blip(620, 0.3, 'sine');
+      };
+    if (close(hit.set(-5.35, 0.3, -31.55), 0.5)) return () => dispatchEvent(new Event('sm:pet'));
+    if (stall?.group.visible && close(stall.hit, 1.3))
+      return () => {
+        stall?.pour();
+        dispatchEvent(new Event('sm:chai'));
+      };
+  }
   let stirred = false;
   function feel() {
     if (!stirred) return;
     ray.setFromCamera(ndc, camera);
+    walk.style.cursor = under() ? 'pointer' : '';
     const w = cross('x', FRONT);
     over = !!w && w.y > 0.2 && w.y < 7 && w.z < -8 && w.z > -90;
     if (over) touch.set(hit.x, hit.y, hit.z, touch.w);
@@ -643,22 +666,11 @@ export async function start(canvas: HTMLCanvasElement, walk: HTMLElement) {
     if ((e.target as Element).closest('a, button, input, .enamel, .tools')) return;
     aim(e);
     ray.setFromCamera(ndc, camera);
-    const close = (p: THREE.Vector3, r: number) => ray.ray.distanceToPoint(p) < r && p.distanceTo(camera.position) < 16;
     wetAt();
-    const i = swing.findIndex(({ g }) => close(hit.set(g.position.x, g.position.y - 0.4, g.position.z), 0.42)),
-      here = HALTS.findIndex((h) => h && Math.abs(h - u) < 0.6) - 1;
-    if (i >= 0) {
-      nudge[i] = 0.5;
-      blip(note(i), 0.18);
-      dispatchEvent(new CustomEvent('sm:sign', { detail: swing[i].t }));
-    } else if (u < 2 && close(hit.copy(cat.g.position).setY(1.4), 0.4)) {
-      hear('The cat has seen your cursor. It isn’t impressed.');
-      blip(620, 0.3, 'sine');
-    } else if (close(hit.set(-5.35, 0.3, -31.55), 0.5)) dispatchEvent(new Event('sm:pet'));
-    else if (stall?.group.visible && close(stall.hit, 1.3)) {
-      stall.pour();
-      dispatchEvent(new Event('sm:chai'));
-    } else if (here === 0) {
+    const act = under();
+    if (act) return act();
+    const here = HALTS.findIndex((h) => h && Math.abs(h - u) < 0.6) - 1;
+    if (here === 0) {
       wantRev = 4;
       blip(90, 0.4, 'sawtooth');
     } else if (here > 0) shops[here - 1]?.tap();

@@ -759,11 +759,9 @@ export function town(mats: Record<string, THREE.Material>, scene: THREE.Scene) {
   };
   const faces: THREE.MeshStandardMaterial[] = [],
     swing: { g: THREE.Object3D; k: number; t: string }[] = [];
-  const front = (z: number, x: number, y: number, w: number, h: number, map: THREE.Texture) => {
+  const front = (z: number, x: number, y: number, w: number, h: number, map: THREE.Texture, out = 0.13) => {
     const p = plank(map, w, h);
-    p.g.applyMatrix4(
-      new THREE.Matrix4().multiplyMatrices(onStreet(z), new THREE.Matrix4().makeTranslation(x, y, 0.13)),
-    );
+    p.g.applyMatrix4(new THREE.Matrix4().multiplyMatrices(onStreet(z), new THREE.Matrix4().makeTranslation(x, y, out)));
     scene.add(p.g);
     faces.push(p.face);
   };
@@ -772,7 +770,7 @@ export function town(mats: Record<string, THREE.Material>, scene: THREE.Scene) {
   front(-35.65, 4.3, 3.62, 5.2, 0.66, board('DigiPet Clinic', 1200, 152, '#2b6f86', '#f4f2ea', '#cfe0ea'));
   front(-44.3, 2.7, 3.62, 3.4, 0.42, board('Pi Bakery', 900, 111, '#f0efe9', '#1f5a4c', '#1f5a4c'));
   front(-51.95, 5.2, 3.92, 6.2, 0.78, board('Apex Garage', 1200, 151, '#3c3f78', '#f4f2ea', '#a5a6c6'));
-  front(-62.4, 4.3, 3.46, 4.8, 0.5, board('Nonet Electronics', 1200, 125, '#f0efe9', '#27479a', '#27479a'));
+  front(-62.4, 4.3, 3.46, 4.8, 0.5, board('Nonet Electronics', 1200, 125, '#f0efe9', '#27479a', '#27479a'), 1.06);
   front(-79.5, 4.5, 3.28, 4.2, 0.55, board('PHP Stores', 1100, 144, '#3c3f78', '#f4f2ea', '#a5a6c6'));
   for (const [z, y, t, bg, fg] of [
     [-16.6, 3.1, 'Laravel Café', '#27479a', '#f4f2ea'],

@@ -330,6 +330,36 @@ export function cabinet(mats: Mats): Shop {
         '#26352f',
       );
   }
+  // Hinges, a latch, streaks of rust and a warning plate: the doors have been out here for years
+  for (const s of [-1, 1]) {
+    const door = (mat: string, hex: string, dw: number, dh: number, dx: number, dy: number, dd = 0.008) =>
+      b.add(
+        mat,
+        new THREE.BoxGeometry(dw, dh, dd)
+          .translate(s * dx, dy, 0.02)
+          .rotateY(s * -0.62)
+          .translate(x + (s * w) / 2, y + 0.08 + h / 2, 0.48),
+        hex,
+      );
+    for (const dy of [-0.62, 0, 0.62]) door('metal', '#8f9a97', 0.05, 0.13, 0.035, dy, 0.03);
+    for (const [dw, dh, dx, dy] of [
+      [0.5, 0.012, 0.28, 0.8],
+      [0.5, 0.012, 0.28, -0.8],
+      [0.012, 1.6, 0.525, 0],
+    ])
+      door('enamel', '#2f4a40', dw, dh, dx, dy);
+    for (let i = 0; i < 9; i++)
+      door(
+        'enamel',
+        i % 2 ? '#6b4a35' : '#57483a',
+        0.008 + r() * 0.014,
+        0.05 + r() * 0.2,
+        0.08 + r() * 0.42,
+        -0.62 - r() * 0.1,
+        0.003,
+      );
+    for (let i = 0; i < 7; i++) door('dark', '#22312b', 0.3, 0.02, 0.28, 0.42 - i * 0.055);
+  }
   b.box('wood', '#b9a27d', w - 0.1, h - 0.1, 0.02, x, y + 0.13, 0.1);
   // The Pi, drawn larger than life so it can be recognised
   const px = x - 0.1,
@@ -375,7 +405,7 @@ export function cabinet(mats: Mats): Shop {
   const inn = [0, 1, 2, 3, 4, 5].map((i) =>
     wire(
       [
-        [x - 0.45 + i * 0.05, 1.9, 0.14],
+        [x - 0.42 + i * 0.035, 1.97, 0.16],
         [x - 0.5 + i * 0.03, 1.6 - i * 0.02, 0.19 + i * 0.012],
         [x - 0.5 + i * 0.02, 1.15, 0.24],
         [x - 0.42 + i * 0.05, 0.98, 0.31],
@@ -414,6 +444,9 @@ export function cabinet(mats: Mats): Shop {
     '#22282d',
     0.013,
   );
+  // The house wires come in through a gland in the roof
+  b.box('dark', '#1c2226', 0.3, 0.07, 0.1, x - 0.33, 1.95, 0.16);
+  b.box('dark', '#1c2226', 0.09, 0.07, 0.08, x + 0.44, 1.95, 0.14);
   for (let i = 0; i < 4; i++)
     b.rod(
       'rubber',
@@ -457,11 +490,30 @@ export function cabinet(mats: Mats): Shop {
       0.36,
       0.12,
     ),
-    x + 0.3,
-    0.98,
+    x - 0.1,
+    0.7,
     0.125,
     0,
   );
+  const plate = flat(
+    painted(300, 300, (g) => {
+      g.fillStyle = '#e9e4d2';
+      g.fillRect(0, 0, 300, 300);
+      g.strokeStyle = '#1f5a4c';
+      g.lineWidth = 10;
+      g.strokeRect(14, 14, 272, 272);
+      g.fillStyle = '#1f5a4c';
+      g.textAlign = 'center';
+      g.font = `400 64px ${SIGN}`;
+      g.fillText('Box 53', 150, 130);
+      g.font = `700 34px ${PLAIN}`;
+      g.fillText('Ask me for', 150, 190);
+      g.fillText('directions', 150, 232);
+    }),
+    0.26,
+    0.26,
+  );
+  put(plate, x - w / 2 - 0.25, 1.22, 0.7, 0.62);
   // Lookups: small lights that travel the wires
   const dot = new THREE.InstancedMesh(new THREE.SphereGeometry(0.015, 10, 8), new THREE.MeshBasicMaterial(), 14),
     led = new THREE.InstancedMesh(new THREE.SphereGeometry(0.008, 8, 6), new THREE.MeshBasicMaterial(), 11),

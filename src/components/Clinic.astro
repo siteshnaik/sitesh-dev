@@ -6,10 +6,10 @@ const ROLES = [
   ['A', 'Admin'],
 ] as const;
 const register = [
-  ['Find a nearby clinic', 'OCA'],
-  ['Request an appointment', 'O'],
-  ['Update a treatment note', 'C'],
-  ['Manage user accounts', 'A'],
+  ['Look up clinics', 'OCA'],
+  ['Book a visit', 'O'],
+  ['Write in the treatment notes', 'C'],
+  ['Close an account', 'A'],
 ];
 const desks = [
   [
@@ -94,7 +94,7 @@ const desks = [
           ))}
         </tbody>
       </table>
-      <p class="note">A simplified illustration that runs in your browser. It isn’t DigiPet’s own code or rule set.</p>
+      <p class="note">My simplified version for this page, not DigiPet’s real rules or code.</p>
     </div>
     <div class="slip-paper">
       <div class="head">
@@ -331,6 +331,10 @@ const desks = [
     font-weight: 700;
   }
   @media (max-width: 599px) {
+    pre {
+      white-space: pre-wrap;
+      font-size: 0.8125rem;
+    }
     .stamps {
       grid-template-columns: 1fr;
     }

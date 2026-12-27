@@ -1,7 +1,7 @@
 {
-  "page": 42,
+  "page": 43,
   "fonts": 67,
-  "street": 185,
+  "street": 186,
   "models": 0,
   "stops": [
     {
@@ -17,12 +17,12 @@
     {
       "name": "DigiPet clinic",
       "calls": 243,
-      "triangles": 481000
+      "triangles": 482000
     },
     {
       "name": "Cable box",
-      "calls": 251,
-      "triangles": 494000
+      "calls": 252,
+      "triangles": 495000
     },
     {
       "name": "Apex Garage",

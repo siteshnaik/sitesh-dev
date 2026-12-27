@@ -13,7 +13,7 @@ const white = '#f2f1ec', H: House[] = [
   { z: -60.5, len: 10, h: 6.7, wall: '#f3f1ea', trim: white, wood: '#1f5a4c', roof: 'flat', holes: [{ x: 5, y: 0.12, w: 4.4, h: 2.8, kind: 'shop' }, { x: 2, y: 4.1, w: 1, h: 1.8, kind: 'window' }, { x: 5, y: 4.1, w: 1, h: 1.8, kind: 'window' }, { x: 8, y: 4.1, w: 1, h: 1.8, kind: 'window' }] },
   { z: -70.6, len: 9, h: 6.2, wall: '#7f9fc6', trim: white, wood: '#f0efe9', roof: 'tiles', holes: [{ x: 4.5, y: 0.12, w: 4.4, h: 2.8, kind: 'shop' }, { x: 2, y: 4.1, w: 1, h: 1.7, kind: 'window' }, { x: 7, y: 4.1, w: 1, h: 1.7, kind: 'window' }] },
 ];
-export const LAMPS: [number, number][] = [[-3.35, -14], [3.7, -15], [-3.35, -21], [3.7, -36], [-3.35, -46], [3.7, -58]];
+export const LAMPS: [number, number][] = [[-3.35, -11.3], [3.7, -15.6], [-3.35, -21], [3.7, -36], [-3.35, -46], [3.7, -58]];
 export const PALMS: [number, number, number, number][] = [[6.9, -13, 9.6, 0.4], [7.4, -21, 8.2, -0.5], [7, -38.5, 10.2, 0.6], [7.5, -47, 8.6, -0.3], [6.9, -56, 9.8, 0.5], [7.4, -67, 9, -0.4], [7, -80, 9.6, 0.3], [-15.6, -3.5, 8.6, 0.9]];
 export const WORKSHOP = { x: FRONT, z: -29.8 };
 
@@ -56,6 +56,19 @@ export function town(mats: Record<string, THREE.Material>, scene: THREE.Scene) {
     for (const x of [-0.6, 0.62]) { b.add('rubber', new THREE.TorusGeometry(0.19, 0.055, 10, 26).translate(x, 0.24, 0), '#2a2e31'); b.add('metal', new THREE.CylinderGeometry(0.15, 0.15, 0.07, 20).rotateX(Math.PI / 2).translate(x, 0.24, 0), tin); b.add('metal', new THREE.CylinderGeometry(0.05, 0.05, 0.12, 12).rotateX(Math.PI / 2).translate(x, 0.24, 0), '#7f888d'); }
     b.rod('metal', tin, V(0.62, 0.24, 0.07), V(0.47, 1.02, 0.02), 0.022); b.rod('metal', tin, V(0.47, 1.08, -0.33), V(0.47, 1.08, 0.33), 0.018); for (const s of [-1, 1]) { b.rod('rubber', '#2a2e31', V(0.47, 1.08, s * 0.24), V(0.44, 1.07, s * 0.37), 0.024); b.rod('metal', tin, V(0.46, 1.1, s * 0.22), V(0.38, 1.36, s * 0.32), 0.007); b.add('metal', new THREE.SphereGeometry(0.06, 12, 8).scale(0.35, 1, 1).translate(0.38, 1.38, s * 0.33), tin); }
     side([[0.4, 0.99], [0.4, 1.13], [0.52, 1.17], [0.6, 1.08], [0.56, 0.99], [0.4, 0.99]], 0.12, body, 0.05); b.add('metal', new THREE.SphereGeometry(0.075, 16, 10).scale(0.5, 1, 1).translate(0.64, 1.08, 0), '#eef3f4'); b.rod('metal', tin, V(-0.3, 0.26, 0.17), V(-0.38, 0.01, 0.24), 0.014); b.place = new THREE.Matrix4();
+  }
+
+  /* The coconut seller's cart, by the sea wall */
+  {
+    b.place = new THREE.Matrix4().makeRotationY(0.16).setPosition(4.45, 0.14, -20.4); const green = ['#6f9a45', '#84a94f', '#5c8740', '#9ab35d'];
+    for (const x of [-0.42, 0.42]) for (const z of [-0.95, 0.95]) b.rod('wood', '#77604a', V(x, 0.3, z), V(x, 0.98, z), 0.035); for (let i = 0; i < 6; i++) b.box('wood', i % 2 ? '#2f7f86' : '#3a8d92', 0.17, 0.045, 2.3, -0.44 + i * 0.176, 0.8, 0); for (const x of [-0.53, 0.53]) for (const y of [0.86, 1.0]) b.box('wood', '#2b6f86', 0.035, 0.1, 2.34, x, y, 0); for (const z of [-1.16, 1.16]) b.box('wood', '#2b6f86', 1.08, 0.24, 0.035, 0, 0.86, z);
+    b.box('enamel', '#f2efe4', 0.012, 0.2, 1.5, -0.553, 0.87, 0); for (let i = 0; i < 7; i++) b.box('enamel', i % 2 ? '#a93226' : '#2346a8', 0.016, 0.08, 0.12, -0.556, 0.93, -0.6 + i * 0.2);
+    for (const x of [-0.56, 0.56]) { b.add('rubber', new THREE.TorusGeometry(0.36, 0.028, 8, 34).rotateY(Math.PI / 2).translate(x, 0.39, 0.35), '#2a2e31'); b.add('metal', new THREE.CylinderGeometry(0.045, 0.045, 0.09, 12).rotateZ(Math.PI / 2).translate(x, 0.39, 0.35), '#8b949b'); for (let i = 0; i < 9; i++) { const a = (i / 9) * 6.283; b.rod('metal', '#a9b1b6', V(x, 0.39, 0.35), V(x, 0.39 + Math.sin(a) * 0.35, 0.35 + Math.cos(a) * 0.35), 0.006, 0.006, 5); } } b.rod('metal', '#8b949b', V(-0.56, 0.39, 0.35), V(0.56, 0.39, 0.35), 0.018);
+    for (const x of [-0.36, 0.36]) b.rod('wood', '#77604a', V(x, 0.82, 1.1), V(x, 0.95, 1.75), 0.024); b.rod('wood', '#77604a', V(-0.36, 0.95, 1.75), V(0.36, 0.95, 1.75), 0.024);
+    const q = rng(77); for (let y = 0; y < 4; y++) for (let i = 0; i < 4 - y; i++) for (let k = 0; k < 7 - y; k++) { const s = 0.115 + q() * 0.02; b.add('enamel', new THREE.SphereGeometry(s, 12, 9).scale(1, 1.14, 1).rotateX(q() * 1.4 - 0.7).rotateZ(q() - 0.5).translate((i - (3 - y) / 2) * 0.235 + q() * 0.03, 0.97 + y * 0.18, (k - (6 - y) / 2) * 0.245 - 0.12 + q() * 0.03), green[Math.floor(q() * 4)]); }
+    // Parasol: eight panels, each sagging a little, on a pole through the cart
+    b.rod('wood', '#8f7a63', V(0, 0.82, 0.92), V(0, 2.62, 0.72), 0.022); const top = V(0, 2.66, 0.7), R = 1.42; for (let i = 0; i < 8; i++) { const at = (a: number, k: number, sag: number) => V(Math.cos(a) * R * k, -0.5 * k ** 1.3 - sag, Math.sin(a) * R * k).add(top), pos: number[] = [], a0 = (i / 8) * 6.283, da = 6.283 / 8; for (let j = 0; j < 5; j++) for (let m = 0; m < 4; m++) { const p = (jj: number, mm: number) => at(a0 + (da * mm) / 4, jj / 5, Math.sin((mm / 4) * Math.PI) * (jj / 5) * 0.05); for (const v of [p(j, m), p(j + 1, m), p(j + 1, m + 1), p(j, m), p(j + 1, m + 1), p(j, m + 1)]) pos.push(v.x, v.y, v.z); } for (let m = 0; m < 4; m++) { const p = (mm: number) => at(a0 + (da * mm) / 4, 1, Math.sin((mm / 4) * Math.PI) * 0.05), u = p(m), v = p(m + 1), d = Math.sin(((m + 0.5) / 4) * Math.PI) * 0.09 + 0.05; for (const w of [u, v, V(v.x, v.y - d, v.z), u, V(v.x, v.y - d, v.z), V(u.x, u.y - d, u.z)]) pos.push(w.x, w.y, w.z); } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.computeVertexNormals(); b.add('cloth', g, i % 2 ? '#f4f3ee' : '#a93a2e'); }
+    b.place = new THREE.Matrix4();
   }
 
   /* The church at the end, and the hill behind it */

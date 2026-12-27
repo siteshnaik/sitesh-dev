@@ -77,7 +77,7 @@ export async function start(canvas: HTMLCanvasElement, walk: HTMLElement) {
     const inside = clamp((u - 2.7) * 3); near.intensity = dusk * 34 * (1 - inside * 0.2) + inside * (1 - dusk) * 32; near.color.set('#ffd6a4').lerp(DAYLIGHT, inside * (1 - dusk)); if (inside) near.position.set(-2.7, 2.5, -28);
   }
   function pose(t: number, dt: number) {
-    world.t.value = dome.u.t.value = water.u.t.value = t; const wind = 1 + wet * 1.1; sway(t, wind, lit.dir); flags(t, wind); birds(t, lit.cloud); rain(t, wet, camera.position, lit.horizon); sleeper(t); flock(t, dt, u > 1.45); shop.fan.rotation.y = t * 2.4;
+    world.t.value = dome.u.t.value = water.u.t.value = t; const wind = 1 + wet * 1.1; sway(t, wind, lit.dir); flags(t, wind); birds(t, lit.cloud); rain(t, wet, camera.position, lit.horizon); sleeper(t); flock(t, dt, u > 1.3); shop.fan.rotation.y = t * 2.4;
     revs += ((u > 3 ? 1 : 0.35) + wantRev - revs) * Math.min(1, dt * 2.4); wantRev = Math.max(0, wantRev - dt * 2.2); turn += dt * revs * 3.1; v8.set(turn); swing.forEach(({ g, k }, i) => { nudge[i] *= Math.exp(-dt * 1.1); g.rotation.x = Math.sin(t * 1.4 + k) * 0.035 * wind + Math.sin(t * 6) * nudge[i]; });
   }
 

@@ -90,7 +90,7 @@ export function house(b: Bag, o: House, seed: number) {
       pane(h.x, h.y, h.w, h.h); b.box('plaster', lime, h.w + 0.42, 0.1, 0.24, h.x, h.y - 0.16, 0.1);
       for (const x of [-h.w / 2 + 0.035, 0, h.w / 2 - 0.035]) b.box('wood', '#eeeee9', 0.055, h.h, 0.06, h.x + x, h.y, -0.17); for (const t of [0.02, 0.36, 0.7]) b.box('wood', '#eeeee9', h.w, 0.05, 0.055, h.x, h.y + h.h * t, -0.17);
       // Curtains, drawn back by different amounts
-      for (const s of [-1, 1]) { const w = h.w * (0.16 + r() * 0.16), g = new THREE.PlaneGeometry(w, h.h * 0.94, 8, 1), p = g.attributes.position; for (let i = 0; i < p.count; i++) p.setZ(i, Math.sin(p.getX(i) * 46) * 0.012); g.computeVertexNormals(); b.add('cloth', g.translate(h.x + s * (h.w / 2 - w / 2), h.y + h.h * 0.47, -0.185), '#e9e4d6'); }
+      for (const s of [-1, 1]) { const w = h.w * (0.2 + r() * 0.14), g = new THREE.PlaneGeometry(w, h.h * 0.94, 8, 1), p = g.attributes.position; for (let i = 0; i < p.count; i++) p.setZ(i, Math.sin(p.getX(i) * 46) * 0.012); g.computeVertexNormals(); b.add('cloth', g.translate(h.x + s * (h.w / 2 - w / 2), h.y + h.h * 0.47, -0.185), '#e9e4d6'); }
       const high = h.h - (h.arch ? h.w * 0.22 : 0.02); slats(b, o.wood, h.w / 2, high, h.x - h.w / 2, h.y + 0.01, 0.06, -1, 0.08 + r() * 0.5); slats(b, o.wood, h.w / 2, high, h.x + h.w / 2, h.y + 0.01, 0.06, 1, 0.08 + r() * 0.5);
     } else {
       // Shopfront: panelled doors either side of a glazed middle

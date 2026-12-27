@@ -67,7 +67,8 @@ export function sea() {
         float a = swell(w.xz); vec3 n = normalize(vec3((a - swell(w.xz+vec2(e,0)))*1.1, e*1.6 + dist*.004, (a - swell(w.xz+vec2(0,e)))*1.1));
         float f = .03 + .97*pow(1. - max(dot(n, view), 0.), 5.); vec3 r = reflect(-view, n); vec3 sky = mix(horizon, zenith, pow(clamp(r.y,0.,1.), .5));
         float out_ = w.x - shore, shallow = exp(-max(out_, 0.)*.09); vec3 body = mix(deep, deep*1.5 + vec3(.05,.17,.16)*spark, shallow);
-        vec3 c = mix(body, sky, clamp(f, 0., .8)); float s = max(dot(r, disc), 0.); c += glow * (pow(s, 220.)*5. + pow(s, 24.)*.22) * spark;
+        vec3 c = mix(body, sky, clamp(f, 0., .8)); float s = max(dot(r, disc), 0.); c += glow * (pow(s, 220.)*5. + pow(s, 24.)*.3) * spark;
+        float a2 = max(dot(normalize(-view.xz), normalize(disc.xz)), 0.); c += glow * smoothstep(.66, .84, vnoise(w.xz*vec2(1.5,.55) + vec2(t*.8, -t*.5))) * smoothstep(.62, .8, vnoise(w.xz*vec2(.7,.3) - t*.35)) * pow(a2, 7.) * 1.8 * spark * smoothstep(1., 8., w.x - shore);
         float line = shore + 1.4*sin(t*.35 + w.z*.05) + fbm(vec2(w.z*.22, t*.09))*3.4; float foam = smoothstep(1.5, 0., abs(w.x-line)) * smoothstep(.34,.6, fbm(w.xz*1.7 + t*.15)); foam += smoothstep(.8,0.,abs(w.x-line-5.2-sin(t*.3+w.z*.08))) * smoothstep(.45,.62,fbm(w.xz*vec2(1.2,.5)-t*.12))*.7;
         c = mix(c, mix(horizon, vec3(1.), .55), clamp(foam,0.,.9)); c = mix(c, horizon, smoothstep(90., 420., dist)*.85);
         gl_FragColor = vec4(c, smoothstep(line-1.6, line-.2, w.x)); ${END} }`, transparent: true,

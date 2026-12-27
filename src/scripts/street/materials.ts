@@ -29,7 +29,7 @@ export async function materials(pause: () => Promise<unknown>) {
 
   // Glass: reflects the sky by day, shows a lit room by night
   const inside = room();
-  const glass = patch(plain({ color: '#8fa3b0', metalness: 0.7, roughness: 0.08, envMapIntensity: 1.15, emissive: '#ffc47a', emissiveMap: inside }), 'glass', (s) => { s.fragmentShader = s.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance *= vColor.rgb * (.2 + lamp * 1.5);'); });
+  const glass = patch(plain({ color: '#8fa3b0', metalness: 0.7, roughness: 0.08, envMapIntensity: 1.15, emissive: '#ffc47a', emissiveMap: inside }), 'glass', (s) => { s.fragmentShader = s.fragmentShader.replace('#include <color_fragment>', '').replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance *= vColor.rgb * (.2 + lamp * 1.5);'); });
 
   // The road: puddles appear in the low spots, drops ring in them, and they mirror the street
   const tar = patch(new THREE.MeshStandardMaterial({ ...road, roughness: 0.93, normalScale: new THREE.Vector2(0.8, 0.8), color: '#a3a7a9' }), 'road', (s) => {

@@ -1,4 +1,5 @@
 ---
+import sign from '@fontsource/shrikhand/files/shrikhand-latin-400-normal.woff2?url';
 import '../styles/global.css';
 import anybody from '@fontsource-variable/anybody/files/anybody-latin-wght-normal.woff2?url';
 import instrument from '@fontsource-variable/instrument-sans/files/instrument-sans-latin-wght-normal.woff2?url';
@@ -44,6 +45,7 @@ const ld = {
     <link rel="sitemap" href={url('sitemap-index.xml')} />
     <link rel="preload" href={anybody} as="font" type="font/woff2" crossorigin />
     <link rel="preload" href={instrument} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={sign} as="font" type="font/woff2" crossorigin />
     <script is:inline>
       // Before first paint, so saved settings never flash
       (function () {

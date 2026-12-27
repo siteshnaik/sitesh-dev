@@ -87,7 +87,7 @@ export function dog(mats: Record<string, THREE.Material>, scene: THREE.Scene) {
 
 /** Pigeons pick at the road until you walk up to them, then the whole flock leaves */
 export function pigeons(mats: Record<string, THREE.Material>, scene: THREE.Scene) {
-  const n = 9, r = rng(33), at = Array.from({ length: n }, () => ({ x: -2.2 + r() * 3, z: -17.2 - r() * 4.2, a: r() * 6.28, f: 0, late: r() * 0.35, side: 2 + r() * 5 }));
+  const n = 9, r = rng(33), at = Array.from({ length: n }, () => ({ x: -0.9 + r() * 2.9, z: -11.2 - r() * 3.4, a: r() * 6.28, f: 0, late: r() * 0.35, side: 2 + r() * 5 }));
   const parts = new THREE.Group(), b = new Bag(); limb(b, '#8d98a3', [[-0.19, 0.12, 0, 0.03, 0.01], [-0.1, 0.13, 0, 0.045, 0.035], [0.02, 0.14, 0, 0.058, 0.06], [0.085, 0.19, 0, 0.032, 0.036], [0.115, 0.235, 0, 0.026, 0.027], [0.16, 0.228, 0, 0.007, 0.006]], 10, '#4d5a68'); for (const s of [-0.02, 0.02]) b.rod('clay', '#a4574a', V(0.02, 0, s), V(0.02, 0.09, s), 0.005); b.build(mats, parts);
   const bodies = parts.children.map((c) => { const m = c as THREE.Mesh, i = new THREE.InstancedMesh(m.geometry, m.material, n); i.castShadow = true; i.frustumCulled = false; scene.add(i); return i; });
   const wing = new THREE.BufferGeometry(); wing.setAttribute('position', new THREE.Float32BufferAttribute([0.07, 0, 0, -0.08, 0, 0, 0, 0, 0.17, 0, 0, 0.17, -0.08, 0, 0, -0.1, 0, 0.3], 3)); wing.computeVertexNormals(); const wings = new THREE.InstancedMesh(wing, new THREE.MeshStandardMaterial({ color: '#75818d', side: THREE.DoubleSide, roughness: 0.9 }), n * 2); wings.castShadow = true; wings.frustumCulled = false; scene.add(wings);

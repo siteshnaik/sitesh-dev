@@ -21,6 +21,9 @@ import { person } from '../data/site';
 </div>
 
 <style is:global>
+  /* Named here as well, because the old versions use this shutter without the street's styles */
+  @font-face { font-family: Shrikhand; src: url('@fontsource/shrikhand/files/shrikhand-latin-400-normal.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+  @font-face { font-family: 'Hanken Grotesk'; src: url('@fontsource-variable/hanken-grotesk/files/hanken-grotesk-latin-wght-normal.woff2') format('woff2'); font-weight: 100 900; font-display: swap; }
   .shutter { position: fixed; inset: 0; z-index: 50; display: none; overflow: hidden; touch-action: none; }
   .js:not(.calm):not(.opened) .shutter, .shut .shutter { display: block; }
   /* If a script ever fails, the shutter still gets out of the way by itself */
@@ -37,7 +40,7 @@ import { person } from '../data/site';
   /* The name is painted on the slats, so the seams run through it */
   .painted { --name: 76px; position: absolute; left: 50%; top: calc(50% - 4 * 38px); top: round(down, calc(50% - 4 * 38px), 38px); translate: -50% 0; display: grid; justify-items: center; grid-template-rows: 38px auto 38px; width: max-content; max-width: 80vw; padding: 38px min(3.2em, 6vw); border: 3px solid rgb(244 242 234 / .9); outline: 1.5px solid rgb(244 242 234 / .7); outline-offset: -11px; border-radius: 3px; background: rgb(24 52 128 / .62); color: #f4f2ea; text-align: center; mix-blend-mode: normal; font-size: clamp(.875rem, 1.4vw, 1.125rem);
     -webkit-mask: repeating-linear-gradient(180deg, #000 0 33px, rgb(0 0 0 / .45) 35px 37px, #000 38px); mask: repeating-linear-gradient(180deg, #000 0 33px, rgb(0 0 0 / .45) 35px 37px, #000 38px); }
-  .painted .name { font: 400 clamp(2rem, 6.2vw, 5.4rem)/var(--name) var(--sign, var(--display)); text-shadow: .03em .04em 0 rgb(10 26 74 / .7); } .painted .est, .painted .job { font: 650 1.1em/36px var(--body); } @media (min-width: 900px) { .painted { --name: 114px; } } @media (max-width: 599px) { .painted .name { font-size: 12.5vw; } }
+  .painted .name { font: 400 clamp(2rem, 6.2vw, 5.4rem)/var(--name) Shrikhand, 'Cooper Black', Georgia, serif; text-shadow: .03em .04em 0 rgb(10 26 74 / .7); } .painted .est, .painted .job { font: 650 1.1em/36px 'Hanken Grotesk', system-ui, sans-serif; } @media (min-width: 900px) { .painted { --name: 114px; } } @media (max-width: 599px) { .painted .name { font-size: 11vw; } }
   /* Rust starts where water sits: at the bottom bar, along the rails and under the drum */
   .rust { position: absolute; inset: 0; mix-blend-mode: multiply; opacity: .85; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='760' height='600'%3E%3Cfilter id='r' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.03 .011' numOctaves='5' seed='21' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .46 0 0 0 0 .22 0 0 0 0 .1 4.500 0 0 0 -2.050'/%3E%3C/filter%3E%3Crect width='760' height='600' filter='url(%23r)'/%3E%3C/svg%3E") 0 0 / 760px 600px;
     -webkit-mask: linear-gradient(0deg, #000 30px, rgb(0 0 0 / .5) 90px, transparent 190px), linear-gradient(90deg, #000, transparent 9%, transparent 91%, #000), linear-gradient(180deg, rgb(0 0 0 / .8) 50px, transparent 130px); mask: linear-gradient(0deg, #000 30px, rgb(0 0 0 / .5) 90px, transparent 190px), linear-gradient(90deg, #000, transparent 9%, transparent 91%, #000), linear-gradient(180deg, rgb(0 0 0 / .8) 50px, transparent 130px); }
